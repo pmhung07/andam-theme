@@ -1,0 +1,361 @@
+
+/*
+Theme Name: AN DAM
+Theme URI: https://example.com/
+Author: AN DAM
+Description: Custom WordPress theme for the AN DAM website.
+Version: 0.1.0
+Requires PHP: 8.2
+Text Domain: andam-theme
+*/
+
+:root {
+    --ad-primary: #38745d;
+    --ad-primary-dark: #285643;
+    --ad-background: #fafbf8;
+    --ad-surface: #ffffff;
+    --ad-text: #24352d;
+    --ad-muted: #6b766f;
+    --ad-border: #e2e9e3;
+    --ad-radius: 14px;
+    --ad-container: 1120px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--ad-background);
+    color: var(--ad-text);
+    font-family: -apple-system, BlinkMacSystemFont,
+        "Segoe UI", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+a {
+    color: var(--ad-primary);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 3px solid var(--ad-primary);
+    outline-offset: 3px;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+.ad-container {
+    width: min(
+        calc(100% - 32px),
+        var(--ad-container)
+    );
+    margin-inline: auto;
+}
+
+.ad-site-header {
+    position: relative;
+    z-index: 10;
+    background: var(--ad-surface);
+    border-bottom: 1px solid var(--ad-border);
+}
+
+.ad-header-inner {
+    min-height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.ad-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--ad-primary-dark);
+}
+
+.ad-brand:hover {
+    text-decoration: none;
+}
+
+.ad-brand img {
+    max-height: 48px;
+    width: auto;
+}
+
+.ad-navigation {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.ad-navigation a {
+    color: var(--ad-text);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.ad-navigation a[aria-current="page"] {
+    color: var(--ad-primary);
+}
+
+.ad-menu-toggle {
+    display: none;
+    background: transparent;
+    border: 1px solid var(--ad-border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    cursor: pointer;
+}
+
+.ad-main {
+    min-height: 60vh;
+    padding-block: 32px 64px;
+}
+
+.ad-hero {
+    padding: 38px 24px;
+    background: #edf4ed;
+    border-radius: 20px;
+    margin-bottom: 36px;
+}
+
+.ad-hero h1 {
+    margin: 0 0 12px;
+    font-size: clamp(28px, 5vw, 42px);
+    line-height: 1.25;
+}
+
+.ad-hero p {
+    max-width: 630px;
+    margin: 0;
+    color: var(--ad-muted);
+}
+
+.ad-section {
+    margin-block: 32px;
+}
+
+.ad-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.ad-section-heading h2 {
+    font-size: clamp(21px, 3vw, 28px);
+    margin: 0;
+}
+
+.ad-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.ad-card {
+    overflow: hidden;
+    background: var(--ad-surface);
+    border: 1px solid var(--ad-border);
+    border-radius: var(--ad-radius);
+}
+
+.ad-card-image {
+    display: block;
+    aspect-ratio: 4 / 3;
+    background: #eaf0e9;
+    overflow: hidden;
+}
+
+.ad-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ad-card-placeholder {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    color: var(--ad-muted);
+    font-size: 14px;
+}
+
+.ad-card-content {
+    padding: 15px;
+}
+
+.ad-card-content h3 {
+    font-size: 17px;
+    line-height: 1.4;
+    margin: 0 0 6px;
+}
+
+.ad-card-content h3 a {
+    color: var(--ad-text);
+}
+
+.ad-card-content p {
+    margin: 0;
+    color: var(--ad-muted);
+    font-size: 14px;
+}
+
+.ad-page-title {
+    font-size: clamp(26px, 4vw, 36px);
+    line-height: 1.3;
+    margin: 0 0 18px;
+}
+
+.ad-article {
+    max-width: 800px;
+    margin-inline: auto;
+}
+
+.ad-article-featured {
+    margin: 20px 0;
+}
+
+.ad-article-featured img {
+    display: block;
+    width: 100%;
+    border-radius: var(--ad-radius);
+}
+
+.ad-article-content {
+    overflow-wrap: anywhere;
+}
+
+.ad-article-content > * {
+    max-width: 100%;
+}
+
+.ad-pagination {
+    margin-top: 30px;
+}
+
+.ad-pagination .page-numbers {
+    margin-right: 10px;
+}
+
+.ad-empty {
+    padding: 24px;
+    background: var(--ad-surface);
+    border: 1px solid var(--ad-border);
+    border-radius: var(--ad-radius);
+    color: var(--ad-muted);
+}
+
+.ad-site-footer {
+    background: var(--ad-surface);
+    border-top: 1px solid var(--ad-border);
+    padding: 30px 0;
+    color: var(--ad-muted);
+    font-size: 14px;
+}
+
+.ad-footer-inner {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.ad-skip-link {
+    position: absolute;
+    top: -100px;
+    left: 16px;
+    z-index: 100;
+    padding: 10px 14px;
+    background: #fff;
+}
+
+.ad-skip-link:focus {
+    top: 12px;
+}
+
+@media (max-width: 800px) {
+    .ad-menu-toggle {
+        display: inline-flex;
+    }
+
+    .ad-navigation {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        padding: 14px 16px 20px;
+        background: var(--ad-surface);
+        border-bottom: 1px solid var(--ad-border);
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+    }
+
+    .ad-navigation.is-open {
+        display: flex;
+    }
+
+    .ad-navigation a {
+        display: block;
+        padding: 10px 6px;
+    }
+
+    .ad-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .ad-hero {
+        padding: 26px 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .ad-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ad-main {
+        padding-top: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}

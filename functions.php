@@ -1,0 +1,163 @@
+
+<?php
+
+defined('ABSPATH') || exit;
+
+/**
+ * Thiết lập theme.
+ */
+function andam_theme_setup() {
+    add_theme_support('title-tag');
+    add_theme_support('post-thumbnails');
+    add_theme_support('responsive-embeds');
+
+    add_theme_support('html5', [
+        'search-form',
+        'gallery',
+        'caption',
+        'style',
+        'script',
+    ]);
+
+    register_nav_menus([
+        'primary' => 'Menu chính',
+    ]);
+}
+add_action('after_setup_theme', 'andam_theme_setup');
+
+/**
+ * Tải CSS và JavaScript.
+ */
+function andam_theme_enqueue() {
+    $css = get_stylesheet_directory() . '/style.css';
+    $js = get_template_directory() . '/assets/js/site.js';
+
+    wp_enqueue_style(
+        'andam-theme',
+        get_stylesheet_uri(),
+        [],
+        file_exists($css)
+            ? (string) filemtime($css)
+            : '0.1.0'
+    );
+
+    if (file_exists($js)) {
+        wp_enqueue_script(
+            'andam-theme-site',
+            get_template_directory_uri() . '/assets/js/site.js',
+            [],
+            (string) filemtime($js),
+            true
+        );
+    }
+}
+add_action('wp_enqueue_scripts', 'andam_theme_enqueue');
+
+/**
+ * Các module có trang danh sách công khai.
+ *
+ * Không hardcode đường dẫn CPT.
+ * Lấy URL archive do WordPress sinh ra.
+ */
+function andam_theme_navigation_items() {
+    $items = [
+        [
+            'label' => 'Trang chủ',
+            'url' => home_url('/'),
+            'active' => is_front_page(),
+        ],
+    ];
+
+    $modules = [
+        'recipe' => 'Công thức',
+        'meal_plan' => 'Thực đơn',
+        'ingredient' => 'Nguyên liệu',
+        'equipment' => 'Dụng cụ',
+        'knowledge' => 'Kiến thức',
+    ];
+
+    foreach ($modules as $type => $label) {
+        $object = get_post_type_object($type);
+
+        if (!$object || !$object->public || !$object->has_archive) {
+            continue;
+        }
+
+        $url = get_post_type_archive_link($type);
+
+        if (!$url) {
+            continue;
+        }
+
+        $items[] = [
+            'label' => $label,
+            'url' => $url,
+            'active' => is_post_type_archive($type)
+                || is_singular($type),
+        ];
+    }
+
+    return $items;
+}
+
+/**
+ * Render thẻ nội dung cơ bản.
+ */
+function andam_theme_render_card($post_id) {
+    $post_id = absint($post_id);
+    $post = get_post($post_id);
+
+    if (
+        !$post ||
+        $post->post_status !== 'publish'
+    ) {
+        return;
+    }
+
+    $url = get_permalink($post_id);
+    $title = get_the_title($post_id);
+    $excerpt = get_the_excerpt($post_id);
+
+    ?>
+    <article class="ad-card">
+        <a
+            class="ad-card-image"
+            href="<?php echo esc_url($url); ?>"
+            aria-label="<?php echo esc_attr($title); ?>"
+        >
+            <?php if (has_post_thumbnail($post_id)) : ?>
+                <?php
+                echo get_the_post_thumbnail(
+                    $post_id,
+                    'medium_large',
+                    [
+                        'loading' => 'lazy',
+                        'decoding' => 'async',
+                    ]
+                );
+                ?>
+            <?php else : ?>
+                <span class="ad-card-placeholder">
+                    Chưa có ảnh
+                </span>
+            <?php endif; ?>
+        </a>
+
+        <div class="ad-card-content">
+            <h3>
+                <a href="<?php echo esc_url($url); ?>">
+                    <?php echo esc_html($title); ?>
+                </a>
+            </h3>
+
+            <?php if ($excerpt !== '') : ?>
+                <p>
+                    <?php echo esc_html(
+                        wp_trim_words($excerpt, 16, '…')
+                    ); ?>
+                </p>
+            <?php endif; ?>
+        </div>
+    </article>
+    <?php
+}
