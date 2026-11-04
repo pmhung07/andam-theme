@@ -1,0 +1,754 @@
+/*
+ * ĂN DẶM — Bài 04.2D
+ * Design System + Homepage responsive layout
+ */
+
+/* ===== Design tokens ===== */
+
+:root {
+    --ad-background: #ffffff;
+    --ad-surface: #ffffff;
+    --ad-text: #000000;
+    --ad-muted: #000000;
+    --ad-border: #ededed;
+
+    --ad-chip-bg: #f4f4f4;
+    --ad-chip-active: #ebeb69;
+    --ad-button-bg: #7b7b35;
+    --ad-button-text: #ffffff;
+
+    --ad-font-body: "Nunito", Arial, sans-serif;
+    --ad-font-button: "Nunito Sans", Arial, sans-serif;
+    --ad-font-heading: "Nunito Sans", Arial, sans-serif;
+
+    --ad-container: 1160px;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: #ffffff;
+    color: #000000;
+    font-family: var(--ad-font-body);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: var(--ad-font-body);
+}
+
+.ad-main,
+.ad-site-footer {
+    color: #000000;
+}
+
+.ad-container {
+    width: min(
+        calc(100% - 36px),
+        var(--ad-container)
+    );
+}
+
+/* ===== Header ===== */
+
+.ad-site-header {
+    background: #ffffff;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.ad-header-inner {
+    min-height: 84px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+}
+
+.ad-header-brand {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 12px;
+}
+
+.ad-logo {
+    flex: 0 0 auto;
+    width: 54px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ad-logo .custom-logo-link,
+.ad-logo .ad-logo-placeholder {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+}
+
+.ad-logo img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+.ad-logo-placeholder {
+    font-size: 35px;
+    text-decoration: none;
+}
+
+.ad-brand-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    color: #000000;
+    text-decoration: none;
+    line-height: 1.25;
+}
+
+.ad-brand-copy:hover {
+    color: #000000;
+    text-decoration: none;
+}
+
+.ad-brand-copy strong {
+    font-family: var(--ad-font-body);
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.ad-brand-copy span {
+    max-width: 245px;
+    margin-top: 2px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.ad-header-desktop-nav {
+    display: none;
+    align-items: center;
+    gap: 22px;
+}
+
+.ad-header-desktop-nav a {
+    color: #000000;
+    font-family: var(--ad-font-body);
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.ad-header-desktop-nav a:hover,
+.ad-header-desktop-nav a[aria-current="page"] {
+    color: #7b7b35;
+}
+
+.ad-header-nav-unavailable {
+    color: #777777;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: default;
+}
+
+/* ===== Main spacing ===== */
+
+.ad-main {
+    min-height: 60vh;
+    padding-top: 24px;
+    padding-bottom: 45px;
+}
+
+.ad-home-intro {
+    max-width: 780px;
+    margin: 8px auto 27px;
+    text-align: center;
+}
+
+.ad-home-intro h1,
+.ad-home-section-title {
+    margin: 0;
+    color: #000000;
+    font-family: var(--ad-font-heading);
+    font-stretch: 75%;
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 1.16;
+    letter-spacing: -.2px;
+}
+
+.ad-home-intro h1 {
+    font-size: 28px;
+}
+
+.ad-home-heading-line,
+.ad-home-section-line {
+    display: block;
+    width: 125px;
+    height: 6px;
+    background: #efeded;
+}
+
+.ad-home-heading-line {
+    margin: 14px auto 12px;
+}
+
+.ad-home-intro p {
+    max-width: 700px;
+    margin: 0 auto;
+    color: #000000;
+    font-family: var(--ad-font-body);
+    font-size: 17px;
+    line-height: 1.5;
+}
+
+.ad-home-intro p strong {
+    font-weight: 800;
+}
+
+/* ===== Recipe chip overrides ===== */
+
+.ad-home-recipe-section {
+    margin-bottom: 54px;
+}
+
+.ad-home-chip-track {
+    gap: 9px;
+    padding-top: 3px;
+    padding-bottom: 10px;
+}
+
+.ad-home-chip {
+    min-height: 45px;
+}
+
+.ad-home-chip-label {
+    min-height: 45px;
+    padding: 9px 12px;
+    border-radius: 11px;
+    background: var(--ad-chip-bg);
+    color: #000000;
+    font-family: var(--ad-font-body);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.ad-home-ingredient-chip .ad-home-chip-label {
+    border-radius: 20px;
+}
+
+.ad-home-chip input:checked + .ad-home-chip-label {
+    background: var(--ad-chip-active);
+    border-color: #55592a;
+    color: #000000;
+}
+
+.ad-home-chip-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 19px;
+    font-size: 0;
+}
+
+.ad-home-chip-icon svg {
+    width: 17px;
+    height: 17px;
+    display: block;
+    stroke: #000000;
+}
+
+.ad-home-clear {
+    color: #626629;
+    font-family: var(--ad-font-body);
+}
+
+.ad-home-recipe-info h3,
+.ad-home-recipe-info h3 a {
+    color: #000000;
+    font-family: var(--ad-font-body);
+    font-weight: 500;
+}
+
+.ad-home-recipe-ingredient {
+    background: var(--ad-chip-bg);
+    color: #000000;
+    font-family: var(--ad-font-body);
+}
+
+.ad-home-recipe-extra {
+    background: var(--ad-chip-active);
+    color: #000000;
+}
+
+/* Icon lịch nằm trên ảnh Công thức.
+   Ẩn ký hiệu cũ, thay bằng SVG calendar nhẹ. */
+
+.ad-home-recipe-age > span:first-child {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    overflow: hidden;
+    font-size: 0;
+    vertical-align: middle;
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-position: center;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M7 3v4M12 3v4M17 3v4M3 10h18M7 14h2M12 14h2M7 18h2M12 18h2'/%3E%3C/svg%3E");
+}
+
+.ad-home-more {
+    margin-top: 28px;
+}
+
+.ad-home-more a {
+    width: min(100%, 470px);
+    min-height: 50px;
+    padding: 11px 18px;
+    border: 0;
+    border-radius: 40px;
+    background: var(--ad-button-bg);
+    color: var(--ad-button-text);
+    font-family: var(--ad-font-button);
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.3;
+    text-align: center;
+}
+
+.ad-home-more a:hover {
+    background: #68682e;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+/* ===== Shared homepage sections ===== */
+
+.ad-home-content-section {
+    margin-top: 45px;
+}
+
+.ad-home-section-title {
+    font-size: 27px;
+}
+
+.ad-home-section-line {
+    width: 125px;
+    margin: 12px 0 13px;
+}
+
+.ad-home-section-description {
+    margin: 0 0 20px;
+    color: #000000;
+    font-family: var(--ad-font-body);
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+/* ===== Meal plan months ===== */
+
+.ad-home-meal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.ad-home-meal-tile {
+    min-width: 0;
+    min-height: 90px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 16px 10px;
+    border-radius: 14px;
+    background: var(--ad-chip-bg);
+    color: #000000;
+    text-decoration: none;
+    font-family: var(--ad-font-body);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.ad-home-meal-tile svg {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    stroke: #000000;
+}
+
+.ad-home-meal-tile span {
+    padding-top: 2px;
+}
+
+a.ad-home-meal-tile:hover {
+    background: #ebebeb;
+    color: #000000;
+    text-decoration: none;
+}
+
+.ad-home-meal-tile[aria-disabled="true"] {
+    opacity: .65;
+}
+
+/* ===== Preparation cards ===== */
+
+.ad-home-preparation-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.ad-home-preparation-card {
+    min-width: 0;
+    min-height: 155px;
+    padding: 13px 7px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-radius: 14px;
+    background: var(--ad-chip-bg);
+    color: #000000;
+    text-align: center;
+    text-decoration: none;
+}
+
+.ad-home-preparation-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    width: 100%;
+}
+
+.ad-home-preparation-icon svg {
+    width: 52px;
+    height: 52px;
+    stroke: #000000;
+    stroke-width: 1.25;
+}
+
+.ad-home-preparation-title {
+    display: block;
+    font-family: var(--ad-font-heading);
+    font-stretch: 75%;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #000000;
+}
+
+.ad-home-preparation-title > span {
+    display: block;
+}
+
+a.ad-home-preparation-card:hover {
+    background: #ebebeb;
+    color: #000000;
+    text-decoration: none;
+}
+
+.ad-home-preparation-card[aria-disabled="true"] {
+    cursor: default;
+}
+
+/* ===== Featured knowledge ===== */
+
+.ad-home-knowledge-feature {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 14px;
+}
+
+.ad-home-knowledge-image {
+    display: block;
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 13px;
+}
+
+.ad-home-knowledge-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ad-home-knowledge-copy {
+    min-width: 0;
+}
+
+.ad-home-knowledge-copy h3 {
+    margin: 0 0 5px;
+    font-family: var(--ad-font-body);
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+.ad-home-knowledge-copy h3 a {
+    color: #000000;
+    text-decoration: none;
+}
+
+.ad-home-knowledge-copy h3 a:hover {
+    text-decoration: underline;
+}
+
+.ad-home-knowledge-copy p {
+    margin: 0;
+    font-family: var(--ad-font-body);
+    font-size: 16px;
+    line-height: 1.55;
+    color: #000000;
+}
+
+.ad-home-knowledge-section .ad-home-more {
+    margin-top: 25px;
+}
+
+/* ===== Footer and Mobile Navigation ===== */
+
+.ad-site-footer {
+    background: #ffffff;
+    border-top: 1px solid #eeeeee;
+    font-family: var(--ad-font-body);
+}
+
+.ad-mobile-bottom-nav {
+    position: fixed;
+    z-index: 100;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: stretch;
+    padding: 9px 8px;
+    padding-bottom: calc(9px + env(safe-area-inset-bottom));
+    background: #505223;
+    color: #ffffff;
+    border-top: 1px solid rgba(255,255,255,.15);
+}
+
+.ad-mobile-nav-item {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px 2px;
+    text-decoration: none;
+    text-align: center;
+    color: #ffffff;
+    font-family: var(--ad-font-body);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.ad-mobile-nav-item svg {
+    display: block;
+    width: 27px;
+    height: 27px;
+    stroke: currentColor;
+}
+
+a.ad-mobile-nav-item:hover,
+a.ad-mobile-nav-item[aria-current="page"] {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+a.ad-mobile-nav-item[aria-current="page"] {
+    font-weight: 800;
+}
+
+.ad-mobile-nav-disabled {
+    opacity: .55;
+}
+
+body {
+    padding-bottom: calc(85px + env(safe-area-inset-bottom));
+}
+
+/* ===== Desktop ===== */
+
+@media (min-width: 901px) {
+    .ad-header-inner {
+        min-height: 92px;
+    }
+
+    .ad-logo {
+        width: 64px;
+        height: 70px;
+    }
+
+    .ad-header-desktop-nav {
+        display: flex;
+    }
+
+    .ad-main {
+        padding-top: 35px;
+        padding-bottom: 70px;
+    }
+
+    .ad-home-intro h1 {
+        font-size: 38px;
+    }
+
+    .ad-home-intro p {
+        font-size: 21px;
+    }
+
+    .ad-home-content-section {
+        margin-top: 70px;
+    }
+
+    .ad-home-section-title {
+        font-size: 34px;
+    }
+
+    .ad-home-section-description {
+        max-width: 820px;
+        font-size: 19px;
+    }
+
+    .ad-home-meal-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .ad-home-meal-tile {
+        min-height: 115px;
+        font-size: 17px;
+        padding: 18px 14px;
+    }
+
+    .ad-home-preparation-grid {
+        gap: 18px;
+    }
+
+    .ad-home-preparation-card {
+        min-height: 220px;
+        padding: 25px;
+    }
+
+    .ad-home-preparation-icon svg {
+        width: 80px;
+        height: 80px;
+    }
+
+    .ad-home-preparation-title {
+        font-size: 23px;
+    }
+
+    .ad-home-knowledge-feature {
+        flex-direction: row;
+        align-items: center;
+        gap: 32px;
+        margin-top: 22px;
+    }
+
+    .ad-home-knowledge-image {
+        flex: 0 0 40%;
+        max-width: 40%;
+    }
+
+    .ad-home-knowledge-copy {
+        flex: 1;
+    }
+
+    .ad-home-knowledge-copy h3 {
+        font-size: 27px;
+    }
+
+    .ad-home-knowledge-copy p {
+        font-size: 18px;
+    }
+
+    .ad-mobile-bottom-nav {
+        display: none;
+    }
+
+    body {
+        padding-bottom: 0;
+    }
+}
+
+/* ===== Small mobile ===== */
+
+@media (max-width: 380px) {
+    .ad-container {
+        width: calc(100% - 28px);
+    }
+
+    .ad-header-inner {
+        min-height: 76px;
+    }
+
+    .ad-brand-copy strong {
+        font-size: 18px;
+    }
+
+    .ad-brand-copy span {
+        font-size: 11px;
+    }
+
+    .ad-home-intro h1 {
+        font-size: 25px;
+    }
+
+    .ad-home-section-title {
+        font-size: 24px;
+    }
+
+    .ad-home-meal-tile {
+        min-height: 82px;
+        gap: 5px;
+        padding: 12px 7px;
+        font-size: 13px;
+    }
+
+    .ad-home-meal-tile svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .ad-home-preparation-title {
+        font-size: 13px;
+    }
+
+    .ad-home-preparation-icon svg {
+        width: 42px;
+        height: 42px;
+    }
+
+    .ad-mobile-nav-item {
+        font-size: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}

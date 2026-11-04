@@ -13,45 +13,63 @@
 <?php wp_body_open(); ?>
 
 <a class="ad-skip-link" href="#main-content">
-    Bỏ qua menu, đến nội dung chính
+    Đến nội dung chính
 </a>
 
 <header class="ad-site-header">
     <div class="ad-container ad-header-inner">
+        <div class="ad-header-brand">
+            <div class="ad-logo">
+                <?php if (has_custom_logo()) : ?>
+                    <?php the_custom_logo(); ?>
+                <?php else : ?>
+                    <a
+                        href="<?php echo esc_url(
+                            home_url('/')
+                        ); ?>"
+                        aria-label="Trang chủ ĂN DẶM"
+                        class="ad-logo-placeholder"
+                    >🌿</a>
+                <?php endif; ?>
+            </div>
 
-        <a
-            href="<?php echo esc_url(home_url('/')); ?>"
-            class="ad-brand"
-            aria-label="ĂN DẶM — Trang chủ"
-        >
-            <span>ĂN DẶM</span>
-        </a>
-
-        <button
-            type="button"
-            class="ad-menu-toggle"
-            aria-expanded="false"
-            aria-controls="ad-primary-navigation"
-        >
-            <span>Menu</span>
-        </button>
+            <a
+                class="ad-brand-copy"
+                href="<?php echo esc_url(home_url('/')); ?>"
+            >
+                <strong>Công Thức Ăn Dặm</strong>
+                <span>
+                    Tất cả những gì ba mẹ cần trong
+                    thời kỳ ăn dặm của con
+                </span>
+            </a>
+        </div>
 
         <nav
-            id="ad-primary-navigation"
-            class="ad-navigation"
+            class="ad-header-desktop-nav"
             aria-label="Điều hướng chính"
         >
             <?php foreach (
-                andam_theme_navigation_items() as $item
+                andam_layout_mobile_navigation() as $item
             ) : ?>
-                <a
-                    href="<?php echo esc_url($item['url']); ?>"
-                    <?php if ($item['active']) : ?>
-                        aria-current="page"
-                    <?php endif; ?>
-                >
-                    <?php echo esc_html($item['label']); ?>
-                </a>
+                <?php if (!$item['url']) : ?>
+                    <span class="ad-header-nav-unavailable">
+                        <?php echo esc_html($item['title']); ?>
+                    </span>
+                <?php else : ?>
+                    <a
+                        href="<?php echo esc_url(
+                            $item['url']
+                        ); ?>"
+                        <?php if ($item['active']) : ?>
+                            aria-current="page"
+                        <?php endif; ?>
+                    >
+                        <?php echo esc_html(
+                            $item['title']
+                        ); ?>
+                    </a>
+                <?php endif; ?>
             <?php endforeach; ?>
         </nav>
     </div>
