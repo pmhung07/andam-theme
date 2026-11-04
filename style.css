@@ -359,3 +359,191 @@ img {
         scroll-behavior: auto;
     }
 }
+
+
+/* =========================================
+   Bài 04.2 — Bộ lọc nhanh Trang chủ
+   ========================================= */
+
+.ad-home-recipes {
+    scroll-margin-top: 24px;
+}
+
+.ad-home-filter-form {
+    padding: 20px;
+    margin-bottom: 22px;
+    border: 1px solid var(--ad-border);
+    border-radius: var(--ad-radius);
+    background: var(--ad-surface);
+}
+
+.ad-home-filter-form[hidden],
+.ad-home-change-filters[hidden] {
+    display: none !important;
+}
+
+.ad-home-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.ad-home-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.ad-home-filter-field > span,
+.ad-home-ingredients legend {
+    color: var(--ad-text);
+    font-weight: 650;
+    font-size: 14px;
+}
+
+.ad-home-filter-field select {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--ad-border);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--ad-text);
+}
+
+.ad-home-ingredients {
+    min-width: 0;
+    margin: 20px 0 0;
+    padding: 0;
+    border: 0;
+}
+
+.ad-home-ingredients legend {
+    padding: 0;
+    margin-bottom: 9px;
+}
+
+.ad-home-ingredient-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    max-height: 180px;
+    overflow-y: auto;
+}
+
+.ad-home-ingredient-list label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 11px;
+    border: 1px solid var(--ad-border);
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.ad-home-ingredient-list label:has(input:checked) {
+    border-color: var(--ad-primary);
+    background: #edf4ed;
+}
+
+.ad-home-ingredient-list input {
+    accent-color: var(--ad-primary);
+}
+
+.ad-home-filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.ad-home-reset,
+.ad-home-apply,
+.ad-home-change-filters,
+.ad-home-more a {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 42px;
+    padding: 9px 16px;
+    border-radius: 9px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.ad-home-reset,
+.ad-home-change-filters {
+    background: #fff;
+    border: 1px solid var(--ad-border);
+    color: var(--ad-primary);
+}
+
+.ad-home-apply,
+.ad-home-more a {
+    border: 1px solid var(--ad-primary);
+    background: var(--ad-primary);
+    color: #fff;
+}
+
+.ad-home-apply:hover,
+.ad-home-more a:hover {
+    background: var(--ad-primary-dark);
+    text-decoration: none;
+}
+
+.ad-home-change-filters {
+    margin-bottom: 16px;
+}
+
+.ad-home-filter-labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 20px;
+}
+
+.ad-home-filter-chip {
+    padding: 6px 11px;
+    background: #edf4ed;
+    color: var(--ad-primary-dark);
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#ad-home-results[aria-busy="true"] {
+    opacity: 0.65;
+}
+
+.ad-home-more {
+    margin-top: 24px;
+    text-align: center;
+}
+
+.ad-home-more a[aria-disabled="true"] {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+@media (max-width: 800px) {
+    .ad-home-filter-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .ad-home-filter-form {
+        padding: 14px;
+    }
+
+    .ad-home-filter-actions {
+        justify-content: stretch;
+    }
+
+    .ad-home-filter-actions button {
+        flex: 1;
+    }
+}
+
