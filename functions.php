@@ -165,3 +165,4 @@ function andam_theme_render_card($post_id) {
 require_once get_template_directory() . '/includes/home-recipes.php';
 require_once get_template_directory() . '/includes/home-ingredients-admin.php';
 require_once get_template_directory() . '/includes/home-layout.php';
+require_once get_template_directory() . '/includes/home-polish.php';

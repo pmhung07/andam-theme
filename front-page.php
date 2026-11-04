@@ -1,443 +1,138 @@
 <?php
-
+/** Trang chủ ĂN DẶM — Bài 04.2E. */
 defined('ABSPATH') || exit;
-
 get_header();
-
-$filters = andam_home_parse_filters(
-    wp_unslash($_GET)
-);
-
+$filters = andam_home_parse_filters(wp_unslash($_GET));
 $ages = andam_home_terms('age');
 $ingredients = andam_home_ingredients();
-
 $selected_ingredients = $filters['ingredients'];
-
 $recipe_archive = andam_layout_archive_url('recipe');
 $meal_archive = andam_layout_archive_url('meal_plan');
 $equipment_archive = andam_layout_archive_url('equipment');
 $ingredient_archive = andam_layout_archive_url('ingredient');
 $knowledge_archive = andam_layout_archive_url('knowledge');
-
 $meal_ages = andam_layout_meal_age_terms();
 $featured_knowledge = andam_layout_featured_knowledge();
-
 $preparation_cards = [
-    [
-        'title' => 'DỤNG CỤ',
-        'subtitle' => 'HỖ TRỢ BÉ ĂN',
-        'icon' => 'spoon',
-        'url' => $equipment_archive,
-    ],
-    [
-        'title' => 'CHẾ BIẾN',
-        'subtitle' => 'VÀ BẢO QUẢN',
-        'icon' => 'blender',
-        'url' => andam_layout_page_url(
-            'che-bien-va-bao-quan'
-        ) ?: $equipment_archive,
-    ],
-    [
-        'title' => 'NGUYÊN LIỆU',
-        'subtitle' => 'CẦN CÓ',
-        'icon' => 'jar',
-        'url' => andam_layout_page_url(
-            'nguyen-lieu-can-co'
-        ) ?: $ingredient_archive,
-    ],
+    ['title' => 'DỤNG CỤ', 'subtitle' => 'HỖ TRỢ BÉ ĂN', 'icon' => 'spoon', 'key' => 'prep_spoon', 'url' => $equipment_archive],
+    ['title' => 'CHẾ BIẾN', 'subtitle' => 'VÀ BẢO QUẢN', 'icon' => 'blender', 'key' => 'prep_blender', 'url' => andam_layout_page_url('che-bien-va-bao-quan') ?: $equipment_archive],
+    ['title' => 'NGUYÊN LIỆU', 'subtitle' => 'CẦN CÓ', 'icon' => 'jar', 'key' => 'prep_jar', 'url' => andam_layout_page_url('nguyen-lieu-can-co') ?: $ingredient_archive],
 ];
 ?>
-
-<section
-    class="ad-home-intro"
-    aria-labelledby="home-recipe-heading"
->
-    <h1 id="home-recipe-heading">
-        BA MẸ NẤU GÌ CHO BÉ?
-    </h1>
-
-    <span
-        class="ad-home-heading-line"
-        aria-hidden="true"
-    ></span>
-
-    <p>
-        Khám phá các công thức ăn dặm theo
-        <strong>độ tuổi, nguyên liệu</strong>
-        và khả năng ăn của bé.
-    </p>
+<section class="ad-home-intro" aria-labelledby="home-recipe-heading">
+    <h1 id="home-recipe-heading">BA MẸ NẤU GÌ CHO BÉ?</h1>
+    <span class="ad-home-heading-line" aria-hidden="true"></span>
+    <p>Khám phá các công thức ăn dặm theo <strong>độ tuổi, nguyên liệu</strong> và khả năng ăn của bé.</p>
 </section>
-
-<section
-    class="ad-home-recipe-section"
-    id="cong-thuc-goi-y"
-    aria-label="Công thức ăn dặm gợi ý"
->
-    <form
-        id="ad-home-filter-form"
-        class="ad-home-chip-form"
-        action="<?php echo esc_url(home_url('/')); ?>"
-        method="get"
-    >
+<section class="ad-home-recipe-section" id="cong-thuc-goi-y" aria-label="Công thức ăn dặm gợi ý">
+    <form id="ad-home-filter-form" class="ad-home-chip-form" action="<?php echo esc_url(home_url('/')); ?>" method="get">
         <fieldset class="ad-home-chip-group">
-            <legend class="screen-reader-text">
-                Lọc theo tháng tuổi
-            </legend>
-
-            <div
-                class="ad-home-chip-track ad-home-age-track"
-                aria-label="Chọn tháng tuổi"
-            >
+            <legend class="screen-reader-text">Lọc theo tháng tuổi</legend>
+            <div class="ad-home-chip-track ad-home-age-track" aria-label="Chọn tháng tuổi">
                 <?php foreach ($ages as $term) : ?>
-                    <label
-                        class="ad-home-chip ad-home-age-chip"
-                    >
-                        <input
-                            type="checkbox"
-                            name="ad_age"
-                            value="<?php echo esc_attr(
-                                (string) $term->term_id
-                            ); ?>"
-                            <?php checked(
-                                (int) $filters['age'],
-                                (int) $term->term_id
-                            ); ?>
-                        >
-
+                    <label class="ad-home-chip ad-home-age-chip">
+                        <input type="checkbox" name="ad_age" value="<?php echo esc_attr((string)$term->term_id); ?>" <?php checked((int)$filters['age'], (int)$term->term_id); ?>>
                         <span class="ad-home-chip-label">
-                            <span class="ad-home-chip-icon">
-                                <?php echo andam_ui_icon('calendar'); ?>
-                            </span>
-
-                            <?php echo esc_html($term->name); ?>
+                            <span class="ad-home-chip-icon" aria-hidden="true"><?php echo andam_polish_icon_id('calendar') ? andam_polish_icon('calendar') : andam_ui_icon('calendar'); ?></span>
+                            <span class="ad-home-chip-text"><?php echo esc_html($term->name); ?></span>
                         </span>
                     </label>
                 <?php endforeach; ?>
             </div>
         </fieldset>
-
         <fieldset class="ad-home-chip-group">
-            <legend class="screen-reader-text">
-                Lọc theo Nguyên liệu
-            </legend>
-
-            <div
-                class="ad-home-chip-track ad-home-ingredient-track"
-                aria-label="Chọn Nguyên liệu"
-            >
+            <legend class="screen-reader-text">Lọc theo nguyên liệu</legend>
+            <div class="ad-home-chip-track ad-home-ingredient-track" aria-label="Chọn nguyên liệu">
                 <?php foreach ($ingredients as $ingredient) : ?>
-                    <label
-                        class="ad-home-chip ad-home-ingredient-chip"
-                    >
-                        <input
-                            type="checkbox"
-                            name="ad_ingredients[]"
-                            value="<?php echo esc_attr(
-                                (string) $ingredient->ID
-                            ); ?>"
-                            <?php checked(
-                                in_array(
-                                    (int) $ingredient->ID,
-                                    $selected_ingredients,
-                                    true
-                                )
-                            ); ?>
-                        >
-
-                        <span class="ad-home-chip-label">
-                            <?php echo esc_html(
-                                $ingredient->post_title
-                            ); ?>
-                        </span>
+                    <label class="ad-home-chip ad-home-ingredient-chip">
+                        <input type="checkbox" name="ad_ingredients[]" value="<?php echo esc_attr((string)$ingredient->ID); ?>" <?php checked(in_array((int)$ingredient->ID, $selected_ingredients, true)); ?>>
+                        <span class="ad-home-chip-label"><?php andam_polish_ingredient_label($ingredient->ID, $ingredient->post_title); ?></span>
                     </label>
                 <?php endforeach; ?>
-
-                <?php if (!$ingredients) : ?>
-                    <span class="ad-home-chip-empty">
-                        Admin chưa chọn Nguyên liệu hiển thị.
-                    </span>
-                <?php endif; ?>
+                <?php if (!$ingredients) : ?><span class="ad-home-chip-empty">Admin chưa chọn nguyên liệu hiển thị.</span><?php endif; ?>
             </div>
         </fieldset>
-
         <div class="ad-home-filter-utility">
-            <button
-                type="button"
-                id="ad-home-reset"
-                class="ad-home-clear"
-                <?php if (
-                    !andam_home_has_filters($filters)
-                ) : ?>
-                    hidden
-                <?php endif; ?>
-            >
-                Xóa bộ lọc
-            </button>
+            <button type="button" id="ad-home-reset" class="ad-home-clear" <?php if (!andam_home_has_filters($filters)) echo 'hidden'; ?>>Xóa bộ lọc</button>
         </div>
-
-        <noscript>
-            <button
-                type="submit"
-                class="ad-home-noscript-submit"
-            >
-                Xem Công thức
-            </button>
-        </noscript>
+        <noscript><button type="submit" class="ad-home-noscript-submit">Xem Công thức</button></noscript>
     </form>
-
     <div class="ad-home-carousel-shell">
-        <button
-            type="button"
-            class="ad-home-carousel-arrow ad-home-arrow-prev"
-            aria-label="Công thức phía trước"
-            hidden
-        >‹</button>
-
-        <div
-            id="ad-home-results"
-            class="ad-home-results"
-            aria-live="polite"
-            aria-busy="false"
-        >
-            <?php andam_home_render_results($filters); ?>
-        </div>
-
-        <button
-            type="button"
-            class="ad-home-carousel-arrow ad-home-arrow-next"
-            aria-label="Công thức tiếp theo"
-            hidden
-        >›</button>
+        <button type="button" class="ad-home-carousel-arrow ad-home-arrow-prev" aria-label="Công thức phía trước" hidden>‹</button>
+        <div id="ad-home-results" class="ad-home-results" aria-live="polite" aria-busy="false"><?php andam_home_render_results($filters); ?></div>
+        <button type="button" class="ad-home-carousel-arrow ad-home-arrow-next" aria-label="Công thức tiếp theo" hidden>›</button>
     </div>
-
-    <div class="ad-home-more">
-        <a
-            id="ad-home-more-link"
-            href="<?php echo esc_url(
-                $recipe_archive ?: '#'
-            ); ?>"
-        >
-            Khám phá thêm nhiều công thức khác
-        </a>
-    </div>
+    <div class="ad-home-more"><a id="ad-home-more-link" href="<?php echo esc_url($recipe_archive ?: '#'); ?>" <?php if (!$recipe_archive) echo 'aria-disabled="true"'; ?>>Khám phá thêm nhiều công thức khác</a></div>
 </section>
-
-<section
-    class="ad-home-content-section ad-home-meal-section"
-    aria-labelledby="home-meal-heading"
->
-    <h2
-        id="home-meal-heading"
-        class="ad-home-section-title"
-    >
-        THỰC ĐƠN CHO BÉ HÔM NAY
-    </h2>
-
-    <span
-        class="ad-home-section-line"
-        aria-hidden="true"
-    ></span>
-
-    <p class="ad-home-section-description">
-        Tham khảo những thực đơn được chọn lọc theo
-        từng giai đoạn ăn dặm của bé.
-    </p>
-
+<section class="ad-home-content-section ad-home-meal-section" aria-labelledby="home-meal-heading">
+    <h2 class="ad-home-section-title" id="home-meal-heading">THỰC ĐƠN CHO BÉ HÔM NAY</h2>
+    <span class="ad-home-section-line" aria-hidden="true"></span>
+    <p class="ad-home-section-description">Tham khảo những thực đơn được chọn lọc theo từng giai đoạn ăn dặm của bé.</p>
     <?php if ($meal_ages) : ?>
         <div class="ad-home-meal-grid">
             <?php foreach ($meal_ages as $term) : ?>
-                <?php
-                // Trang archive Thực đơn sẽ xử lý tham số
-                // ad_age ở bài triển khai module Thực đơn.
-                $url = $meal_archive
-                    ? add_query_arg(
-                        'ad_age',
-                        (int) $term->term_id,
-                        $meal_archive
-                    )
-                    : '';
-                ?>
-
-                <?php if ($url) : ?>
-                    <a
-                        class="ad-home-meal-tile"
-                        href="<?php echo esc_url($url); ?>"
-                    >
-                        <?php echo andam_ui_icon('calendar'); ?>
-                        <span>
-                            <?php echo esc_html($term->name); ?>
-                        </span>
-                    </a>
-                <?php else : ?>
-                    <div
-                        class="ad-home-meal-tile"
-                        aria-disabled="true"
-                    >
-                        <?php echo andam_ui_icon('calendar'); ?>
-                        <span>
-                            <?php echo esc_html($term->name); ?>
-                        </span>
-                    </div>
+                <?php $url = $meal_archive ? add_query_arg('ad_age', (int)$term->term_id, $meal_archive) : ''; ?>
+                <?php if ($url) : ?><a class="ad-home-meal-tile" href="<?php echo esc_url($url); ?>">
+                <?php else : ?><div class="ad-home-meal-tile" aria-disabled="true">
                 <?php endif; ?>
+                    <span class="ad-home-meal-icon" aria-hidden="true"><?php echo andam_polish_icon_id('calendar') ? andam_polish_icon('calendar') : andam_ui_icon('calendar'); ?></span>
+                    <span class="ad-home-meal-label"><?php echo esc_html($term->name); ?></span>
+                <?php echo $url ? '</a>' : '</div>'; ?>
             <?php endforeach; ?>
         </div>
-    <?php else : ?>
-        <div class="ad-empty">
-            Chưa có các tháng tuổi dành cho Thực đơn.
-        </div>
-    <?php endif; ?>
+    <?php else : ?><div class="ad-empty">Chưa có các tháng tuổi dành cho Thực đơn.</div><?php endif; ?>
 </section>
-
-<section
-    class="ad-home-content-section ad-home-preparation-section"
-    aria-labelledby="home-preparation-heading"
->
-    <h2
-        id="home-preparation-heading"
-        class="ad-home-section-title"
-    >
-        BA MẸ MỚI CẦN CHUẨN BỊ!
-    </h2>
-
-    <span
-        class="ad-home-section-line"
-        aria-hidden="true"
-    ></span>
-
-    <p class="ad-home-section-description">
-        Lên kế hoạch chuẩn bị những dụng cụ và nguyên liệu
-        cần thiết để duy trì việc chế biến ăn dặm
-        nhẹ nhàng mỗi ngày.
-    </p>
-
+<section class="ad-home-content-section ad-home-preparation-section" aria-labelledby="home-preparation-heading">
+    <h2 class="ad-home-section-title" id="home-preparation-heading">BA MẸ MỚI CẦN CHUẨN BỊ!</h2>
+    <span class="ad-home-section-line" aria-hidden="true"></span>
+    <p class="ad-home-section-description">Lên kế hoạch chuẩn bị những dụng cụ và nguyên liệu cần thiết để duy trì việc chế biến ăn dặm nhẹ nhàng mỗi ngày.</p>
     <div class="ad-home-preparation-grid">
         <?php foreach ($preparation_cards as $card) : ?>
-            <?php
-            $tag = $card['url'] ? 'a' : 'div';
-            ?>
-
-            <<?php echo $tag; ?>
-                class="ad-home-preparation-card"
-                <?php if ($card['url']) : ?>
-                    href="<?php echo esc_url(
-                        $card['url']
-                    ); ?>"
-                <?php else : ?>
-                    aria-disabled="true"
-                <?php endif; ?>
-            >
-                <span class="ad-home-preparation-icon">
-                    <?php echo andam_ui_icon(
-                        $card['icon']
-                    ); ?>
+            <?php if ($card['url']) : ?><a class="ad-home-preparation-card" href="<?php echo esc_url($card['url']); ?>">
+            <?php else : ?><div class="ad-home-preparation-card" aria-disabled="true">
+            <?php endif; ?>
+                <span class="ad-home-preparation-icon" aria-hidden="true">
+                    <?php echo andam_polish_icon_id($card['key']) ? andam_polish_icon($card['key'], 'ad-custom-preparation-icon') : andam_ui_icon($card['icon']); ?>
                 </span>
-
-                <span class="ad-home-preparation-title">
-                    <?php echo esc_html(
-                        $card['title']
-                    ); ?>
-
-                    <span>
-                        <?php echo esc_html(
-                            $card['subtitle']
-                        ); ?>
-                    </span>
-                </span>
-            </<?php echo $tag; ?>>
+                <span class="ad-home-preparation-title"><?php echo esc_html($card['title']); ?><span><?php echo esc_html($card['subtitle']); ?></span></span>
+            <?php echo $card['url'] ? '</a>' : '</div>'; ?>
         <?php endforeach; ?>
     </div>
 </section>
-
-<section
-    class="ad-home-content-section ad-home-knowledge-section"
-    aria-labelledby="home-knowledge-heading"
->
-    <h2
-        id="home-knowledge-heading"
-        class="ad-home-section-title"
-    >
-        NHỮNG ĐIỀU BA MẸ NÊN BIẾT
-    </h2>
-
-    <span
-        class="ad-home-section-line"
-        aria-hidden="true"
-    ></span>
-
-    <p class="ad-home-section-description">
-        Giải đáp những thắc mắc thường gặp để ba mẹ
-        tự tin hơn trong từng giai đoạn ăn dặm của bé.
-    </p>
-
-    <?php if ($featured_knowledge) : ?>
-        <article class="ad-home-knowledge-feature">
-            <?php if (
-                has_post_thumbnail($featured_knowledge->ID)
-            ) : ?>
-                <a
-                    class="ad-home-knowledge-image"
-                    href="<?php echo esc_url(
-                        get_permalink($featured_knowledge->ID)
-                    ); ?>"
-                    tabindex="-1"
-                    aria-hidden="true"
-                >
-                    <?php echo get_the_post_thumbnail(
-                        $featured_knowledge->ID,
-                        'medium_large',
-                        [
-                            'loading' => 'lazy',
-                            'decoding' => 'async',
-                        ]
-                    ); ?>
-                </a>
-            <?php endif; ?>
-
-            <div class="ad-home-knowledge-copy">
-                <h3>
-                    <a href="<?php echo esc_url(
-                        get_permalink($featured_knowledge->ID)
-                    ); ?>">
-                        <?php echo esc_html(
-                            get_the_title($featured_knowledge->ID)
-                        ); ?>
-                    </a>
-                </h3>
-
-                <?php
-                $excerpt = get_the_excerpt(
-                    $featured_knowledge->ID
-                );
-
-                if ($excerpt !== '') :
-                    ?>
-                    <p>
-                        <?php echo esc_html(
-                            wp_trim_words(
-                                $excerpt,
-                                25,
-                                '…'
-                            )
-                        ); ?>
-                    </p>
-                <?php endif; ?>
-            </div>
-        </article>
-    <?php else : ?>
-        <div class="ad-empty">
-            Chưa có bài Kiến thức được xuất bản.
+<section class="ad-home-content-section ad-home-knowledge-section" aria-labelledby="home-knowledge-heading">
+    <h2 class="ad-home-section-title" id="home-knowledge-heading">NHỮNG ĐIỀU BA MẸ NÊN BIẾT</h2>
+    <span class="ad-home-section-line" aria-hidden="true"></span>
+    <p class="ad-home-section-description">Giải đáp những thắc mắc thường gặp để ba mẹ tự tin hơn trong từng giai đoạn ăn dặm của bé.</p>
+    <?php
+    $featured_id = $featured_knowledge ? (int)$featured_knowledge->ID : 0;
+    $knowledge_ids = $featured_id ? [$featured_id] : [];
+    if (post_type_exists('knowledge')) {
+        $recent = get_posts([
+            'post_type' => 'knowledge', 'post_status' => 'publish', 'posts_per_page' => 5,
+            'post__not_in' => $knowledge_ids, 'orderby' => 'date', 'order' => 'DESC',
+        ]);
+        foreach ($recent as $item) {
+            if (count($knowledge_ids) >= 5) break;
+            $knowledge_ids[] = (int)$item->ID;
+        }
+    }
+    ?>
+    <?php if ($knowledge_ids) : ?>
+        <div class="ad-home-knowledge-list">
+            <?php foreach ($knowledge_ids as $index => $knowledge_id) : ?>
+                <article class="ad-home-knowledge-feature<?php echo $index === 0 ? ' is-featured' : ''; ?>">
+                    <?php if (has_post_thumbnail($knowledge_id)) : ?>
+                        <a class="ad-home-knowledge-image" href="<?php echo esc_url(get_permalink($knowledge_id)); ?>" aria-label="<?php echo esc_attr(get_the_title($knowledge_id)); ?>">
+                            <?php echo get_the_post_thumbnail($knowledge_id, 'medium_large', ['loading' => 'lazy', 'decoding' => 'async']); ?>
+                        </a>
+                    <?php endif; ?>
+                    <div class="ad-home-knowledge-copy"><h3><a href="<?php echo esc_url(get_permalink($knowledge_id)); ?>"><?php echo esc_html(get_the_title($knowledge_id)); ?></a></h3>
+                        <?php $excerpt = get_the_excerpt($knowledge_id); if ($excerpt !== '') : ?><p><?php echo esc_html(wp_trim_words($excerpt, 22, '…')); ?></p><?php endif; ?>
+                    </div>
+                </article>
+            <?php endforeach; ?>
         </div>
-    <?php endif; ?>
-
-    <?php if ($knowledge_archive) : ?>
-        <div class="ad-home-more">
-            <a href="<?php echo esc_url(
-                $knowledge_archive
-            ); ?>">
-                Khám phá thêm nhiều kiến thức khác
-            </a>
-        </div>
-    <?php endif; ?>
+    <?php else : ?><div class="ad-empty">Chưa có bài Kiến thức được xuất bản.</div><?php endif; ?>
+    <?php if ($knowledge_archive) : ?><div class="ad-home-more"><a href="<?php echo esc_url($knowledge_archive); ?>">Khám phá thêm nhiều kiến thức khác</a></div><?php endif; ?>
 </section>
-
 <?php get_footer(); ?>
