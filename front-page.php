@@ -8,191 +8,202 @@ $filters = andam_home_parse_filters(
     wp_unslash($_GET)
 );
 
-$is_filtered = andam_home_has_filters($filters);
-
 $ages = andam_home_terms('age');
-$meals = andam_home_terms('meal');
-$textures = andam_home_terms('texture');
 $ingredients = andam_home_ingredients();
 
-$archive_url = get_post_type_archive_link('recipe') ?: '#';
+$selected_ingredients = $filters['ingredients'];
+
+$archive_url = get_post_type_archive_link('recipe') ?: '';
 ?>
 
-<section class="ad-hero">
-    <h1>Ăn dặm dễ dàng hơn cùng ba mẹ</h1>
+<section class="ad-home-intro">
+    <h1>BA MẸ NẤU GÌ CHO BÉ?</h1>
+
+    <span class="ad-home-heading-line" aria-hidden="true"></span>
+
     <p>
-        Khám phá các Công thức ăn dặm theo tháng tuổi,
-        nguyên liệu, bữa ăn và kết cấu phù hợp với bé.
+        Khám phá các công thức ăn dặm theo
+        <strong>độ tuổi, nguyên liệu</strong>
+        và khả năng ăn của bé.
     </p>
 </section>
 
 <section
-    class="ad-section ad-home-recipes"
+    class="ad-home-recipe-section"
     id="cong-thuc-goi-y"
+    aria-label="Công thức ăn dặm gợi ý"
 >
-    <div class="ad-section-heading">
-        <h2>Gợi ý Công thức ăn dặm</h2>
-    </div>
-
-    <button
-        type="button"
-        class="ad-home-change-filters"
-        id="ad-home-change-filters"
-        aria-expanded="<?php echo $is_filtered ? 'false' : 'true'; ?>"
-        aria-controls="ad-home-filter-form"
-        <?php if (!$is_filtered) echo 'hidden'; ?>
-    >
-        Thay đổi bộ lọc
-    </button>
-
     <form
         id="ad-home-filter-form"
-        class="ad-home-filter-form"
-        method="get"
+        class="ad-home-chip-form"
         action="<?php echo esc_url(home_url('/')); ?>"
-        <?php if ($is_filtered) echo 'hidden'; ?>
+        method="get"
     >
-        <div class="ad-home-filter-grid">
+        <fieldset class="ad-home-chip-group">
+            <legend class="screen-reader-text">
+                Lọc theo tháng tuổi
+            </legend>
 
-            <label class="ad-home-filter-field">
-                <span>Tháng tuổi</span>
-                <select name="ad_age">
-                    <option value="">Tất cả tháng tuổi</option>
+            <div
+                class="ad-home-chip-track ad-home-age-track"
+                aria-label="Chọn tháng tuổi"
+            >
+                <?php foreach ($ages as $term) : ?>
+                    <?php
+                    $is_selected =
+                        (int) $filters['age'] ===
+                        (int) $term->term_id;
+                    ?>
 
-                    <?php foreach ($ages as $term) : ?>
-                        <option
-                            value="<?php echo esc_attr($term->term_id); ?>"
-                            <?php selected(
-                                $filters['age'],
-                                $term->term_id
-                            ); ?>
-                        >
-                            <?php echo esc_html($term->name); ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
-
-            <label class="ad-home-filter-field">
-                <span>Bữa ăn</span>
-                <select name="ad_meal">
-                    <option value="">Tất cả bữa ăn</option>
-
-                    <?php foreach ($meals as $term) : ?>
-                        <option
-                            value="<?php echo esc_attr($term->term_id); ?>"
-                            <?php selected(
-                                $filters['meal'],
-                                $term->term_id
-                            ); ?>
-                        >
-                            <?php echo esc_html($term->name); ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
-
-            <label class="ad-home-filter-field">
-                <span>Kết cấu</span>
-                <select name="ad_texture">
-                    <option value="">Tất cả kết cấu</option>
-
-                    <?php foreach ($textures as $term) : ?>
-                        <option
-                            value="<?php echo esc_attr($term->term_id); ?>"
-                            <?php selected(
-                                $filters['texture'],
-                                $term->term_id
-                            ); ?>
-                        >
-                            <?php echo esc_html($term->name); ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
-        </div>
-
-        <fieldset class="ad-home-ingredients">
-            <legend>Nguyên liệu</legend>
-
-            <div class="ad-home-ingredient-list">
-                <?php foreach ($ingredients as $ingredient) : ?>
-                    <label>
+                    <label class="ad-home-chip ad-home-age-chip">
                         <input
                             type="checkbox"
-                            name="ad_ingredients[]"
+                            name="ad_age"
                             value="<?php echo esc_attr(
-                                $ingredient->ID
+                                (string) $term->term_id
                             ); ?>"
-                            <?php checked(
-                                in_array(
-                                    (int) $ingredient->ID,
-                                    $filters['ingredients'],
-                                    true
-                                )
-                            ); ?>
+                            <?php checked($is_selected); ?>
                         >
-                        <span>
-                            <?php echo esc_html(
-                                $ingredient->post_title
-                            ); ?>
+
+                        <span class="ad-home-chip-label">
+                            <span
+                                class="ad-home-chip-icon"
+                                aria-hidden="true"
+                            >▦</span>
+                            <?php echo esc_html($term->name); ?>
                         </span>
                     </label>
                 <?php endforeach; ?>
             </div>
         </fieldset>
 
-        <div class="ad-home-filter-actions">
+        <fieldset class="ad-home-chip-group">
+            <legend class="screen-reader-text">
+                Lọc theo Nguyên liệu
+            </legend>
+
+            <div
+                class="ad-home-chip-track ad-home-ingredient-track"
+                aria-label="Chọn Nguyên liệu"
+            >
+                <?php foreach ($ingredients as $ingredient) : ?>
+                    <?php
+                    $is_selected = in_array(
+                        (int) $ingredient->ID,
+                        $selected_ingredients,
+                        true
+                    );
+                    ?>
+
+                    <label class="ad-home-chip ad-home-ingredient-chip">
+                        <input
+                            type="checkbox"
+                            name="ad_ingredients[]"
+                            value="<?php echo esc_attr(
+                                (string) $ingredient->ID
+                            ); ?>"
+                            <?php checked($is_selected); ?>
+                        >
+
+                        <span class="ad-home-chip-label">
+                            <?php echo esc_html(
+                                $ingredient->post_title
+                            ); ?>
+                        </span>
+                    </label>
+                <?php endforeach; ?>
+
+                <?php if (!$ingredients) : ?>
+                    <span class="ad-home-chip-empty">
+                        Admin chưa chọn Nguyên liệu hiển thị.
+                    </span>
+                <?php endif; ?>
+            </div>
+        </fieldset>
+
+        <div class="ad-home-filter-utility">
             <button
                 type="button"
                 id="ad-home-reset"
-                class="ad-home-reset"
+                class="ad-home-clear"
+                <?php if (!andam_home_has_filters($filters)) : ?>
+                    hidden
+                <?php endif; ?>
             >
                 Xóa bộ lọc
             </button>
+        </div>
 
-            <button
-                type="submit"
-                class="ad-home-apply"
-            >
+        <noscript>
+            <button type="submit" class="ad-home-noscript-submit">
                 Xem Công thức
             </button>
-        </div>
+        </noscript>
     </form>
 
-    <div
-        id="ad-home-results"
-        aria-live="polite"
-        aria-busy="false"
-    >
-        <?php andam_home_render_results($filters); ?>
+    <div class="ad-home-carousel-shell">
+        <button
+            type="button"
+            class="ad-home-carousel-arrow ad-home-arrow-prev"
+            aria-label="Xem các Công thức phía trước"
+            hidden
+        >
+            ‹
+        </button>
+
+        <div
+            id="ad-home-results"
+            class="ad-home-results"
+            aria-live="polite"
+            aria-busy="false"
+        >
+            <?php andam_home_render_results($filters); ?>
+        </div>
+
+        <button
+            type="button"
+            class="ad-home-carousel-arrow ad-home-arrow-next"
+            aria-label="Xem các Công thức tiếp theo"
+            hidden
+        >
+            ›
+        </button>
     </div>
 
     <div class="ad-home-more">
         <a
             id="ad-home-more-link"
-            href="<?php echo esc_url($archive_url); ?>"
+            href="<?php echo esc_url($archive_url ?: '#'); ?>"
         >
-            Khám phá thêm Công thức
+            Khám phá thêm nhiều công thức khác
         </a>
     </div>
 </section>
 
 <?php
-// Khu vực Kiến thức tạm giữ để kiểm tra nội dung thật.
+/**
+ * Section Kiến thức hiện tại — giữ làm dữ liệu thử.
+ * Bài 04.2D sẽ thay theo thiết kế Trang chủ đầy đủ.
+ */
 if (post_type_exists('knowledge')) :
     $knowledge = new WP_Query([
-        'post_type' => 'knowledge',
-        'post_status' => 'publish',
+        'post_type'      => 'knowledge',
+        'post_status'    => 'publish',
         'posts_per_page' => 3,
-        'no_found_rows' => true,
+        'no_found_rows'  => true,
     ]);
     ?>
 
     <section class="ad-section">
         <div class="ad-section-heading">
-            <h2>Kiến thức ăn dặm</h2>
+            <h2>NHỮNG ĐIỀU BA MẸ NÊN BIẾT</h2>
         </div>
+
+        <p>
+            Giải đáp những thắc mắc thường gặp
+            để ba mẹ tự tin hơn trong từng giai đoạn
+            ăn dặm của bé.
+        </p>
 
         <?php if ($knowledge->have_posts()) : ?>
             <div class="ad-grid">

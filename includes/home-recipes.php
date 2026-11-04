@@ -3,13 +3,10 @@
 defined('ABSPATH') || exit;
 
 /**
- * Bài 04.2 — Bộ lọc Công thức nhanh Trang chủ.
+ * Bài 04.2C — Công thức gợi ý Trang chủ.
+ * Chỉ có 2 bộ lọc: Tháng tuổi và Nguyên liệu.
  */
 
-/**
- * Lấy taxonomy đã được đăng ký bởi andam-core.
- * Hỗ trợ các tên từ giai đoạn thiết kế.
- */
 function andam_home_taxonomy($kind) {
     $candidates = [
         'age'     => ['age_month', 'age_months'],
@@ -30,13 +27,17 @@ function andam_home_taxonomy($kind) {
 }
 
 /**
- * Lấy term cho bộ lọc.
+ * Term tháng tuổi theo thứ tự Admin đã thiết lập.
  */
 function andam_home_terms($kind) {
     $taxonomy = andam_home_taxonomy($kind);
 
     if (!$taxonomy) {
         return [];
+    }
+
+    if (function_exists('andam_get_ordered_terms')) {
+        return andam_get_ordered_terms($taxonomy);
     }
 
     $terms = get_terms([
@@ -50,27 +51,43 @@ function andam_home_terms($kind) {
 }
 
 /**
- * Danh sách Nguyên liệu cho bộ lọc nhanh.
+ * Chỉ lấy Nguyên liệu đã chọn trong Appearance.
+ * Thứ tự đúng theo option andam_home_ingredient_ids.
  */
 function andam_home_ingredients() {
+    if (!function_exists('andam_home_curated_ingredient_ids')) {
+        return [];
+    }
+
+    $ids = andam_home_curated_ingredient_ids();
+
+    if (!$ids || !post_type_exists('ingredient')) {
+        return [];
+    }
+
     return get_posts([
         'post_type'      => 'ingredient',
         'post_status'    => 'publish',
-        'posts_per_page' => -1,
-        'orderby'        => 'title',
-        'order'          => 'ASC',
+        'post__in'       => $ids,
+        'posts_per_page' => count($ids),
+        'orderby'        => 'post__in',
     ]);
 }
 
 /**
- * Nhận dữ liệu GET hoặc AJAX.
+ * Đọc bộ lọc từ URL hoặc AJAX.
+ * Định dạng tham số giữ tương thích với Bài 04.2 cũ.
  */
 function andam_home_parse_filters($source) {
     $source = is_array($source) ? $source : [];
 
-    $age = absint($source['ad_age'] ?? 0);
-    $meal = absint($source['ad_meal'] ?? 0);
-    $texture = absint($source['ad_texture'] ?? 0);
+    $raw_age = $source['ad_age'] ?? 0;
+
+    if (is_array($raw_age)) {
+        $raw_age = reset($raw_age);
+    }
+
+    $age = is_scalar($raw_age) ? absint($raw_age) : 0;
 
     $raw_ingredients = $source['ad_ingredients'] ?? [];
 
@@ -82,44 +99,33 @@ function andam_home_parse_filters($source) {
         $raw_ingredients = [];
     }
 
-    $ingredients = array_values(array_unique(
-        array_filter(
-            array_map('absint', array_slice($raw_ingredients, 0, 30))
-        )
-    ));
+    $ingredients = [];
 
-    sort($ingredients, SORT_NUMERIC);
+    foreach (array_slice($raw_ingredients, 0, 30) as $value) {
+        if (!is_scalar($value)) {
+            continue;
+        }
+
+        $id = absint($value);
+
+        if ($id && !in_array($id, $ingredients, true)) {
+            $ingredients[] = $id;
+        }
+    }
 
     return [
         'age'         => $age,
-        'meal'        => $meal,
-        'texture'     => $texture,
         'ingredients' => $ingredients,
     ];
 }
 
 function andam_home_has_filters($filters) {
-    return (
-        $filters['age'] > 0 ||
-        $filters['meal'] > 0 ||
-        $filters['texture'] > 0 ||
-        !empty($filters['ingredients'])
-    );
+    return !empty($filters['age']) ||
+        !empty($filters['ingredients']);
 }
 
 /**
- * Xác thực term theo taxonomy.
- * Term không phù hợp => không có Công thức nào khớp.
- */
-function andam_home_valid_term($term_id, $kind) {
-    $taxonomy = andam_home_taxonomy($kind);
-
-    return $taxonomy &&
-        term_exists($term_id, $taxonomy);
-}
-
-/**
- * Công thức được Admin biên tập.
+ * Tối đa sáu Công thức do Admin chọn.
  */
 function andam_home_featured_ids() {
     $ids = get_option('andam_home_featured_recipes', []);
@@ -128,24 +134,39 @@ function andam_home_featured_ids() {
         return [];
     }
 
-    return array_values(array_unique(
-        array_filter(array_map('absint', $ids))
-    ));
+    $result = [];
+
+    foreach ($ids as $value) {
+        $id = absint($value);
+
+        if ($id && !in_array($id, $result, true)) {
+            $result[] = $id;
+        }
+
+        if (count($result) === 6) {
+            break;
+        }
+    }
+
+    return $result;
 }
 
 /**
- * Truy vấn Công thức cho Trang chủ.
+ * Truy vấn kết quả Trang chủ.
  *
- * Nếu chưa lọc, dùng các ID Admin đã chọn.
- * Nếu đã lọc, dùng taxonomy và bảng recipe_ingredients.
+ * age AND (ingredient_1 OR ingredient_2 ...)
  */
 function andam_home_query_recipes($filters) {
+    if (!post_type_exists('recipe')) {
+        return null;
+    }
+
     $args = [
         'post_type'           => 'recipe',
         'post_status'         => 'publish',
-        'posts_per_page'      => 5,
+        'posts_per_page'      => 6,
         'ignore_sticky_posts' => true,
-        'no_found_rows'      => true,
+        'no_found_rows'       => true,
     ];
 
     if (!andam_home_has_filters($filters)) {
@@ -161,37 +182,30 @@ function andam_home_query_recipes($filters) {
         return new WP_Query($args);
     }
 
-    $tax_query = ['relation' => 'AND'];
+    if (!empty($filters['age'])) {
+        $taxonomy = andam_home_taxonomy('age');
 
-    foreach ([
-        'age'     => 'age',
-        'meal'    => 'meal',
-        'texture' => 'texture',
-    ] as $field => $kind) {
-        $term_id = $filters[$field];
-
-        if (!$term_id) {
-            continue;
-        }
-
-        if (!andam_home_valid_term($term_id, $kind)) {
+        if (
+            !$taxonomy ||
+            !term_exists($filters['age'], $taxonomy)
+        ) {
             return null;
         }
 
-        $tax_query[] = [
-            'taxonomy'         => andam_home_taxonomy($kind),
-            'field'            => 'term_id',
-            'terms'            => [$term_id],
-            'include_children' => false,
+        $args['tax_query'] = [
+            [
+                'taxonomy'         => $taxonomy,
+                'field'            => 'term_id',
+                'terms'            => [$filters['age']],
+                'include_children' => false,
+            ],
         ];
     }
 
-    if (count($tax_query) > 1) {
-        $args['tax_query'] = $tax_query;
-    }
-
-    if ($filters['ingredients']) {
-        global $wpdb;
+    if (!empty($filters['ingredients'])) {
+        if (!function_exists('andam_db_table_names')) {
+            return null;
+        }
 
         foreach ($filters['ingredients'] as $ingredient_id) {
             if (
@@ -202,34 +216,34 @@ function andam_home_query_recipes($filters) {
             }
         }
 
-        if (!function_exists('andam_db_table_names')) {
-            return null;
-        }
+        global $wpdb;
 
         $tables = andam_db_table_names();
         $table = $tables['recipe_ingredients'];
 
         $placeholders = implode(
             ',',
-            array_fill(0, count($filters['ingredients']), '%d')
-        );
-
-        $recipe_ids = $wpdb->get_col(
-            $wpdb->prepare(
-                "SELECT DISTINCT recipe_id
-                 FROM {$table}
-                 WHERE ingredient_id IN ({$placeholders})",
-                $filters['ingredients']
+            array_fill(
+                0,
+                count($filters['ingredients']),
+                '%d'
             )
         );
 
-        // Không truyền mảng rỗng vào post__in:
-        // WordPress có thể trả về tất cả bài.
-        if (!$recipe_ids) {
+        $sql = $wpdb->prepare(
+            "SELECT DISTINCT recipe_id
+             FROM {$table}
+             WHERE ingredient_id IN ({$placeholders})",
+            $filters['ingredients']
+        );
+
+        $ids = $wpdb->get_col($sql);
+
+        if (!$ids || $wpdb->last_error !== '') {
             return null;
         }
 
-        $args['post__in'] = array_map('absint', $recipe_ids);
+        $args['post__in'] = array_map('absint', $ids);
     }
 
     $args['orderby'] = 'date';
@@ -239,81 +253,204 @@ function andam_home_query_recipes($filters) {
 }
 
 /**
- * Tên hiển thị của từng tiêu chí.
+ * Lấy tháng tuổi để hiển thị trên card.
+ * Nếu đang lọc tháng, ưu tiên tháng đã chọn.
  */
-function andam_home_filter_labels($filters) {
-    $labels = [];
+function andam_home_card_age($post_id, $selected_age = 0) {
+    $taxonomy = andam_home_taxonomy('age');
 
-    foreach ([
-        'age'     => 'Tháng tuổi',
-        'meal'    => 'Bữa ăn',
-        'texture' => 'Kết cấu',
-    ] as $field => $title) {
-        if (!$filters[$field]) {
-            continue;
-        }
+    if (!$taxonomy) {
+        return '';
+    }
 
-        $taxonomy = andam_home_taxonomy($field);
+    $terms = get_the_terms($post_id, $taxonomy);
 
-        if (!$taxonomy) {
-            continue;
-        }
+    if (!$terms || is_wp_error($terms)) {
+        return '';
+    }
 
-        $term = get_term($filters[$field], $taxonomy);
-
-        if ($term && !is_wp_error($term)) {
-            $labels[] = $title . ': ' . $term->name;
+    if ($selected_age) {
+        foreach ($terms as $term) {
+            if ((int) $term->term_id === (int) $selected_age) {
+                return $term->name;
+            }
         }
     }
 
-    foreach ($filters['ingredients'] as $id) {
-        if (get_post_type($id) === 'ingredient') {
-            $labels[] = 'Nguyên liệu: ' . get_the_title($id);
-        }
+    $orders = [];
+
+    foreach ($terms as $term) {
+        $value = get_term_meta(
+            $term->term_id,
+            'andam_sort_order',
+            true
+        );
+
+        $orders[$term->term_id] = $value === ''
+            ? PHP_INT_MAX
+            : (int) $value;
     }
 
-    return $labels;
+    usort($terms, function ($a, $b) use ($orders) {
+        $comparison =
+            $orders[$a->term_id] <=> $orders[$b->term_id];
+
+        return $comparison ?: strnatcasecmp(
+            $a->name,
+            $b->name
+        );
+    });
+
+    return $terms[0]->name;
 }
 
 /**
- * Render kết quả dùng chung cho lần tải đầu và AJAX.
+ * Lấy Nguyên liệu của một Công thức cho card.
+ */
+function andam_home_card_ingredients($recipe_id) {
+    if (!function_exists('andam_db_table_names')) {
+        return [];
+    }
+
+    global $wpdb;
+
+    $tables = andam_db_table_names();
+    $table = $tables['recipe_ingredients'];
+
+    return $wpdb->get_results(
+        $wpdb->prepare(
+            "SELECT i.ID, i.post_title
+             FROM {$table} AS ri
+             INNER JOIN {$wpdb->posts} AS i
+                 ON i.ID = ri.ingredient_id
+             WHERE ri.recipe_id = %d
+               AND i.post_type = 'ingredient'
+               AND i.post_status = 'publish'
+             ORDER BY ri.sort_order ASC, ri.id ASC",
+            $recipe_id
+        )
+    );
+}
+
+/**
+ * Card riêng của section Trang chủ.
+ */
+function andam_home_render_card($post_id, $filters) {
+    $title = get_the_title($post_id);
+    $url = get_permalink($post_id);
+    $age = andam_home_card_age(
+        $post_id,
+        $filters['age'] ?? 0
+    );
+
+    $ingredients = andam_home_card_ingredients($post_id);
+    $first_ingredient = $ingredients[0] ?? null;
+    $extra_count = max(0, count($ingredients) - 1);
+    ?>
+    <article class="ad-home-recipe-card">
+        <a
+            href="<?php echo esc_url($url); ?>"
+            class="ad-home-recipe-media"
+            aria-label="<?php echo esc_attr($title); ?>"
+        >
+            <?php if (has_post_thumbnail($post_id)) : ?>
+                <?php
+                echo get_the_post_thumbnail(
+                    $post_id,
+                    'medium_large',
+                    [
+                        'loading' => 'lazy',
+                        'decoding' => 'async',
+                        'sizes' =>
+                            '(max-width: 600px) 72vw, ' .
+                            '(max-width: 1000px) 40vw, 280px',
+                    ]
+                );
+                ?>
+            <?php else : ?>
+                <span class="ad-home-recipe-placeholder">
+                    <span aria-hidden="true">🍽️</span>
+                    <span>Chưa có ảnh Công thức</span>
+                </span>
+            <?php endif; ?>
+
+            <?php if ($age !== '') : ?>
+                <span class="ad-home-recipe-age">
+                    <span aria-hidden="true">▦</span>
+                    <?php echo esc_html($age); ?>
+                </span>
+            <?php endif; ?>
+        </a>
+
+        <div class="ad-home-recipe-info">
+            <h3>
+                <a href="<?php echo esc_url($url); ?>">
+                    <?php echo esc_html($title); ?>
+                </a>
+            </h3>
+
+            <?php if ($first_ingredient) : ?>
+                <div class="ad-home-recipe-ingredients">
+                    <span class="ad-home-recipe-ingredient">
+                        <?php echo esc_html(
+                            $first_ingredient->post_title
+                        ); ?>
+                    </span>
+
+                    <?php if ($extra_count > 0) : ?>
+                        <span
+                            class="ad-home-recipe-extra"
+                            aria-label="<?php
+                            echo esc_attr(
+                                'Thêm ' . $extra_count .
+                                ' nguyên liệu'
+                            );
+                            ?>"
+                        >
+                            +<?php echo esc_html(
+                                (string) $extra_count
+                            ); ?>
+                        </span>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+    </article>
+    <?php
+}
+
+/**
+ * Render danh sách cho cả HTML ban đầu và AJAX.
  */
 function andam_home_render_results($filters) {
-    $filtered = andam_home_has_filters($filters);
     $query = andam_home_query_recipes($filters);
-    $labels = andam_home_filter_labels($filters);
-
-    if ($filtered && $labels) {
-        echo '<div class="ad-home-filter-labels">';
-
-        foreach ($labels as $label) {
-            echo '<span class="ad-home-filter-chip">';
-            echo esc_html($label);
-            echo '</span>';
-        }
-
-        echo '</div>';
-    }
+    $filtered = andam_home_has_filters($filters);
 
     if (!$query || !$query->have_posts()) {
         echo '<div class="ad-empty">';
 
         if ($filtered) {
             echo 'Không tìm thấy Công thức phù hợp. ';
-            echo 'Ba mẹ hãy thử thay đổi tiêu chí nhé.';
+            echo 'Ba mẹ hãy thử thay đổi tháng tuổi hoặc nguyên liệu nhé.';
         } else {
-            echo 'Admin chưa chọn Công thức gợi ý.';
+            echo 'Chưa có Công thức gợi ý. ';
+            echo 'Admin hãy chọn Công thức trong phần Giao diện.';
         }
 
         echo '</div>';
         return;
     }
 
-    echo '<div class="ad-grid">';
+    echo '<div class="ad-home-carousel" tabindex="0" ';
+    echo 'aria-label="Các công thức ăn dặm gợi ý">';
 
     while ($query->have_posts()) {
         $query->the_post();
-        andam_theme_render_card(get_the_ID());
+
+        andam_home_render_card(
+            get_the_ID(),
+            $filters
+        );
     }
 
     echo '</div>';
@@ -322,7 +459,7 @@ function andam_home_render_results($filters) {
 }
 
 /**
- * Chọn tối đa 5 Công thức mặc định trong Appearance.
+ * Trang Admin lựa chọn 6 Công thức mặc định.
  */
 function andam_home_register_admin_page() {
     add_theme_page(
@@ -352,10 +489,11 @@ function andam_home_render_admin_page() {
     ?>
     <div class="wrap">
         <h1>Công thức gợi ý Trang chủ</h1>
+
         <p>
-            Chọn tối đa 5 Công thức mặc định.
-            Thứ tự các ô quyết định thứ tự hiển thị.
-            Không chọn trùng Công thức.
+            Admin chọn tối đa 6 Công thức mặc định.
+            Không yêu cầu Công thức phải có video.
+            Thứ tự các vị trí là thứ tự hiển thị.
         </p>
 
         <?php if (
@@ -367,37 +505,64 @@ function andam_home_render_admin_page() {
             </div>
         <?php endif; ?>
 
+        <?php if (
+            isset($_GET['error']) &&
+            $_GET['error'] === 'duplicate'
+        ) : ?>
+            <div class="notice notice-error">
+                <p>
+                    Không được chọn cùng một Công thức
+                    ở nhiều vị trí.
+                </p>
+            </div>
+        <?php endif; ?>
+
         <form
             method="post"
-            action="<?php echo esc_url(admin_url('admin-post.php')); ?>"
+            action="<?php echo esc_url(
+                admin_url('admin-post.php')
+            ); ?>"
         >
             <input
                 type="hidden"
                 name="action"
                 value="andam_save_home_featured"
             >
-            <?php wp_nonce_field('andam_save_home_featured'); ?>
 
-            <?php for ($i = 0; $i < 5; $i++) : ?>
+            <?php wp_nonce_field(
+                'andam_save_home_featured'
+            ); ?>
+
+            <?php for ($i = 0; $i < 6; $i++) : ?>
                 <p>
                     <label>
                         <strong>
-                            Vị trí <?php echo esc_html($i + 1); ?>
+                            Vị trí <?php
+                            echo esc_html((string) ($i + 1));
+                            ?>
                         </strong>
+
                         <select
                             name="featured_ids[]"
                             style="min-width:320px;"
                         >
                             <option value="">— Chưa chọn —</option>
+
                             <?php foreach ($recipes as $recipe) : ?>
                                 <option
-                                    value="<?php echo esc_attr($recipe->ID); ?>"
+                                    value="<?php
+                                    echo esc_attr(
+                                        (string) $recipe->ID
+                                    );
+                                    ?>"
                                     <?php selected(
                                         $selected[$i] ?? 0,
                                         $recipe->ID
                                     ); ?>
                                 >
-                                    <?php echo esc_html($recipe->post_title); ?>
+                                    <?php echo esc_html(
+                                        $recipe->post_title
+                                    ); ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -411,9 +576,6 @@ function andam_home_render_admin_page() {
     <?php
 }
 
-/**
- * Lưu lựa chọn Admin.
- */
 function andam_home_save_featured() {
     if (!current_user_can('manage_options')) {
         wp_die('Không có quyền lưu.');
@@ -426,31 +588,58 @@ function andam_home_save_featured() {
         : [];
 
     if (!is_array($raw)) {
-        $raw = [];
+        wp_die('Dữ liệu Công thức không hợp lệ.');
     }
 
     $ids = [];
 
-    foreach (array_slice($raw, 0, 5) as $value) {
+    foreach (array_slice($raw, 0, 6) as $value) {
+        if (!is_scalar($value)) {
+            wp_die('ID Công thức không hợp lệ.');
+        }
+
         $id = absint($value);
 
-        if (
-            $id &&
-            get_post_type($id) === 'recipe' &&
-            get_post_status($id) === 'publish' &&
-            !in_array($id, $ids, true)
-        ) {
-            $ids[] = $id;
+        if (!$id) {
+            continue;
         }
+
+        if (
+            get_post_type($id) !== 'recipe' ||
+            get_post_status($id) !== 'publish'
+        ) {
+            wp_die('Công thức không tồn tại hoặc chưa xuất bản.');
+        }
+
+        if (in_array($id, $ids, true)) {
+            wp_safe_redirect(
+                add_query_arg(
+                    'error',
+                    'duplicate',
+                    admin_url(
+                        'themes.php?page=andam-home-featured'
+                    )
+                )
+            );
+            exit;
+        }
+
+        $ids[] = $id;
     }
 
-    update_option('andam_home_featured_recipes', $ids);
+    update_option(
+        'andam_home_featured_recipes',
+        $ids,
+        false
+    );
 
     wp_safe_redirect(
         add_query_arg(
             'saved',
             '1',
-            admin_url('themes.php?page=andam-home-featured')
+            admin_url(
+                'themes.php?page=andam-home-featured'
+            )
         )
     );
     exit;
@@ -461,20 +650,17 @@ add_action(
 );
 
 /**
- * AJAX cập nhật kết quả mà không reload trang.
+ * AJAX cập nhật Công thức.
  */
 function andam_home_ajax_recipes() {
-    if (
-        !check_ajax_referer(
-            'andam_home_recipes',
-            'nonce',
-            false
-        )
-    ) {
-        wp_send_json_error(
-            ['message' => 'Phiên truy cập đã hết hạn.'],
-            403
-        );
+    if (!check_ajax_referer(
+        'andam_home_recipes',
+        'nonce',
+        false
+    )) {
+        wp_send_json_error([
+            'message' => 'Phiên truy cập đã hết hạn.',
+        ], 403);
     }
 
     $filters = andam_home_parse_filters(
@@ -500,24 +686,37 @@ add_action(
 );
 
 /**
- * Tải JavaScript trên Trang chủ.
+ * Tải CSS và JS chỉ trên Trang chủ.
  */
 function andam_home_enqueue_assets() {
     if (!is_front_page()) {
         return;
     }
 
-    $path = get_template_directory() .
-        '/assets/js/home-recipes.js';
+    $css_file = '/assets/css/home-recipes.css';
+    $css_path = get_template_directory() . $css_file;
+
+    if (file_exists($css_path)) {
+        wp_enqueue_style(
+            'andam-home-recipes',
+            get_template_directory_uri() . $css_file,
+            ['andam-theme'],
+            (string) filemtime($css_path)
+        );
+    }
+
+    $js_file = '/assets/js/home-recipes.js';
+    $js_path = get_template_directory() . $js_file;
+
+    if (!file_exists($js_path)) {
+        return;
+    }
 
     wp_enqueue_script(
         'andam-home-recipes',
-        get_template_directory_uri() .
-            '/assets/js/home-recipes.js',
+        get_template_directory_uri() . $js_file,
         [],
-        file_exists($path)
-            ? (string) filemtime($path)
-            : '0.1.0',
+        (string) filemtime($js_path),
         true
     );
 
@@ -525,8 +724,8 @@ function andam_home_enqueue_assets() {
         'andam-home-recipes',
         'AndamHome',
         [
-            'ajaxUrl' => admin_url('admin-ajax.php'),
-            'nonce' => wp_create_nonce('andam_home_recipes'),
+            'ajaxUrl'    => admin_url('admin-ajax.php'),
+            'nonce'      => wp_create_nonce('andam_home_recipes'),
             'archiveUrl' =>
                 get_post_type_archive_link('recipe') ?: '',
         ]
