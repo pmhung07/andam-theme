@@ -30,5 +30,12 @@
             <?php endforeach; ?>
         </nav>
     </div>
+    <?php if (is_post_type_archive('recipe')) : ?>
+        <nav class="ad-header-breadcrumb ad-container" aria-label="Đường dẫn">
+            <a href="<?php echo esc_url(home_url('/')); ?>">Trang chủ</a>
+            <span aria-hidden="true">›</span>
+            <span aria-current="page">Công thức</span>
+        </nav>
+    <?php endif; ?>
 </header>
 <main id="main-content" class="ad-main"><div class="ad-container">

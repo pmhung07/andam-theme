@@ -70,3 +70,42 @@
 @media(min-width:1100px){.ad-ra-results-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}.ad-ra-card{grid-template-columns:minmax(130px,34%) minmax(0,1fr)}.ad-ra-dropdown-panel{width:min(560px,calc(100vw - 36px))}}
 @media(max-width:380px){.ad-ra-ingredient-groups{gap:5px}.ad-ra-dropdown-trigger{font-size:11px;padding:8px 7px}.ad-ra-card{grid-template-columns:110px minmax(0,1fr)}.ad-ra-card-body h3{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.ad-ra *{scroll-behavior:auto!important}}
+
+/* ===== 04.3C — mobile polish ===== */
+.ad-header-breadcrumb{display:flex;align-items:center;gap:9px;padding:0 0 12px;font:500 14px "Nunito",Arial,sans-serif}
+.ad-header-breadcrumb a{color:#59602c;text-decoration:underline}
+.ad-site-header:has(.ad-header-breadcrumb) .ad-header-inner{min-height:76px}
+.ad-ra-primary-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ad-ra-dropdown-trigger,.ad-ra-primary-filters .ad-ra-dropdown-trigger{font-size:14px}
+.ad-ra-panel-heading{font-size:15px}
+.ad-ra-panel-heading button{font-size:14px}
+.ad-ra-checkbox-option{font-size:14px}
+.ad-ra-selected-chip{font-size:13px}
+.ad-ra-selected-chip>.ad-ra-icon{width:17px;height:17px}
+.ad-ra-meta p{align-items:center}
+.ad-ra-meta-icon-fallback{display:inline-flex;align-items:center;justify-content:center;width:20px;flex:none;font-size:18px}
+.ad-ra-meta .ad-ra-icon{width:20px;height:20px}
+.ad-ra-card-ingredients{align-items:center}
+.ad-ra-ingredient-more{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:50%;border:0;background:#ebeb69;color:#000;font:700 12px "Nunito",Arial,sans-serif;cursor:pointer}
+.ad-ra-ingredient-popover[hidden]{display:none!important}
+.ad-ra-ingredient-popover{position:fixed;z-index:1500;max-width:calc(100vw - 36px);max-height:65vh;overflow:auto;width:max-content;min-width:min(250px,calc(100vw - 36px));padding:18px 40px 16px 16px;border-radius:12px;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.20);font-family:"Nunito",Arial,sans-serif;color:#000}
+.ad-ra-ingredient-close{position:absolute;right:7px;top:6px;border:0;border-radius:50%;width:27px;height:27px;background:#000;color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.ad-ra-ingredient-popover-body>strong{font-size:14px;font-weight:700}
+.ad-ra-ingredient-popover-tags{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.ad-ra-ingredient-popover-tags .ad-ra-recipe-tag{font-size:13px}
+/* Mobile: all dropdowns use the same full content-width centered overlay. */
+@media(max-width:900px){
+  .ad-ra-dropdown-panel,.ad-ra-ingredient-dropdown:nth-child(3n) .ad-ra-dropdown-panel,.ad-ra-ingredient-dropdown:nth-child(3n + 2) .ad-ra-dropdown-panel{
+    position:fixed!important;left:18px!important;right:18px!important;top:clamp(150px,28vh,260px)!important;
+    width:calc(100vw - 36px)!important;max-height:min(52vh,460px)!important;
+    margin:0!important;box-sizing:border-box;z-index:900!important;
+  }
+  .ad-ra-option-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ad-ra-primary-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:901px){
+  .ad-ra-dropdown-panel,.ad-ra-ingredient-dropdown:nth-child(3n) .ad-ra-dropdown-panel,.ad-ra-ingredient-dropdown:nth-child(3n + 2) .ad-ra-dropdown-panel{
+    position:absolute;left:0;right:auto;width:min(560px,calc(100vw - 36px));max-width:calc(100vw - 36px);
+  }
+  .ad-ra-ingredient-dropdown:last-child .ad-ra-dropdown-panel{left:auto;right:0}
+}

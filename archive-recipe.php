@@ -11,9 +11,6 @@ $groups = andam_recipe_archive_ingredient_groups();
 global $wp_query;
 ?>
 <section class="ad-ra" id="ad-recipe-archive">
-    <nav class="ad-ra-breadcrumb" aria-label="Đường dẫn">
-        <a href="<?php echo esc_url(home_url('/')); ?>">Trang chủ</a><span aria-hidden="true">›</span><span>Công thức</span>
-    </nav>
     <form id="ad-ra-form" action="<?php echo esc_url($archive_url); ?>" method="get" autocomplete="off">
         <fieldset class="ad-ra-age">
             <legend class="screen-reader-text">Tháng tuổi</legend>
@@ -27,15 +24,22 @@ global $wp_query;
             </div>
         </fieldset>
         <div class="ad-ra-primary-filters">
-            <fieldset class="ad-ra-meals">
-                <legend class="screen-reader-text">Loại bữa ăn</legend>
-                <?php foreach ($meals as $term) : ?>
-                    <label class="ad-ra-meal-option"><input type="checkbox" name="ad_meal[]" value="<?php echo esc_attr((string) $term->term_id); ?>" <?php checked(in_array((int) $term->term_id, $filters['meal'], true)); ?>><span class="ad-ra-checkbox" aria-hidden="true"></span><?php echo esc_html($term->name); ?></label>
-                <?php endforeach; ?>
-            </fieldset>
+            <div class="ad-ra-dropdown" data-filter-panel="meal">
+                <button class="ad-ra-dropdown-trigger" type="button" aria-expanded="false" aria-controls="ad-ra-panel-meal">
+                    <span>Bữa ăn</span><span class="ad-ra-trigger-count" hidden></span><span class="ad-ra-chevron" aria-hidden="true">⌄</span>
+                </button>
+                <div class="ad-ra-dropdown-panel" id="ad-ra-panel-meal" hidden>
+                    <div class="ad-ra-panel-heading"><strong>Bữa ăn</strong><div><button type="button" class="ad-ra-panel-cancel">Hủy</button><button type="button" class="ad-ra-panel-done">Xong</button></div></div>
+                    <div class="ad-ra-option-grid ad-ra-meal-options">
+                        <?php foreach ($meals as $term) : ?>
+                            <label class="ad-ra-checkbox-option"><input type="checkbox" name="ad_meal[]" value="<?php echo esc_attr((string) $term->term_id); ?>" <?php checked(in_array((int) $term->term_id, $filters['meal'], true)); ?>><span class="ad-ra-checkbox" aria-hidden="true"></span><?php echo andam_recipe_archive_icon('term', $term->term_id); ?><span><?php echo esc_html($term->name); ?></span></label>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            </div>
             <div class="ad-ra-dropdown" data-filter-panel="texture">
                 <button class="ad-ra-dropdown-trigger" type="button" aria-expanded="false" aria-controls="ad-ra-panel-texture">
-                    <span>Kết cấu món ăn</span><span class="ad-ra-trigger-count" data-count-for="texture" hidden></span><span class="ad-ra-chevron" aria-hidden="true">⌄</span>
+                    <span>Kết cấu món ăn</span><span class="ad-ra-trigger-count" hidden></span><span class="ad-ra-chevron" aria-hidden="true">⌄</span>
                 </button>
                 <div class="ad-ra-dropdown-panel" id="ad-ra-panel-texture" hidden>
                     <div class="ad-ra-panel-heading"><strong>Kết cấu món ăn</strong><div><button type="button" class="ad-ra-panel-cancel">Hủy</button><button type="button" class="ad-ra-panel-done">Xong</button></div></div>

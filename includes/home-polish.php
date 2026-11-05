@@ -58,6 +58,10 @@ function andam_polish_admin_page() {
     andam_polish_icon_field('prep_spoon', 'Dụng cụ hỗ trợ bé ăn', $settings);
     andam_polish_icon_field('prep_blender', 'Chế biến và bảo quản', $settings);
     andam_polish_icon_field('prep_jar', 'Nguyên liệu cần có', $settings);
+    echo '</table><h2>Icon cố định trong thẻ Công thức</h2><table class="form-table">';
+    andam_polish_icon_field('recipe_meta_age', 'Tháng tuổi trong thẻ Công thức', $settings);
+    andam_polish_icon_field('recipe_meta_meal', 'Bữa ăn trong thẻ Công thức', $settings);
+    andam_polish_icon_field('recipe_meta_texture', 'Kết cấu trong thẻ Công thức', $settings);
     echo '</table><h2>Icon thanh điều hướng Mobile</h2><table class="form-table">';
     foreach (['nav_home' => 'Trang chủ', 'nav_recipe' => 'Công thức', 'nav_calendar' => 'Thực đơn', 'nav_knowledge' => 'Kiến thức', 'nav_user' => 'Cá nhân'] as $key => $label) { andam_polish_icon_field($key, $label, $settings); }
     submit_button('Lưu icon Trang chủ');
@@ -68,7 +72,7 @@ function andam_polish_save_icons() {
     check_admin_referer('andam_home_save_icons');
     $raw = isset($_POST['icons']) ? wp_unslash($_POST['icons']) : [];
     if (!is_array($raw)) wp_die('Dữ liệu không hợp lệ.');
-    $allowed = ['prep_spoon', 'prep_blender', 'prep_jar', 'nav_home', 'nav_recipe', 'nav_calendar', 'nav_knowledge', 'nav_user'];
+    $allowed = ['prep_spoon', 'prep_blender', 'prep_jar', 'nav_home', 'nav_recipe', 'nav_calendar', 'nav_knowledge', 'nav_user', 'recipe_meta_age', 'recipe_meta_meal', 'recipe_meta_texture'];
     $settings = andam_polish_icon_settings();
     foreach ($allowed as $key) {
         if (!array_key_exists($key, $raw)) continue;

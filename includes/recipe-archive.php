@@ -149,6 +149,12 @@ function andam_recipe_archive_icon($type, $id) {
     ]) ?: '';
 }
 
+/** Fixed metadata icons are configured in Appearance > Icon Trang chủ. */
+function andam_recipe_archive_fixed_icon($key, $fallback) {
+    $icon = function_exists('andam_polish_icon') ? andam_polish_icon($key, 'ad-ra-icon') : '';
+    return $icon ?: '<span class="ad-ra-meta-icon-fallback" aria-hidden="true">' . esc_html($fallback) . '</span>';
+}
+
 function andam_recipe_archive_selected_chips($filters) {
     $chips = [];
     foreach (['age', 'meal', 'texture'] as $kind) {
@@ -171,9 +177,11 @@ function andam_recipe_archive_selected_chips($filters) {
 function andam_recipe_archive_render_card($post_id, $filters) {
     $title = get_the_title($post_id);
     $url = get_permalink($post_id);
-    $ages = get_the_terms($post_id, andam_recipe_archive_taxonomy('age'));
-    $meals = get_the_terms($post_id, andam_recipe_archive_taxonomy('meal'));
-    $textures = get_the_terms($post_id, andam_recipe_archive_taxonomy('texture'));
+    $term_groups = [];
+    foreach (['age', 'meal', 'texture'] as $kind) {
+        $taxonomy = andam_recipe_archive_taxonomy($kind);
+        $term_groups[$kind] = $taxonomy ? get_the_terms($post_id, $taxonomy) : [];
+    }
     global $wpdb;
     $ingredients = [];
     if (function_exists('andam_db_table_names')) {
@@ -185,6 +193,8 @@ function andam_recipe_archive_render_card($post_id, $filters) {
             ));
         }
     }
+    $visible_ingredients = array_slice($ingredients, 0, 2);
+    $extra = max(0, count($ingredients) - 2);
     ?>
     <article class="ad-ra-card">
         <a class="ad-ra-card-image" href="<?php echo esc_url($url); ?>" aria-label="<?php echo esc_attr($title); ?>">
@@ -195,20 +205,37 @@ function andam_recipe_archive_render_card($post_id, $filters) {
         <div class="ad-ra-card-body">
             <h3><a href="<?php echo esc_url($url); ?>"><?php echo esc_html($title); ?></a></h3>
             <div class="ad-ra-meta">
-                <?php foreach ([['calendar', $ages], ['meal', $meals], ['texture', $textures]] as $pair) :
-                    if (!$pair[1] || is_wp_error($pair[1])) continue;
-                    $labels = array_map(static function ($term) { return $term->name; }, $pair[1]); ?>
-                    <p><span class="ad-ra-meta-icon" aria-hidden="true"><?php echo $pair[0] === 'calendar' ? '▦' : ($pair[0] === 'meal' ? '◷' : '≋'); ?></span><?php echo esc_html(implode(', ', $labels)); ?></p>
+                <?php foreach (['age' => ['recipe_meta_age', '▦'], 'meal' => ['recipe_meta_meal', '◷'], 'texture' => ['recipe_meta_texture', '≋']] as $kind => $icon_settings) :
+                    $terms = $term_groups[$kind];
+                    if (!$terms || is_wp_error($terms)) continue;
+                    $labels = array_map(static function ($term) { return $term->name; }, $terms); ?>
+                    <p><?php echo andam_recipe_archive_fixed_icon($icon_settings[0], $icon_settings[1]); ?><span><?php echo esc_html(implode(', ', $labels)); ?></span></p>
                 <?php endforeach; ?>
             </div>
-            <?php if ($ingredients) : ?><div class="ad-ra-card-ingredients">
-                <?php foreach (array_slice($ingredients, 0, 5) as $ingredient) : ?>
-                    <span class="ad-ra-recipe-tag<?php echo in_array((int) $ingredient->ID, $filters['ingredients'], true) ? ' is-selected' : ''; ?>">
-                        <?php echo andam_recipe_archive_icon('post', $ingredient->ID); ?>
-                        <?php echo esc_html($ingredient->post_title); ?>
-                    </span>
-                <?php endforeach; ?>
-            </div><?php endif; ?>
+            <?php if ($ingredients) : ?>
+                <div class="ad-ra-card-ingredients">
+                    <?php foreach ($visible_ingredients as $ingredient) : ?>
+                        <span class="ad-ra-recipe-tag<?php echo in_array((int) $ingredient->ID, $filters['ingredients'], true) ? ' is-selected' : ''; ?>">
+                            <?php echo andam_recipe_archive_icon('post', $ingredient->ID); ?>
+                            <?php echo esc_html($ingredient->post_title); ?>
+                        </span>
+                    <?php endforeach; ?>
+                    <?php if ($extra) : ?>
+                        <button type="button" class="ad-ra-ingredient-more" aria-expanded="false" aria-label="Xem tất cả <?php echo esc_attr((string) count($ingredients)); ?> nguyên liệu">+<?php echo esc_html((string) $extra); ?></button>
+                        <div class="ad-ra-ingredient-template" hidden>
+                            <strong>Nguyên liệu trong công thức</strong>
+                            <div class="ad-ra-ingredient-popover-tags">
+                                <?php foreach ($ingredients as $ingredient) : ?>
+                                    <span class="ad-ra-recipe-tag<?php echo in_array((int) $ingredient->ID, $filters['ingredients'], true) ? ' is-selected' : ''; ?>">
+                                        <?php echo andam_recipe_archive_icon('post', $ingredient->ID); ?>
+                                        <?php echo esc_html($ingredient->post_title); ?>
+                                    </span>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
         </div>
     </article>
     <?php
@@ -219,12 +246,11 @@ function andam_recipe_archive_render_results($query, $filters, $archive_url, $pa
     ?>
     <div class="ad-ra-results-head">
         <h2>GỢI Ý CÔNG THỨC CHO BA MẸ</h2>
-        <p>Ba mẹ lưu ý: Công thức chỉ mang tính chất tham khảo. Ba mẹ hãy linh hoạt điều chỉnh nguyên liệu và lượng ăn sao cho phù hợp với độ tuổi, nhu cầu và khả năng ăn uống của bé nhé!</p>
     </div>
     <div class="ad-ra-selected" aria-label="Bộ lọc đang áp dụng">
         <?php foreach (andam_recipe_archive_selected_chips($filters) as $chip) : ?>
             <button type="button" class="ad-ra-selected-chip" data-remove-kind="<?php echo esc_attr($chip['type']); ?>" data-remove-id="<?php echo esc_attr((string) $chip['id']); ?>">
-                <?php echo esc_html($chip['label']); ?><span aria-hidden="true">×</span>
+                <?php echo andam_recipe_archive_icon($chip['type'] === 'ingredients' ? 'post' : 'term', $chip['id']); ?><?php echo esc_html($chip['label']); ?><span aria-hidden="true">×</span>
                 <span class="screen-reader-text">Bỏ tiêu chí <?php echo esc_html($chip['label']); ?></span>
             </button>
         <?php endforeach; ?>

@@ -88,6 +88,7 @@
 
     async function updateResults(params = readState(), page = 1, historyMode = 'push') {
         persist(params);
+        closeIngredientPopover();
         if (controller) controller.abort();
         controller = new AbortController();
         const requestId = ++activeRequest;
@@ -143,9 +144,6 @@
             if (input.checked) ages().forEach((other) => { if (other !== input) other.checked = false; });
             cancelPanel();
             updateResults();
-        } else if (input.name === 'ad_meal[]') {
-            cancelPanel();
-            updateResults();
         } else if (openPanel) {
             // Changes inside dropdown are only committed by 'Xong'.
             updateCounts();
@@ -164,7 +162,51 @@
         }
     });
 
+    // One reusable popover outside cards, so no card or scroll container clips it.
+    const ingredientPopover = document.createElement('div');
+    ingredientPopover.className = 'ad-ra-ingredient-popover';
+    ingredientPopover.hidden = true;
+    ingredientPopover.setAttribute('role', 'dialog');
+    ingredientPopover.setAttribute('aria-label', 'Danh sách nguyên liệu');
+    ingredientPopover.innerHTML = '<button type="button" class="ad-ra-ingredient-close" aria-label="Đóng">×</button><div class="ad-ra-ingredient-popover-body"></div>';
+    document.body.appendChild(ingredientPopover);
+    let ingredientTrigger = null;
+    function closeIngredientPopover() {
+        ingredientPopover.hidden = true;
+        if (ingredientTrigger) ingredientTrigger.setAttribute('aria-expanded', 'false');
+        ingredientTrigger = null;
+    }
+    function openIngredientPopover(button) {
+        closeIngredientPopover();
+        const template = button.parentElement.querySelector('.ad-ra-ingredient-template');
+        if (!template) return;
+        ingredientTrigger = button;
+        ingredientPopover.querySelector('.ad-ra-ingredient-popover-body').innerHTML = template.innerHTML;
+        ingredientPopover.hidden = false;
+        ingredientTrigger.setAttribute('aria-expanded', 'true');
+        const rect = button.getBoundingClientRect();
+        // Within viewport, never outside mobile content margins.
+        const width = Math.min(window.innerWidth - 36, 450);
+        const left = Math.max(18, Math.min(rect.left, window.innerWidth - width - 18));
+        ingredientPopover.style.left = left + 'px';
+        ingredientPopover.style.top = Math.max(18, Math.min(rect.bottom + 8, window.innerHeight - ingredientPopover.offsetHeight - 18)) + 'px';
+        ingredientPopover.querySelector('.ad-ra-ingredient-close').focus();
+    }
+    document.addEventListener('pointerdown', (event) => {
+        if (!ingredientPopover.hidden && !ingredientPopover.contains(event.target) && !event.target.closest('.ad-ra-ingredient-more')) closeIngredientPopover();
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !ingredientPopover.hidden) {
+            const trigger = ingredientTrigger;
+            closeIngredientPopover();
+            if (trigger) trigger.focus();
+        }
+    });
+    ingredientPopover.querySelector('.ad-ra-ingredient-close').addEventListener('click', closeIngredientPopover);
+
     results.addEventListener('click', (event) => {
+        const more = event.target.closest('.ad-ra-ingredient-more');
+        if (more) { event.preventDefault(); openIngredientPopover(more); return; }
         const chip = event.target.closest('[data-remove-kind]');
         if (chip) {
             const kind = chip.dataset.removeKind;
