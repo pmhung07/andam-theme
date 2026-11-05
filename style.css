@@ -547,3 +547,48 @@ img {
     }
 }
 
+/* Add this block to THE END of andam-theme/style.css.
+   This is global, so breadcrumb works on every non-home page. */
+.ad-brand-copy .ad-brand-title {
+    display: block;
+    color: #000;
+    text-decoration: none;
+}
+.ad-brand-copy .ad-brand-title:hover { text-decoration: none; }
+.ad-brand-copy .ad-brand-slogan {
+    display: block;
+    max-width: 245px;
+    line-height: 1.25;
+}
+.ad-brand-copy .ad-brand-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    max-width: min(65vw, 540px);
+    margin-top: 3px;
+    font-family: "Nunito", Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.ad-brand-copy .ad-brand-breadcrumb::-webkit-scrollbar { display: none; }
+.ad-brand-copy .ad-brand-breadcrumb a {
+    color: #59602c;
+    text-decoration: underline;
+    flex: none;
+}
+.ad-brand-copy .ad-brand-breadcrumb span[aria-current="page"] {
+    display: block;
+    min-width: 0;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #000;
+}
+.ad-brand-copy .ad-brand-breadcrumb-separator { flex: none; color: #666; }
+@media (min-width: 901px) {
+    .ad-brand-copy .ad-brand-breadcrumb { max-width: 370px; font-size: 13px; }
+}
