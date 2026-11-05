@@ -1,8 +1,5 @@
 <?php
-/**
- * AN DAM - Bai 04.3A: Backend query for the recipe archive.
- * No new tables. Uses the WP main query so pagination/SEO stay native.
- */
+/** Bài 04.3B — AJAX filters / server-rendered recipe listing. */
 defined('ABSPATH') || exit;
 
 function andam_recipe_archive_taxonomy($kind) {
@@ -20,63 +17,62 @@ function andam_recipe_archive_taxonomy($kind) {
     return '';
 }
 
-function andam_recipe_archive_parse_filters($source) {
-    $source = is_array($source) ? $source : [];
-    $result = [];
-    foreach (['age' => 'ad_age', 'meal' => 'ad_meal', 'texture' => 'ad_texture'] as $key => $param) {
-        $raw = $source[$param] ?? 0;
-        if (is_array($raw)) $raw = reset($raw);
-        $result[$key] = is_scalar($raw) ? absint($raw) : 0;
-    }
-    $raw = $source['ad_ingredients'] ?? [];
+function andam_recipe_archive_unique_ids($raw, $limit = 60) {
     if (is_string($raw)) $raw = explode(',', $raw);
     if (!is_array($raw)) $raw = [];
-    $ids = [];
-    foreach (array_slice($raw, 0, 60) as $value) {
+    $result = [];
+    foreach (array_slice($raw, 0, $limit) as $value) {
         if (!is_scalar($value)) continue;
         $id = absint($value);
-        if ($id && !in_array($id, $ids, true)) $ids[] = $id;
+        if ($id && !in_array($id, $result, true)) $result[] = $id;
     }
-    $result['ingredients'] = $ids;
     return $result;
 }
 
-function andam_recipe_archive_filters_active($filters) {
-    return $filters['age'] || $filters['meal'] || $filters['texture'] || $filters['ingredients'];
+function andam_recipe_archive_parse_filters($source) {
+    $source = is_array($source) ? $source : [];
+    $age = $source['ad_age'] ?? 0;
+    if (is_array($age)) $age = reset($age);
+    return [
+        'age' => is_scalar($age) ? absint($age) : 0,
+        // Accept original single-value URL and new multiple-value URL.
+        'meal' => andam_recipe_archive_unique_ids($source['ad_meal'] ?? [], 20),
+        'texture' => andam_recipe_archive_unique_ids($source['ad_texture'] ?? [], 20),
+        'ingredients' => andam_recipe_archive_unique_ids($source['ad_ingredients'] ?? [], 60),
+    ];
 }
 
-/**
- * Shared query constraints. Missing or invalid taxonomy/IDs yield zero posts,
- * not an unexpectedly unfiltered result.
- */
+function andam_recipe_archive_filters_active($filters) {
+    return (bool) ($filters['age'] || $filters['meal'] || $filters['texture'] || $filters['ingredients']);
+}
+
 function andam_recipe_archive_query_constraints($filters) {
     global $wpdb;
     $args = [];
     $tax_query = ['relation' => 'AND'];
-
     foreach (['age', 'meal', 'texture'] as $kind) {
-        $id = (int) $filters[$kind];
-        if (!$id) continue;
+        $ids = $kind === 'age' ? array_filter([(int) $filters['age']]) : $filters[$kind];
+        if (!$ids) continue;
         $taxonomy = andam_recipe_archive_taxonomy($kind);
-        if (!$taxonomy || !term_exists($id, $taxonomy)) return ['post__in' => [0]];
+        if (!$taxonomy) return ['post__in' => [0]];
+        foreach ($ids as $id) {
+            if (!term_exists($id, $taxonomy)) return ['post__in' => [0]];
+        }
         $tax_query[] = [
             'taxonomy' => $taxonomy,
             'field' => 'term_id',
-            'terms' => [$id],
+            'terms' => $ids,
+            'operator' => 'IN', // OR within a group.
             'include_children' => false,
         ];
     }
     if (count($tax_query) > 1) $args['tax_query'] = $tax_query;
-
     if ($filters['ingredients']) {
         if (!function_exists('andam_db_table_names')) return ['post__in' => [0]];
         foreach ($filters['ingredients'] as $id) {
-            if (get_post_type($id) !== 'ingredient' || get_post_status($id) !== 'publish') {
-                return ['post__in' => [0]];
-            }
+            if (get_post_type($id) !== 'ingredient' || get_post_status($id) !== 'publish') return ['post__in' => [0]];
         }
-        $tables = andam_db_table_names();
-        $table = $tables['recipe_ingredients'] ?? '';
+        $table = andam_db_table_names()['recipe_ingredients'] ?? '';
         if (!$table || !preg_match('/^[A-Za-z0-9_]+$/', $table)) return ['post__in' => [0]];
         $placeholders = implode(',', array_fill(0, count($filters['ingredients']), '%d'));
         $ids = $wpdb->get_col($wpdb->prepare(
@@ -89,13 +85,19 @@ function andam_recipe_archive_query_constraints($filters) {
     return $args;
 }
 
+function andam_recipe_archive_base_query_args($filters, $page = 1) {
+    return array_merge([
+        'post_type' => 'recipe', 'post_status' => 'publish',
+        'posts_per_page' => 12, 'paged' => max(1, (int) $page),
+        'ignore_sticky_posts' => true,
+    ], andam_recipe_archive_query_constraints($filters));
+}
+
 function andam_recipe_archive_pre_get_posts($query) {
     if (is_admin() || !$query->is_main_query() || !$query->is_post_type_archive('recipe')) return;
     $filters = andam_recipe_archive_parse_filters(wp_unslash($_GET));
-    $query->set('post_status', 'publish');
-    $query->set('posts_per_page', 12);
-    $query->set('ignore_sticky_posts', true);
-    foreach (andam_recipe_archive_query_constraints($filters) as $key => $value) {
+    foreach (andam_recipe_archive_base_query_args($filters, 1) as $key => $value) {
+        if ($key === 'paged') continue; // Preserve WordPress native pagination.
         $query->set($key, $value);
     }
 }
@@ -109,13 +111,11 @@ function andam_recipe_archive_terms($kind) {
     return is_wp_error($terms) ? [] : $terms;
 }
 
-/** All published ingredients, grouped under their primary UI taxonomy term. */
+/** Each ingredient belongs to one UI group on this page; order follows taxonomy sort. */
 function andam_recipe_archive_ingredient_groups() {
     if (!post_type_exists('ingredient')) return [];
-    $posts = get_posts([
-        'post_type' => 'ingredient', 'post_status' => 'publish',
-        'posts_per_page' => -1, 'orderby' => 'title', 'order' => 'ASC',
-    ]);
+    $posts = get_posts(['post_type' => 'ingredient', 'post_status' => 'publish',
+        'posts_per_page' => -1, 'orderby' => 'title', 'order' => 'ASC']);
     $taxonomy = andam_recipe_archive_taxonomy('group');
     if (!$taxonomy) return ['Nguyên liệu' => $posts];
     $groups = [];
@@ -132,20 +132,161 @@ function andam_recipe_archive_ingredient_groups() {
 
 function andam_recipe_archive_query_args_for_links($filters) {
     $args = [];
-    foreach (['age' => 'ad_age', 'meal' => 'ad_meal', 'texture' => 'ad_texture'] as $key => $param) {
-        if ($filters[$key]) $args[$param] = $filters[$key];
-    }
+    if ($filters['age']) $args['ad_age'] = $filters['age'];
+    if ($filters['meal']) $args['ad_meal'] = $filters['meal'];
+    if ($filters['texture']) $args['ad_texture'] = $filters['texture'];
     if ($filters['ingredients']) $args['ad_ingredients'] = $filters['ingredients'];
     return $args;
 }
 
+function andam_recipe_archive_icon($type, $id) {
+    $icon_id = 0;
+    if ($type === 'term' && function_exists('andam_entity_term_icon_id')) $icon_id = andam_entity_term_icon_id($id);
+    if ($type === 'post' && function_exists('andam_entity_post_icon_id')) $icon_id = andam_entity_post_icon_id($id);
+    if (!$icon_id) return '';
+    return wp_get_attachment_image($icon_id, 'thumbnail', false, [
+        'class' => 'ad-ra-icon', 'loading' => 'lazy', 'decoding' => 'async', 'alt' => '',
+    ]) ?: '';
+}
+
+function andam_recipe_archive_selected_chips($filters) {
+    $chips = [];
+    foreach (['age', 'meal', 'texture'] as $kind) {
+        $taxonomy = andam_recipe_archive_taxonomy($kind);
+        if (!$taxonomy) continue;
+        $ids = $kind === 'age' ? array_filter([$filters['age']]) : $filters[$kind];
+        foreach ($ids as $id) {
+            $term = get_term($id, $taxonomy);
+            if ($term && !is_wp_error($term)) $chips[] = ['type' => $kind, 'id' => (int) $id, 'label' => $term->name];
+        }
+    }
+    foreach ($filters['ingredients'] as $id) {
+        if (get_post_type($id) === 'ingredient') $chips[] = [
+            'type' => 'ingredients', 'id' => (int) $id, 'label' => get_the_title($id),
+        ];
+    }
+    return $chips;
+}
+
+function andam_recipe_archive_render_card($post_id, $filters) {
+    $title = get_the_title($post_id);
+    $url = get_permalink($post_id);
+    $ages = get_the_terms($post_id, andam_recipe_archive_taxonomy('age'));
+    $meals = get_the_terms($post_id, andam_recipe_archive_taxonomy('meal'));
+    $textures = get_the_terms($post_id, andam_recipe_archive_taxonomy('texture'));
+    global $wpdb;
+    $ingredients = [];
+    if (function_exists('andam_db_table_names')) {
+        $table = andam_db_table_names()['recipe_ingredients'] ?? '';
+        if ($table && preg_match('/^[A-Za-z0-9_]+$/', $table)) {
+            $ingredients = $wpdb->get_results($wpdb->prepare(
+                "SELECT p.ID, p.post_title FROM {$table} AS ri INNER JOIN {$wpdb->posts} AS p ON p.ID = ri.ingredient_id WHERE ri.recipe_id = %d AND p.post_type = 'ingredient' AND p.post_status = 'publish' ORDER BY ri.sort_order, ri.id",
+                $post_id
+            ));
+        }
+    }
+    ?>
+    <article class="ad-ra-card">
+        <a class="ad-ra-card-image" href="<?php echo esc_url($url); ?>" aria-label="<?php echo esc_attr($title); ?>">
+            <?php if (has_post_thumbnail($post_id)) :
+                echo get_the_post_thumbnail($post_id, 'medium_large', ['loading' => 'lazy', 'decoding' => 'async']);
+            else : ?><span>Chưa có ảnh</span><?php endif; ?>
+        </a>
+        <div class="ad-ra-card-body">
+            <h3><a href="<?php echo esc_url($url); ?>"><?php echo esc_html($title); ?></a></h3>
+            <div class="ad-ra-meta">
+                <?php foreach ([['calendar', $ages], ['meal', $meals], ['texture', $textures]] as $pair) :
+                    if (!$pair[1] || is_wp_error($pair[1])) continue;
+                    $labels = array_map(static function ($term) { return $term->name; }, $pair[1]); ?>
+                    <p><span class="ad-ra-meta-icon" aria-hidden="true"><?php echo $pair[0] === 'calendar' ? '▦' : ($pair[0] === 'meal' ? '◷' : '≋'); ?></span><?php echo esc_html(implode(', ', $labels)); ?></p>
+                <?php endforeach; ?>
+            </div>
+            <?php if ($ingredients) : ?><div class="ad-ra-card-ingredients">
+                <?php foreach (array_slice($ingredients, 0, 5) as $ingredient) : ?>
+                    <span class="ad-ra-recipe-tag<?php echo in_array((int) $ingredient->ID, $filters['ingredients'], true) ? ' is-selected' : ''; ?>">
+                        <?php echo andam_recipe_archive_icon('post', $ingredient->ID); ?>
+                        <?php echo esc_html($ingredient->post_title); ?>
+                    </span>
+                <?php endforeach; ?>
+            </div><?php endif; ?>
+        </div>
+    </article>
+    <?php
+}
+
+/** Reusable server-rendered results for regular page loads and AJAX. */
+function andam_recipe_archive_render_results($query, $filters, $archive_url, $page = 1) {
+    ?>
+    <div class="ad-ra-results-head">
+        <h2>GỢI Ý CÔNG THỨC CHO BA MẸ</h2>
+        <p>Ba mẹ lưu ý: Công thức chỉ mang tính chất tham khảo. Ba mẹ hãy linh hoạt điều chỉnh nguyên liệu và lượng ăn sao cho phù hợp với độ tuổi, nhu cầu và khả năng ăn uống của bé nhé!</p>
+    </div>
+    <div class="ad-ra-selected" aria-label="Bộ lọc đang áp dụng">
+        <?php foreach (andam_recipe_archive_selected_chips($filters) as $chip) : ?>
+            <button type="button" class="ad-ra-selected-chip" data-remove-kind="<?php echo esc_attr($chip['type']); ?>" data-remove-id="<?php echo esc_attr((string) $chip['id']); ?>">
+                <?php echo esc_html($chip['label']); ?><span aria-hidden="true">×</span>
+                <span class="screen-reader-text">Bỏ tiêu chí <?php echo esc_html($chip['label']); ?></span>
+            </button>
+        <?php endforeach; ?>
+    </div>
+    <p class="ad-ra-count"><?php echo esc_html(number_format_i18n((int) $query->found_posts)); ?> công thức</p>
+    <?php if ($query->have_posts()) : ?>
+        <div class="ad-ra-results-list">
+            <?php while ($query->have_posts()) : $query->the_post();
+                andam_recipe_archive_render_card(get_the_ID(), $filters);
+            endwhile; ?>
+        </div>
+        <?php if ((int) $query->max_num_pages > 1) : ?>
+            <nav class="ad-ra-pagination" aria-label="Phân trang công thức">
+                <?php
+                $links = paginate_links([
+                    'base' => trailingslashit($archive_url) . 'page/%#%/',
+                    'format' => '', 'current' => max(1, $page),
+                    'total' => (int) $query->max_num_pages,
+                    'prev_text' => '‹ Trước', 'next_text' => 'Tiếp ›',
+                    'add_args' => andam_recipe_archive_query_args_for_links($filters),
+                ]);
+                // paginate_links generates HTML links and handles URLs/args.
+                echo $links ? wp_kses_post($links) : '';
+                ?>
+            </nav>
+        <?php endif; ?>
+    <?php else : ?>
+        <div class="ad-empty" role="status">Không tìm thấy Công thức phù hợp. Ba mẹ thử thay đổi hoặc bỏ bớt tiêu chí nhé.</div>
+    <?php endif;
+    wp_reset_postdata();
+}
+
+function andam_recipe_archive_ajax() {
+    if (!check_ajax_referer('andam_recipe_archive', 'nonce', false)) {
+        wp_send_json_error(['message' => 'Phiên lọc đã hết hạn. Vui lòng tải lại trang.'], 403);
+    }
+    $filters = andam_recipe_archive_parse_filters(wp_unslash($_POST));
+    $raw_page = $_POST['page_number'] ?? 1;
+    $page = is_scalar($raw_page) ? max(1, min(10000, absint($raw_page))) : 1;
+    $query = new WP_Query(andam_recipe_archive_base_query_args($filters, $page));
+    ob_start();
+    andam_recipe_archive_render_results($query, $filters, get_post_type_archive_link('recipe') ?: home_url('/'), $page);
+    $html = ob_get_clean();
+    wp_send_json_success(['html' => $html]);
+}
+add_action('wp_ajax_andam_recipe_archive', 'andam_recipe_archive_ajax');
+add_action('wp_ajax_nopriv_andam_recipe_archive', 'andam_recipe_archive_ajax');
+
 function andam_recipe_archive_assets() {
     if (!is_post_type_archive('recipe')) return;
-    $relative = 'assets/css/recipe-archive.css';
-    $file = get_template_directory() . '/' . $relative;
-    if (file_exists($file)) {
-        wp_enqueue_style('andam-recipe-archive', get_template_directory_uri() . '/' . $relative,
-            ['andam-theme'], (string) filemtime($file));
+    $root = get_template_directory();
+    $uri = get_template_directory_uri();
+    foreach (['assets/css/recipe-archive.css' => 'andam-recipe-archive'] as $relative => $handle) {
+        if (file_exists($root . '/' . $relative)) wp_enqueue_style($handle, $uri . '/' . $relative, ['andam-theme'], (string) filemtime($root . '/' . $relative));
     }
+    $relative = 'assets/js/recipe-archive.js';
+    if (!file_exists($root . '/' . $relative)) return;
+    wp_enqueue_script('andam-recipe-archive', $uri . '/' . $relative, [], (string) filemtime($root . '/' . $relative), true);
+    wp_localize_script('andam-recipe-archive', 'AndamRecipeArchive', [
+        'ajaxUrl' => admin_url('admin-ajax.php'),
+        'nonce' => wp_create_nonce('andam_recipe_archive'),
+        'archiveUrl' => get_post_type_archive_link('recipe') ?: '',
+    ]);
 }
 add_action('wp_enqueue_scripts', 'andam_recipe_archive_assets', 90);
