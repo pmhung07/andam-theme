@@ -21,7 +21,10 @@ function andam_polish_icon($key, $class = 'ad-custom-icon') {
     return andam_polish_image(andam_polish_icon_id($key), $class);
 }
 function andam_polish_ingredient_icon($ingredient_id) {
-    return andam_polish_icon('ingredient_' . absint($ingredient_id), 'ad-ingredient-icon');
+    $id = function_exists('andam_entity_post_icon_id')
+        ? andam_entity_post_icon_id($ingredient_id)
+        : andam_polish_icon_id('ingredient_' . absint($ingredient_id));
+    return andam_polish_image($id, 'ad-ingredient-icon');
 }
 function andam_polish_ingredient_label($ingredient_id, $name) {
     echo andam_polish_ingredient_icon($ingredient_id); // wp_get_attachment_image escapes attrs.
@@ -45,25 +48,18 @@ function andam_polish_icon_field($key, $label, $settings) {
 function andam_polish_admin_page() {
     if (!current_user_can('manage_options')) wp_die('Không có quyền truy cập.');
     $settings = andam_polish_icon_settings();
-    $ingredients = function_exists('andam_home_ingredients') ? andam_home_ingredients() : [];
     echo '<div class="wrap"><h1>Icon Trang chủ ĂN DẶM</h1>';
-    echo '<p>Dùng ảnh PNG/WebP nền trong suốt. Các icon để trống sẽ có biểu tượng mặc định hoặc chỉ hiển thị tên.</p>';
+    echo '<p>Trang này chỉ quản lý icon của ba ô Chuẩn bị và thanh điều hướng Mobile. Icon Tháng tuổi, nhóm taxonomy, Nguyên liệu và Dụng cụ được quản lý trực tiếp ở trang sửa từng mục trong andam-core.</p>';
     if (isset($_GET['saved']) && $_GET['saved'] === '1') echo '<div class="notice notice-success"><p>Đã lưu icon Trang chủ.</p></div>';
     echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
     echo '<input type="hidden" name="action" value="andam_home_save_icons">';
     wp_nonce_field('andam_home_save_icons');
     echo '<h2>Icon chung và ba ô Chuẩn bị</h2><table class="form-table">';
-    andam_polish_icon_field('calendar', 'Icon lịch (nhãn Tháng tuổi và Thực đơn)', $settings);
     andam_polish_icon_field('prep_spoon', 'Dụng cụ hỗ trợ bé ăn', $settings);
     andam_polish_icon_field('prep_blender', 'Chế biến và bảo quản', $settings);
     andam_polish_icon_field('prep_jar', 'Nguyên liệu cần có', $settings);
     echo '</table><h2>Icon thanh điều hướng Mobile</h2><table class="form-table">';
     foreach (['nav_home' => 'Trang chủ', 'nav_recipe' => 'Công thức', 'nav_calendar' => 'Thực đơn', 'nav_knowledge' => 'Kiến thức', 'nav_user' => 'Cá nhân'] as $key => $label) { andam_polish_icon_field($key, $label, $settings); }
-    echo '</table><h2>Icon các Nguyên liệu đã chọn trên Trang chủ</h2><table class="form-table">';
-    foreach ($ingredients as $ingredient) {
-        andam_polish_icon_field('ingredient_' . (int)$ingredient->ID, $ingredient->post_title, $settings);
-    }
-    echo '</table>';
     submit_button('Lưu icon Trang chủ');
     echo '</form></div>';
 }
@@ -72,9 +68,7 @@ function andam_polish_save_icons() {
     check_admin_referer('andam_home_save_icons');
     $raw = isset($_POST['icons']) ? wp_unslash($_POST['icons']) : [];
     if (!is_array($raw)) wp_die('Dữ liệu không hợp lệ.');
-    $allowed = ['calendar', 'prep_spoon', 'prep_blender', 'prep_jar', 'nav_home', 'nav_recipe', 'nav_calendar', 'nav_knowledge', 'nav_user'];
-    $ingredient_ids = function_exists('andam_home_curated_ingredient_ids') ? andam_home_curated_ingredient_ids() : [];
-    foreach ($ingredient_ids as $id) $allowed[] = 'ingredient_' . absint($id);
+    $allowed = ['prep_spoon', 'prep_blender', 'prep_jar', 'nav_home', 'nav_recipe', 'nav_calendar', 'nav_knowledge', 'nav_user'];
     $settings = andam_polish_icon_settings();
     foreach ($allowed as $key) {
         if (!array_key_exists($key, $raw)) continue;
@@ -110,3 +104,18 @@ function andam_polish_enqueue() {
     }
 }
 add_action('wp_enqueue_scripts', 'andam_polish_enqueue', 50);
+
+/** Đè bố cục chip Tháng tuổi và ô Thực đơn sau CSS 04.2E. */
+function andam_polish_042f_enqueue() {
+    if (!is_front_page()) return;
+    $file = '/assets/css/home-042f.css';
+    $path = get_template_directory() . $file;
+    if (!file_exists($path)) return;
+    wp_enqueue_style(
+        'andam-home-042f',
+        get_template_directory_uri() . $file,
+        ['andam-home-polish'],
+        (string) filemtime($path)
+    );
+}
+add_action('wp_enqueue_scripts', 'andam_polish_042f_enqueue', 60);

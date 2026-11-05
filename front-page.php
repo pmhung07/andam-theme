@@ -33,7 +33,7 @@ $preparation_cards = [
                     <label class="ad-home-chip ad-home-age-chip">
                         <input type="checkbox" name="ad_age" value="<?php echo esc_attr((string)$term->term_id); ?>" <?php checked((int)$filters['age'], (int)$term->term_id); ?>>
                         <span class="ad-home-chip-label">
-                            <span class="ad-home-chip-icon" aria-hidden="true"><?php echo andam_polish_icon_id('calendar') ? andam_polish_icon('calendar') : andam_ui_icon('calendar'); ?></span>
+                            <span class="ad-home-chip-icon" aria-hidden="true"><?php echo function_exists('andam_entity_term_icon_id') && andam_entity_term_icon_id($term->term_id) ? andam_polish_image(andam_entity_term_icon_id($term->term_id), 'ad-age-term-icon') : andam_ui_icon('calendar'); ?></span>
                             <span class="ad-home-chip-text"><?php echo esc_html($term->name); ?></span>
                         </span>
                     </label>
@@ -75,7 +75,7 @@ $preparation_cards = [
                 <?php if ($url) : ?><a class="ad-home-meal-tile" href="<?php echo esc_url($url); ?>">
                 <?php else : ?><div class="ad-home-meal-tile" aria-disabled="true">
                 <?php endif; ?>
-                    <span class="ad-home-meal-icon" aria-hidden="true"><?php echo andam_polish_icon_id('calendar') ? andam_polish_icon('calendar') : andam_ui_icon('calendar'); ?></span>
+                    <span class="ad-home-meal-icon" aria-hidden="true"><?php echo function_exists('andam_entity_term_icon_id') && andam_entity_term_icon_id($term->term_id) ? andam_polish_image(andam_entity_term_icon_id($term->term_id), 'ad-age-term-icon') : andam_ui_icon('calendar'); ?></span>
                     <span class="ad-home-meal-label"><?php echo esc_html($term->name); ?></span>
                 <?php echo $url ? '</a>' : '</div>'; ?>
             <?php endforeach; ?>

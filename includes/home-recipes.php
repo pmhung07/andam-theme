@@ -88,22 +88,28 @@ function andam_home_query_recipes($filters) {
     $args['order'] = 'DESC';
     return new WP_Query($args);
 }
-function andam_home_card_age($post_id, $selected_age = 0) {
+function andam_home_card_age_term($post_id, $selected_age = 0) {
     $taxonomy = andam_home_taxonomy('age');
-    if (!$taxonomy) return '';
+    if (!$taxonomy) return null;
     $terms = get_the_terms($post_id, $taxonomy);
-    if (!$terms || is_wp_error($terms)) return '';
+    if (!$terms || is_wp_error($terms)) return null;
     if ($selected_age) {
-        foreach ($terms as $term) if ((int)$term->term_id === (int)$selected_age) return $term->name;
+        foreach ($terms as $term) {
+            if ((int) $term->term_id === (int) $selected_age) return $term;
+        }
     }
     usort($terms, function ($a, $b) {
         $oa = get_term_meta($a->term_id, 'andam_sort_order', true);
         $ob = get_term_meta($b->term_id, 'andam_sort_order', true);
-        $a_order = $oa === '' ? PHP_INT_MAX : (int)$oa;
-        $b_order = $ob === '' ? PHP_INT_MAX : (int)$ob;
+        $a_order = $oa === '' ? PHP_INT_MAX : (int) $oa;
+        $b_order = $ob === '' ? PHP_INT_MAX : (int) $ob;
         return ($a_order <=> $b_order) ?: strnatcasecmp($a->name, $b->name);
     });
-    return $terms[0]->name;
+    return $terms[0];
+}
+function andam_home_card_age($post_id, $selected_age = 0) {
+    $term = andam_home_card_age_term($post_id, $selected_age);
+    return $term ? $term->name : '';
 }
 function andam_home_card_ingredients($recipe_id) {
     if (!function_exists('andam_db_table_names')) return [];
@@ -119,7 +125,8 @@ function andam_home_card_ingredients($recipe_id) {
 function andam_home_render_card($post_id, $filters) {
     $title = get_the_title($post_id);
     $url = get_permalink($post_id);
-    $age = andam_home_card_age($post_id, $filters['age'] ?? 0);
+    $age_term = andam_home_card_age_term($post_id, $filters['age'] ?? 0);
+    $age = $age_term ? $age_term->name : '';
     $ingredients = andam_home_card_ingredients($post_id);
     $first = $ingredients[0] ?? null;
     $extra = max(0, count($ingredients) - 1);
@@ -135,7 +142,7 @@ function andam_home_render_card($post_id, $filters) {
             <?php endif; ?>
             <?php if ($age !== '') : ?>
                 <span class="ad-home-recipe-age"><span class="ad-card-calendar" aria-hidden="true">
-                    <?php echo function_exists('andam_polish_icon') && andam_polish_icon_id('calendar') ? andam_polish_icon('calendar') : andam_ui_icon('calendar'); ?>
+                    <?php echo $age_term && function_exists('andam_entity_term_icon_id') && andam_entity_term_icon_id($age_term->term_id) ? andam_polish_image(andam_entity_term_icon_id($age_term->term_id), 'ad-age-term-icon') : andam_ui_icon('calendar'); ?>
                 </span><?php echo esc_html($age); ?></span>
             <?php endif; ?>
         </a>
