@@ -1,0 +1,33 @@
+/* Bài 04.3A — trang Công thức, mobile-first. */
+.ad-recipe-archive{color:#000;font-family:"Nunito",Arial,sans-serif}
+.ad-recipe-archive-intro{text-align:center;margin:4px auto 26px;max-width:720px}
+.ad-recipe-archive-intro h1{font-family:"Nunito Sans",Arial,sans-serif;font-stretch:75%;font-weight:700;font-size:clamp(25px,5vw,38px);margin:0 0 12px;line-height:1.2}
+.ad-recipe-archive-intro p{font-size:16px;line-height:1.45;margin:0}
+.ad-recipe-filters{background:#fff;border:1px solid #eee;padding:15px;border-radius:15px}
+.ad-recipe-filters-row{display:grid;grid-template-columns:1fr;gap:12px}
+.ad-recipe-select-field{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:650}
+.ad-recipe-select-field select{width:100%;min-height:44px;border-radius:10px;border:1px solid #dedede;padding:8px 12px;background:#f4f4f4;color:#000}
+.ad-recipe-ingredients-panel{margin-top:15px;border:1px solid #e5e5e5;border-radius:10px}
+.ad-recipe-ingredients-panel summary{padding:12px 14px;font-size:15px;font-weight:700;cursor:pointer}
+.ad-recipe-ingredients-panel summary:focus-visible{outline:2px solid #7b7b35;outline-offset:3px}
+.ad-recipe-ingredient-groups{padding:0 13px 13px;max-height:340px;overflow:auto}
+.ad-recipe-ingredient-groups fieldset{border:0;margin:10px 0;padding:0}
+.ad-recipe-ingredient-groups legend{font-size:14px;font-weight:700;margin-bottom:8px}
+.ad-recipe-ingredient-options{display:flex;flex-wrap:wrap;gap:8px}
+.ad-recipe-ingredient-option{display:inline-flex;position:relative;cursor:pointer}
+.ad-recipe-ingredient-option input{position:absolute;opacity:0;width:1px;height:1px}
+.ad-recipe-ingredient-option span{background:#f4f4f4;padding:8px 12px;border-radius:24px;border:2px solid transparent;font-size:14px}
+.ad-recipe-ingredient-option input:checked+span{background:#ebeb69;border-color:#64662d}
+.ad-recipe-ingredient-option input:focus-visible+span{outline:2px solid #222;outline-offset:2px}
+.ad-recipe-filter-actions{display:flex;align-items:center;justify-content:flex-end;gap:16px;margin-top:15px}
+.ad-recipe-reset{color:#000;text-decoration:underline;font-size:14px}
+.ad-recipe-submit{border:0;background:#7b7b35;color:#fff;border-radius:28px;min-height:44px;padding:10px 22px;font-family:"Nunito Sans",Arial,sans-serif;font-weight:700;cursor:pointer}
+.ad-recipe-results-header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:28px 0 14px}
+.ad-recipe-results-header h2{margin:0;font-size:21px;font-weight:700}
+.ad-recipe-results-header p{margin:0;font-size:14px}
+.ad-recipe-results-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ad-recipe-pagination{margin:28px 0;text-align:center}
+.ad-recipe-pagination .page-numbers{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;margin:2px;padding:5px;border-radius:8px;background:#f4f4f4;color:#000}
+.ad-recipe-pagination .page-numbers.current{background:#ebeb69;font-weight:700}
+@media(min-width:720px){.ad-recipe-filters-row{grid-template-columns:repeat(3,minmax(0,1fr))}.ad-recipe-results-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}}
+@media(min-width:1050px){.ad-recipe-results-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}

@@ -166,3 +166,4 @@ require_once get_template_directory() . '/includes/home-recipes.php';
 require_once get_template_directory() . '/includes/home-ingredients-admin.php';
 require_once get_template_directory() . '/includes/home-layout.php';
 require_once get_template_directory() . '/includes/home-polish.php';
+require_once get_template_directory() . '/includes/recipe-archive.php';
