@@ -1,0 +1,37 @@
+/* ĂN DẶM — Bài 04.4A. CSS riêng Trang Công thức chi tiết, Mobile-first. */
+.ad-detail { color:#000; font-family:"Nunito",Arial,sans-serif; max-width:1120px; margin:0 auto; }
+.ad-detail-heading { margin:8px 0 22px; }
+.ad-detail-heading h1 { font-family:"Nunito Sans",Arial,sans-serif; font-stretch:75%; font-weight:700; font-size:clamp(27px,5.5vw,38px); line-height:1.2; margin:0 0 10px; }
+.ad-detail-lead { font-size:16px; line-height:1.5; margin:0; }
+.ad-detail-hero { margin:0 0 22px; max-width:720px; }
+.ad-detail-hero img { display:block; width:100%; height:auto; border-radius:15px; }
+.ad-detail-hero figcaption { font-size:13px; margin-top:7px; }
+.ad-detail-meta { display:grid; grid-template-columns:1fr; gap:10px; margin:0 0 28px; }
+.ad-detail-meta-row { display:flex; align-items:center; gap:10px; min-width:0; background:#f4f4f4; padding:12px 14px; border-radius:12px; font-size:14px; }
+.ad-detail-meta-row > img, .ad-detail-meta-icon { flex:0 0 24px; width:24px; height:24px; object-fit:contain; }
+.ad-detail-meta-fallback { display:inline-flex; align-items:center; justify-content:center; flex:0 0 24px; font-size:19px; }
+.ad-detail-meta-row > div { display:flex; flex-wrap:wrap; gap:4px 8px; align-items:baseline; min-width:0; }
+.ad-detail-meta-label { font-weight:700; }
+.ad-detail-columns { display:grid; grid-template-columns:minmax(0,1fr); gap:24px; }
+.ad-detail-section { margin-bottom:30px; }
+.ad-detail-section h2 { font-family:"Nunito Sans",Arial,sans-serif; font-stretch:75%; font-weight:700; font-size:23px; margin:0 0 15px; }
+.ad-detail-object-list { margin:0; padding:0; list-style:none; }
+.ad-detail-object-list li { display:flex; align-items:center; flex-wrap:wrap; gap:8px 11px; padding:12px 0; border-bottom:1px solid #ececec; }
+.ad-detail-object-list li > a { color:#000; text-decoration:none; }
+.ad-detail-object-list li > a:hover { text-decoration:underline; }
+.ad-detail-item-icon { width:31px; height:31px; object-fit:contain; flex:none; }
+.ad-detail-help-link { margin-left:auto; font-size:13px; text-decoration:underline !important; color:#6d722e !important; }
+.ad-detail-small-note { font-size:13px; color:#555; margin-top:10px; }
+.ad-detail-richtext { overflow-wrap:anywhere; line-height:1.7; font-size:16px; }
+.ad-detail-richtext img { max-width:100%; height:auto; }
+.ad-detail-disclaimer { border-left:3px solid #7b7b35; background:#f4f4f4; padding:12px 15px; font-size:14px; line-height:1.55; border-radius:0 10px 10px 0; }
+.ad-detail-related-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.ad-detail-related-item a { text-decoration:none; color:#000; }
+.ad-detail-related-item img, .ad-detail-related-placeholder { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:12px; background:#f4f4f4; }
+.ad-detail-related-placeholder { display:grid; place-items:center; font-size:12px; }
+.ad-detail-related-item h3 { font-family:"Nunito",Arial,sans-serif; font-size:15px; font-weight:700; line-height:1.4; margin:8px 0 0; }
+@media(min-width:768px) {
+ .ad-detail-meta { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .ad-detail-columns { grid-template-columns:minmax(0,1.7fr) minmax(230px,1fr); gap:38px; }
+ .ad-detail-related-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; }
+}
