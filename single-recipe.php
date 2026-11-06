@@ -1,129 +1,127 @@
 <?php
-/**
- * Bài 04.4A — Chi tiết Công thức.
- * Dữ liệu động: taxonomy, post_content, quan hệ Nguyên liệu/Dụng cụ, related.
- */
+/** 04.4B: Chi tiết Công thức — Mobile-first, hai cột trên Desktop. */
 defined('ABSPATH') || exit;
 get_header();
-
 while (have_posts()) :
     the_post();
     $recipe_id = get_the_ID();
-    $ingredients = function_exists('andam_detail_ingredients') ? andam_detail_ingredients($recipe_id) : [];
-    $equipment = function_exists('andam_detail_equipment') ? andam_detail_equipment($recipe_id) : [];
-    $related = function_exists('andam_detail_related') ? andam_detail_related($recipe_id) : [];
+    $ingredients = andam_detail_ingredients_complete($recipe_id);
+    $equipment = andam_detail_equipment($recipe_id);
+    $related = andam_detail_related($recipe_id, 4);
+    $meta = [
+        'age' => ['icon' => 'recipe_meta_age', 'fallback' => '▦', 'label' => 'Tháng tuổi'],
+        'meal' => ['icon' => 'recipe_meta_meal', 'fallback' => '◷', 'label' => 'Bữa ăn'],
+        'texture' => ['icon' => 'recipe_meta_texture', 'fallback' => '≋', 'label' => 'Kết cấu'],
+    ];
     ?>
-    <article <?php post_class('ad-detail'); ?> id="post-<?php the_ID(); ?>">
-        <header class="ad-detail-heading">
-            <h1><?php the_title(); ?></h1>
-            <?php if (has_excerpt()) : ?>
-                <p class="ad-detail-lead"><?php echo esc_html(get_the_excerpt()); ?></p>
-            <?php endif; ?>
-        </header>
+    <article <?php post_class('ad-detail ad-detail-v2'); ?> id="post-<?php the_ID(); ?>">
+        <div class="ad-detail-layout">
+            <div class="ad-detail-main">
+                <header class="ad-detail-heading">
+                    <h1><?php the_title(); ?></h1>
+                    <?php if (has_excerpt()) : ?>
+                        <p class="ad-detail-lead"><?php echo esc_html(get_the_excerpt()); ?></p>
+                    <?php endif; ?>
+                </header>
 
-        <?php if (has_post_thumbnail()) : ?>
-            <figure class="ad-detail-hero">
-                <?php the_post_thumbnail('large', [
-                    'loading' => 'eager', 'fetchpriority' => 'high', 'decoding' => 'async',
-                    'sizes' => '(max-width: 760px) 100vw, 720px',
-                ]); ?>
-                <?php if (get_the_post_thumbnail_caption()) : ?>
-                    <figcaption><?php echo esc_html(get_the_post_thumbnail_caption()); ?></figcaption>
-                <?php endif; ?>
-            </figure>
-        <?php endif; ?>
-
-        <div class="ad-detail-meta" aria-label="Thông tin Công thức">
-            <?php
-            $metadata = [
-                'age' => ['age' => 'recipe_meta_age', 'label' => 'Tháng tuổi', 'fallback' => '▦'],
-                'meal' => ['age' => 'recipe_meta_meal', 'label' => 'Bữa ăn', 'fallback' => '◷'],
-                'texture' => ['age' => 'recipe_meta_texture', 'label' => 'Kết cấu', 'fallback' => '≋'],
-            ];
-            foreach ($metadata as $kind => $options) :
-                $terms = andam_detail_terms($recipe_id, $kind);
-                if (!$terms) continue;
-                $names = array_map(static function ($term) { return $term->name; }, $terms);
-                ?>
-                <div class="ad-detail-meta-row">
-                    <?php echo andam_detail_meta_icon($options['age'], $options['fallback']); ?>
-                    <div>
-                        <span class="ad-detail-meta-label"><?php echo esc_html($options['label']); ?></span>
-                        <span><?php echo esc_html(implode(', ', $names)); ?></span>
-                    </div>
-                </div>
-            <?php endforeach; ?>
-        </div>
-
-        <div class="ad-detail-columns">
-            <div class="ad-detail-primary">
                 <?php if ($ingredients) : ?>
-                    <section class="ad-detail-section" aria-labelledby="ad-detail-ingredient-heading">
-                        <h2 id="ad-detail-ingredient-heading">Nguyên liệu</h2>
-                        <ul class="ad-detail-object-list">
-                            <?php foreach ($ingredients as $item) : ?>
-                                <li>
-                                    <?php echo andam_detail_icon($item->ID); ?>
-                                    <a href="<?php echo esc_url(get_permalink($item->ID)); ?>">
-                                        <?php echo esc_html($item->post_title); ?>
-                                    </a>
-                                    <?php if (!empty($item->knowledge_id) && get_post_type($item->knowledge_id) === 'knowledge' && get_post_status($item->knowledge_id) === 'publish') : ?>
-                                        <a class="ad-detail-help-link" href="<?php echo esc_url(get_permalink($item->knowledge_id)); ?>">Kiến thức liên quan</a>
-                                    <?php endif; ?>
+                    <section class="ad-detail-section ad-detail-ingredients" aria-labelledby="ad-ingredient-heading">
+                        <h2 id="ad-ingredient-heading">Nguyên liệu cần chuẩn bị</h2>
+                        <p class="ad-detail-section-intro">Định lượng dùng để tham khảo khi chế biến. Ba mẹ có thể điều chỉnh lượng chuẩn bị và lượng bé ăn theo nhu cầu thực tế.</p>
+                        <ul class="ad-detail-ingredient-list">
+                            <?php foreach ($ingredients as $item) :
+                                $knowledge = andam_detail_knowledge_post($item->knowledge_id);
+                                $icon = andam_detail_icon($item->ID);
+                                ?>
+                                <li class="ad-detail-ingredient-row">
+                                    <span class="ad-detail-ingredient-icon" aria-hidden="true"><?php echo $icon ?: '•'; ?></span>
+                                    <div class="ad-detail-ingredient-copy">
+                                        <a class="ad-detail-ingredient-name" href="<?php echo esc_url(get_permalink($item->ID)); ?>"><?php echo esc_html($item->post_title); ?></a>
+                                        <?php if ($knowledge) : ?>
+                                            <a class="ad-detail-ingredient-knowledge" href="<?php echo esc_url(get_permalink($knowledge->ID)); ?>"><?php echo esc_html(get_the_title($knowledge->ID)); ?></a>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="ad-detail-ingredient-product"><?php andam_detail_product_button($item->ID); ?></div>
+                                    <span class="ad-detail-ingredient-quantity"><?php echo esc_html($item->andam_quantity); ?></span>
                                 </li>
                             <?php endforeach; ?>
                         </ul>
-                        <p class="ad-detail-small-note">Định lượng chi tiết sẽ được nối với trường dữ liệu Admin ở bài tiếp theo.</p>
                     </section>
                 <?php endif; ?>
 
                 <?php if (trim(get_the_content()) !== '') : ?>
-                    <section class="ad-detail-section ad-detail-post-content" aria-labelledby="ad-detail-steps-heading">
-                        <h2 id="ad-detail-steps-heading">Hướng dẫn chế biến</h2>
+                    <section class="ad-detail-section ad-detail-steps" aria-labelledby="ad-steps-heading">
+                        <h2 id="ad-steps-heading">Hướng dẫn cách làm</h2>
                         <div class="ad-detail-richtext"><?php the_content(); ?></div>
                         <?php wp_link_pages(); ?>
                     </section>
                 <?php endif; ?>
 
-                <p class="ad-detail-disclaimer">Công thức chỉ mang tính tham khảo. Ba mẹ hãy điều chỉnh nguyên liệu, kết cấu và lượng ăn theo độ tuổi, khả năng ăn uống và nhu cầu của bé.</p>
+                <?php if ($related) : ?>
+                    <section class="ad-detail-section ad-detail-related" aria-labelledby="ad-related-heading">
+                        <h2 id="ad-related-heading">Khám phá thêm công thức</h2>
+                        <div class="ad-detail-related-grid">
+                            <?php foreach ($related as $id) : ?>
+                                <article class="ad-detail-related-item">
+                                    <a href="<?php echo esc_url(get_permalink($id)); ?>">
+                                        <?php if (has_post_thumbnail($id)) : ?>
+                                            <?php echo get_the_post_thumbnail($id, 'medium', ['loading' => 'lazy', 'decoding' => 'async']); ?>
+                                        <?php else : ?>
+                                            <span class="ad-detail-related-placeholder">Chưa có ảnh</span>
+                                        <?php endif; ?>
+                                        <h3><?php echo esc_html(get_the_title($id)); ?></h3>
+                                    </a>
+                                </article>
+                            <?php endforeach; ?>
+                        </div>
+                    </section>
+                <?php endif; ?>
+                <p class="ad-detail-disclaimer">Công thức mang tính tham khảo. Ba mẹ hãy điều chỉnh nguyên liệu, kết cấu và lượng ăn phù hợp với độ tuổi, khả năng ăn uống và nhu cầu của bé.</p>
             </div>
 
-            <?php if ($equipment) : ?>
-                <aside class="ad-detail-aside" aria-label="Dụng cụ chế biến">
-                    <section class="ad-detail-section" id="dung-cu-tham-khao">
-                        <h2>Dụng cụ chế biến tham khảo</h2>
-                        <ul class="ad-detail-object-list">
-                            <?php foreach ($equipment as $item) : ?>
-                                <li>
-                                    <?php echo andam_detail_icon($item->ID); ?>
-                                    <a href="<?php echo esc_url(get_permalink($item->ID)); ?>"><?php echo esc_html($item->post_title); ?></a>
-                                </li>
-                            <?php endforeach; ?>
-                        </ul>
-                    </section>
-                </aside>
-            <?php endif; ?>
-        </div>
-
-        <?php if ($related) : ?>
-            <section class="ad-detail-section ad-detail-related" aria-labelledby="ad-detail-related-heading">
-                <h2 id="ad-detail-related-heading">Công thức liên quan</h2>
-                <div class="ad-detail-related-grid">
-                    <?php foreach ($related as $id) : ?>
-                        <article class="ad-detail-related-item">
-                            <a href="<?php echo esc_url(get_permalink($id)); ?>">
-                                <?php if (has_post_thumbnail($id)) : ?>
-                                    <?php echo get_the_post_thumbnail($id, 'medium', ['loading' => 'lazy', 'decoding' => 'async']); ?>
-                                <?php else : ?>
-                                    <span class="ad-detail-related-placeholder">Chưa có ảnh</span>
-                                <?php endif; ?>
-                                <h3><?php echo esc_html(get_the_title($id)); ?></h3>
-                            </a>
-                        </article>
-                    <?php endforeach; ?>
+            <aside class="ad-detail-sidebar" aria-label="Hình ảnh, thông tin và dụng cụ Công thức">
+                <div class="ad-detail-visual">
+                    <?php if (has_post_thumbnail()) : ?>
+                        <figure class="ad-detail-hero">
+                            <?php the_post_thumbnail('medium_large', [
+                                'loading' => 'eager', 'fetchpriority' => 'high',
+                                'decoding' => 'async',
+                                'sizes' => '(max-width: 767px) 30vw, (max-width: 1200px) 30vw, 330px',
+                            ]); ?>
+                        </figure>
+                    <?php endif; ?>
+                    <div class="ad-detail-meta" aria-label="Thông tin Công thức">
+                        <?php foreach ($meta as $kind => $data) :
+                            $terms = andam_detail_terms($recipe_id, $kind);
+                            if (!$terms) continue;
+                            $labels = array_map(static function ($term) { return $term->name; }, $terms);
+                            ?>
+                            <div class="ad-detail-meta-row">
+                                <?php echo andam_detail_meta_icon($data['icon'], $data['fallback']); ?>
+                                <span class="ad-detail-meta-text"><?php echo esc_html(implode(', ', $labels)); ?></span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
-            </section>
-        <?php endif; ?>
+
+                <?php if ($equipment) : ?>
+                    <section class="ad-detail-section ad-detail-equipment" id="dung-cu-tham-khao" aria-labelledby="ad-equipment-heading">
+                        <h2 id="ad-equipment-heading">Dụng cụ chế biến trong công thức</h2>
+                        <div class="ad-detail-equipment-track">
+                            <?php foreach ($equipment as $item) : ?>
+                                <article class="ad-detail-equipment-card">
+                                    <a class="ad-detail-equipment-thumb" href="<?php echo esc_url(get_permalink($item->ID)); ?>">
+                                        <?php echo andam_detail_equipment_image($item->ID); ?>
+                                    </a>
+                                    <a class="ad-detail-equipment-name" href="<?php echo esc_url(get_permalink($item->ID)); ?>"><?php echo esc_html($item->post_title); ?></a>
+                                    <?php andam_detail_product_button($item->ID, 'ad-detail-equipment-product'); ?>
+                                </article>
+                            <?php endforeach; ?>
+                        </div>
+                    </section>
+                <?php endif; ?>
+            </aside>
+        </div>
     </article>
 <?php endwhile; ?>
 <?php get_footer(); ?>

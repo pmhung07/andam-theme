@@ -127,3 +127,130 @@ function andam_detail_enqueue() {
         ['andam-theme'], (string) filemtime($path));
 }
 add_action('wp_enqueue_scripts', 'andam_detail_enqueue', 35);
+
+/**
+ * 04.4B: Các helpers chỉ đọc; dữ liệu chưa xác minh thì không tự bịa ra.
+ */
+function andam_detail_table_columns($table) {
+    static $cache = [];
+    if (!$table || !preg_match('/^[A-Za-z0-9_]+$/', $table)) return [];
+    if (array_key_exists($table, $cache)) return $cache[$table];
+    global $wpdb;
+    $rows = $wpdb->get_results("SHOW COLUMNS FROM `{$table}`", ARRAY_A);
+    $cache[$table] = (!$wpdb->last_error && is_array($rows))
+        ? array_column($rows, 'Field') : [];
+    return $cache[$table];
+}
+
+/**
+ * Phát hiện cột định lượng trên DB thực, hỗ trợ cặp số + đơn vị
+ * hoặc một cột mô tả định lượng. Không mặc định gán g/ml.
+ * Có thể mở rộng ánh xạ bằng filter khi schema hiện tại sử dụng tên khác.
+ */
+function andam_detail_quantity_map() {
+    $table = andam_detail_table('recipe_ingredients');
+    $columns = andam_detail_table_columns($table);
+    $pick = static function ($names) use ($columns) {
+        foreach ($names as $name) if (in_array($name, $columns, true)) return $name;
+        return '';
+    };
+    $map = [
+        'text' => $pick(['quantity_text', 'quantity_label', 'amount_text', 'quantity_display', 'quantity']),
+        'number' => $pick(['quantity_value', 'amount_value', 'amount', 'qty', 'weight']),
+        'unit' => $pick(['quantity_unit', 'amount_unit', 'unit', 'unit_name']),
+    ];
+    $map = apply_filters('andam_detail_quantity_columns', $map, $columns);
+    foreach ($map as $key => $column) {
+        if (!in_array($column, $columns, true)) $map[$key] = '';
+    }
+    return $map;
+}
+
+function andam_detail_ingredients_complete($recipe_id) {
+    global $wpdb;
+    $table = andam_detail_table('recipe_ingredients');
+    if (!$table) return [];
+    $map = andam_detail_quantity_map();
+    $select = 'ri.id AS relation_id, p.ID, p.post_title, ri.knowledge_id';
+    foreach (['text', 'number', 'unit'] as $kind) {
+        $column = $map[$kind];
+        if ($column) $select .= ", ri.`{$column}` AS quantity_{$kind}";
+    }
+    $rows = $wpdb->get_results($wpdb->prepare(
+        "SELECT {$select} FROM {$table} ri
+         INNER JOIN {$wpdb->posts} p ON p.ID = ri.ingredient_id
+         WHERE ri.recipe_id = %d AND p.post_type = 'ingredient'
+           AND p.post_status = 'publish'
+         ORDER BY ri.sort_order ASC, ri.id ASC", $recipe_id
+    ));
+    if ($wpdb->last_error || !is_array($rows)) return [];
+    foreach ($rows as $row) {
+        $text = isset($row->quantity_text) ? trim((string) $row->quantity_text) : '';
+        $number = isset($row->quantity_number) ? trim((string) $row->quantity_number) : '';
+        $unit = isset($row->quantity_unit) ? trim((string) $row->quantity_unit) : '';
+        $row->andam_quantity = $text !== ''
+            ? (is_numeric($text) && $unit !== '' ? trim($text . ' ' . $unit) : $text)
+            : trim($number . ' ' . $unit);
+    }
+    return $rows;
+}
+
+/** Chỉ chọn sản phẩm đầu tiên được biên tập, có URL HTTPS và publish. */
+function andam_detail_affiliate_url($source_id) {
+    static $cache = [];
+    $source_id = absint($source_id);
+    if (array_key_exists($source_id, $cache)) return $cache[$source_id];
+    $cache[$source_id] = '';
+    $table = andam_detail_table('content_products');
+    if (!$table || !$source_id) return '';
+    $columns = andam_detail_table_columns($table);
+    if (!in_array('source_post_id', $columns, true) || !in_array('product_id', $columns, true)) return '';
+    global $wpdb;
+    $order = in_array('sort_order', $columns, true) ? 'cp.sort_order ASC, cp.id ASC' : 'cp.id ASC';
+    $products = $wpdb->get_col($wpdb->prepare(
+        "SELECT cp.product_id FROM {$table} cp
+         INNER JOIN {$wpdb->posts} p ON p.ID = cp.product_id
+         WHERE cp.source_post_id = %d AND p.post_status = 'publish'
+           AND p.post_type IN ('affiliate_product','product')
+         ORDER BY {$order} LIMIT 20", $source_id
+    ));
+    if ($wpdb->last_error || !is_array($products)) return '';
+    foreach ($products as $product_id) {
+        $url = trim((string) get_post_meta((int) $product_id, 'andam_affiliate_url', true));
+        if (wp_http_validate_url($url) && strtolower((string) wp_parse_url($url, PHP_URL_SCHEME)) === 'https') {
+            $cache[$source_id] = esc_url_raw($url, ['https']);
+            break;
+        }
+    }
+    return $cache[$source_id];
+}
+
+function andam_detail_knowledge_post($knowledge_id) {
+    $id = absint($knowledge_id);
+    return $id && get_post_type($id) === 'knowledge' && get_post_status($id) === 'publish'
+        ? get_post($id) : null;
+}
+
+function andam_detail_product_button($source_id, $class = '') {
+    $url = andam_detail_affiliate_url($source_id);
+    if (!$url) return;
+    ?>
+    <a class="ad-detail-product-link <?php echo esc_attr($class); ?>"
+       href="<?php echo esc_url($url); ?>" target="_blank"
+       rel="sponsored nofollow noopener noreferrer"
+       aria-label="Tham khảo sản phẩm liên quan đến <?php echo esc_attr(get_the_title($source_id)); ?>">
+        <span aria-hidden="true">↗</span><span>Tham khảo sản phẩm</span>
+    </a>
+    <?php
+}
+
+function andam_detail_equipment_image($equipment_id) {
+    if (has_post_thumbnail($equipment_id)) {
+        return get_the_post_thumbnail($equipment_id, 'medium', [
+            'class' => 'ad-detail-equipment-image', 'loading' => 'lazy',
+            'decoding' => 'async', 'alt' => '',
+        ]);
+    }
+    $icon = andam_detail_icon($equipment_id);
+    return $icon ?: '<span class="ad-detail-image-placeholder" aria-hidden="true">🍽</span>';
+}

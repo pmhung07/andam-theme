@@ -1,37 +1,78 @@
-/* ĂN DẶM — Bài 04.4A. CSS riêng Trang Công thức chi tiết, Mobile-first. */
-.ad-detail { color:#000; font-family:"Nunito",Arial,sans-serif; max-width:1120px; margin:0 auto; }
-.ad-detail-heading { margin:8px 0 22px; }
-.ad-detail-heading h1 { font-family:"Nunito Sans",Arial,sans-serif; font-stretch:75%; font-weight:700; font-size:clamp(27px,5.5vw,38px); line-height:1.2; margin:0 0 10px; }
-.ad-detail-lead { font-size:16px; line-height:1.5; margin:0; }
-.ad-detail-hero { margin:0 0 22px; max-width:720px; }
-.ad-detail-hero img { display:block; width:100%; height:auto; border-radius:15px; }
-.ad-detail-hero figcaption { font-size:13px; margin-top:7px; }
-.ad-detail-meta { display:grid; grid-template-columns:1fr; gap:10px; margin:0 0 28px; }
-.ad-detail-meta-row { display:flex; align-items:center; gap:10px; min-width:0; background:#f4f4f4; padding:12px 14px; border-radius:12px; font-size:14px; }
-.ad-detail-meta-row > img, .ad-detail-meta-icon { flex:0 0 24px; width:24px; height:24px; object-fit:contain; }
-.ad-detail-meta-fallback { display:inline-flex; align-items:center; justify-content:center; flex:0 0 24px; font-size:19px; }
-.ad-detail-meta-row > div { display:flex; flex-wrap:wrap; gap:4px 8px; align-items:baseline; min-width:0; }
-.ad-detail-meta-label { font-weight:700; }
-.ad-detail-columns { display:grid; grid-template-columns:minmax(0,1fr); gap:24px; }
-.ad-detail-section { margin-bottom:30px; }
-.ad-detail-section h2 { font-family:"Nunito Sans",Arial,sans-serif; font-stretch:75%; font-weight:700; font-size:23px; margin:0 0 15px; }
-.ad-detail-object-list { margin:0; padding:0; list-style:none; }
-.ad-detail-object-list li { display:flex; align-items:center; flex-wrap:wrap; gap:8px 11px; padding:12px 0; border-bottom:1px solid #ececec; }
-.ad-detail-object-list li > a { color:#000; text-decoration:none; }
-.ad-detail-object-list li > a:hover { text-decoration:underline; }
-.ad-detail-item-icon { width:31px; height:31px; object-fit:contain; flex:none; }
-.ad-detail-help-link { margin-left:auto; font-size:13px; text-decoration:underline !important; color:#6d722e !important; }
-.ad-detail-small-note { font-size:13px; color:#555; margin-top:10px; }
-.ad-detail-richtext { overflow-wrap:anywhere; line-height:1.7; font-size:16px; }
-.ad-detail-richtext img { max-width:100%; height:auto; }
-.ad-detail-disclaimer { border-left:3px solid #7b7b35; background:#f4f4f4; padding:12px 15px; font-size:14px; line-height:1.55; border-radius:0 10px 10px 0; }
-.ad-detail-related-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-.ad-detail-related-item a { text-decoration:none; color:#000; }
-.ad-detail-related-item img, .ad-detail-related-placeholder { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:12px; background:#f4f4f4; }
-.ad-detail-related-placeholder { display:grid; place-items:center; font-size:12px; }
-.ad-detail-related-item h3 { font-family:"Nunito",Arial,sans-serif; font-size:15px; font-weight:700; line-height:1.4; margin:8px 0 0; }
-@media(min-width:768px) {
- .ad-detail-meta { grid-template-columns:repeat(3,minmax(0,1fr)); }
- .ad-detail-columns { grid-template-columns:minmax(0,1.7fr) minmax(230px,1fr); gap:38px; }
- .ad-detail-related-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; }
+/* Bài 04.4B — Mobile-first, giữ các font và màu ĂN DẶM. */
+.ad-detail-v2{max-width:1160px;margin:0 auto;color:#000;font-family:"Nunito",Arial,sans-serif}
+.ad-detail-v2 *{box-sizing:border-box}
+.ad-detail-layout,.ad-detail-main,.ad-detail-sidebar{min-width:0}
+.ad-detail-layout{display:flex;flex-direction:column}
+.ad-detail-main,.ad-detail-sidebar{display:contents}
+.ad-detail-heading{order:1;margin:4px 0 20px}
+.ad-detail-heading h1{margin:0 0 9px;font:700 clamp(24px,5.5vw,36px)/1.25 "Nunito Sans",Arial,sans-serif;font-stretch:75%}
+.ad-detail-lead{margin:0;font-size:16px;line-height:1.45}
+.ad-detail-visual{order:2;display:grid;grid-template-columns:minmax(0,30%) minmax(0,1fr);gap:18px;align-items:start;margin-bottom:28px}
+.ad-detail-hero{margin:0;min-width:0}
+.ad-detail-hero img{width:100%;height:auto;aspect-ratio:335/597;object-fit:cover;display:block;border-radius:13px}
+.ad-detail-meta{display:flex;flex-direction:column;gap:11px;min-width:0;margin:0}
+.ad-detail-meta-row{display:flex;align-items:flex-start;gap:9px;min-width:0;padding:0;background:transparent;border-radius:0;font-size:14px;line-height:1.45}
+.ad-detail-meta-icon,.ad-detail-meta-row img{width:21px;height:21px;object-fit:contain;flex:none}
+.ad-detail-meta-fallback{width:21px;flex:none;display:inline-flex;justify-content:center;align-items:center}
+.ad-detail-meta-text{min-width:0;overflow-wrap:anywhere}
+.ad-detail-section{margin:0 0 30px}
+.ad-detail-section h2{font:700 23px/1.3 "Nunito Sans",Arial,sans-serif;font-stretch:75%;margin:0 0 12px}
+.ad-detail-section-intro{font-size:14px;line-height:1.5;margin:0 0 13px}
+.ad-detail-ingredients{order:3}
+.ad-detail-ingredient-list{padding:0;margin:0;list-style:none;display:grid;gap:5px}
+.ad-detail-ingredient-row{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,78px) minmax(38px,max-content);align-items:center;gap:7px;min-height:60px;border-radius:11px;padding:10px 9px;background:#f4f4f4}
+.ad-detail-ingredient-icon{width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.ad-detail-item-icon{width:35px;height:35px;object-fit:contain}
+.ad-detail-ingredient-copy{min-width:0;display:flex;flex-direction:column;gap:3px}
+.ad-detail-ingredient-name{text-decoration:none;color:#000;font-size:14px;line-height:1.35;font-weight:600;overflow-wrap:anywhere}
+.ad-detail-ingredient-knowledge{font-size:12px;line-height:1.4;color:#2580ad;text-decoration:underline;overflow-wrap:anywhere}
+.ad-detail-ingredient-product{min-width:0}
+.ad-detail-product-link{display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 4px;border-radius:9px;background:#f7e8e8;color:#000;text-decoration:none;text-align:center;font-size:10px;line-height:1.2}
+.ad-detail-product-link>span:first-child{font-size:15px}
+.ad-detail-product-link:hover{color:#000;text-decoration:underline}
+.ad-detail-ingredient-quantity{font-size:15px;font-weight:700;text-align:right;white-space:nowrap}
+.ad-detail-equipment{order:4}
+.ad-detail-equipment-track{display:grid;grid-auto-flow:column;grid-auto-columns:26%;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 0 12px;scrollbar-width:thin;scrollbar-color:#b0b0b0 transparent}
+.ad-detail-equipment-card{min-width:0;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;scroll-snap-align:start}
+.ad-detail-equipment-thumb{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1.1;background:#f4f4f4;border-radius:10px;overflow:hidden}
+.ad-detail-equipment-image{display:block;width:100%;height:100%;object-fit:contain}
+.ad-detail-equipment-thumb .ad-detail-item-icon{width:68%;height:68%}
+.ad-detail-image-placeholder{font-size:26px}
+.ad-detail-equipment-name{color:#000;font-size:12px;line-height:1.35;text-decoration:none;min-height:2.6em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ad-detail-equipment-product{width:100%;font-size:10px;min-height:35px}
+.ad-detail-steps{order:5}
+.ad-detail-richtext{font-size:16px;line-height:1.65;overflow-wrap:anywhere}
+.ad-detail-richtext img{max-width:100%;height:auto}
+.ad-detail-related{order:6}
+.ad-detail-related-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ad-detail-related-item a{color:#000;text-decoration:none}
+.ad-detail-related-item img,.ad-detail-related-placeholder{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#f4f4f4}
+.ad-detail-related-placeholder{display:grid;place-items:center;font-size:12px}
+.ad-detail-related-item h3{font-size:14px;font-weight:700;line-height:1.4;margin:7px 0 0}
+.ad-detail-disclaimer{order:7;background:#f4f4f4;border-left:3px solid #7b7b35;border-radius:0 8px 8px 0;margin:0 0 24px;padding:11px 13px;font-size:13px;line-height:1.5}
+@media(max-width:375px){
+ .ad-detail-visual{gap:12px}
+ .ad-detail-ingredient-row{grid-template-columns:28px minmax(0,1fr) minmax(0,68px) minmax(34px,max-content);gap:5px;padding:9px 6px}
+ .ad-detail-ingredient-icon,.ad-detail-item-icon{width:28px;height:28px}
+ .ad-detail-product-link{font-size:9px}
+ .ad-detail-ingredient-quantity{font-size:13px}
+ .ad-detail-equipment-track{grid-auto-columns:26.8%;gap:8px}
 }
+@media(min-width:768px){
+ .ad-detail-layout{display:grid;grid-template-columns:minmax(0,7fr) minmax(245px,3fr);gap:36px;align-items:start}
+ .ad-detail-main,.ad-detail-sidebar{display:flex;flex-direction:column;min-width:0}
+ .ad-detail-heading{order:0;margin:0 0 26px}
+ .ad-detail-ingredients,.ad-detail-steps,.ad-detail-related,.ad-detail-disclaimer{order:0}
+ .ad-detail-visual{display:flex;flex-direction:column;gap:15px;order:0;margin-bottom:24px}
+ .ad-detail-hero{width:100%}
+ .ad-detail-hero img{width:100%;max-height:480px;aspect-ratio:335/597;object-fit:cover}
+ .ad-detail-meta{gap:10px}
+ .ad-detail-equipment{order:0}
+ .ad-detail-equipment-track{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;gap:14px;overflow:visible;padding:0}
+ .ad-detail-ingredient-row{grid-template-columns:40px minmax(0,1fr) 100px 62px;gap:10px;padding:11px 12px}
+ .ad-detail-ingredient-name{font-size:16px}
+ .ad-detail-ingredient-knowledge{font-size:13px}
+ .ad-detail-product-link{font-size:11px}
+ .ad-detail-related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1050px){.ad-detail-related-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
