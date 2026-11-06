@@ -188,41 +188,54 @@ function andam_detail_ingredients_complete($recipe_id) {
         $text = isset($row->quantity_text) ? trim((string) $row->quantity_text) : '';
         $number = isset($row->quantity_number) ? trim((string) $row->quantity_number) : '';
         $unit = isset($row->quantity_unit) ? trim((string) $row->quantity_unit) : '';
-        $row->andam_quantity = $text !== ''
-            ? (is_numeric($text) && $unit !== '' ? trim($text . ' ' . $unit) : $text)
-            : trim($number . ' ' . $unit);
+        $row->andam_quantity = andam_detail_quantity_integer(
+            $text !== '' ? (is_numeric($text) && $unit !== '' ? trim($text . ' ' . $unit) : $text)
+            : trim($number . ' ' . $unit)
+        );
     }
     return $rows;
 }
 
-/** Chỉ chọn sản phẩm đầu tiên được biên tập, có URL HTTPS và publish. */
-function andam_detail_affiliate_url($source_id) {
+/**
+ * Lấy sản phẩm Affiliate đầu tiên hợp lệ, có thể dùng cả URL và ảnh.
+ * Thứ tự theo cấu hình biên tập trong content_products.
+ */
+function andam_detail_affiliate_product($source_id) {
     static $cache = [];
     $source_id = absint($source_id);
     if (array_key_exists($source_id, $cache)) return $cache[$source_id];
-    $cache[$source_id] = '';
+    $cache[$source_id] = null;
     $table = andam_detail_table('content_products');
-    if (!$table || !$source_id) return '';
+    if (!$table || !$source_id) return null;
     $columns = andam_detail_table_columns($table);
-    if (!in_array('source_post_id', $columns, true) || !in_array('product_id', $columns, true)) return '';
+    if (!in_array('source_post_id', $columns, true) || !in_array('product_id', $columns, true)) return null;
     global $wpdb;
     $order = in_array('sort_order', $columns, true) ? 'cp.sort_order ASC, cp.id ASC' : 'cp.id ASC';
-    $products = $wpdb->get_col($wpdb->prepare(
+    $ids = $wpdb->get_col($wpdb->prepare(
         "SELECT cp.product_id FROM {$table} cp
          INNER JOIN {$wpdb->posts} p ON p.ID = cp.product_id
          WHERE cp.source_post_id = %d AND p.post_status = 'publish'
            AND p.post_type IN ('affiliate_product','product')
-         ORDER BY {$order} LIMIT 20", $source_id
+         ORDER BY {$order} LIMIT 30", $source_id
     ));
-    if ($wpdb->last_error || !is_array($products)) return '';
-    foreach ($products as $product_id) {
-        $url = trim((string) get_post_meta((int) $product_id, 'andam_affiliate_url', true));
+    if ($wpdb->last_error || !is_array($ids)) return null;
+    foreach ($ids as $id) {
+        $id = absint($id);
+        $url = trim((string) get_post_meta($id, 'andam_affiliate_url', true));
         if (wp_http_validate_url($url) && strtolower((string) wp_parse_url($url, PHP_URL_SCHEME)) === 'https') {
-            $cache[$source_id] = esc_url_raw($url, ['https']);
+            $cache[$source_id] = [
+                'id' => $id,
+                'url' => esc_url_raw($url, ['https']),
+            ];
             break;
         }
     }
     return $cache[$source_id];
+}
+
+function andam_detail_affiliate_url($source_id) {
+    $product = andam_detail_affiliate_product($source_id);
+    return $product ? $product['url'] : '';
 }
 
 function andam_detail_knowledge_post($knowledge_id) {
@@ -231,20 +244,42 @@ function andam_detail_knowledge_post($knowledge_id) {
         ? get_post($id) : null;
 }
 
+/** Icon dùng chung cấu hình tại Giao diện > Icon Trang chủ. */
+function andam_detail_product_icon() {
+    if (function_exists('andam_polish_icon')) {
+        return andam_polish_icon('recipe_product_link', 'ad-detail-product-icon');
+    }
+    return '';
+}
+
 function andam_detail_product_button($source_id, $class = '') {
     $url = andam_detail_affiliate_url($source_id);
     if (!$url) return;
+    $icon = andam_detail_product_icon();
     ?>
     <a class="ad-detail-product-link <?php echo esc_attr($class); ?>"
        href="<?php echo esc_url($url); ?>" target="_blank"
        rel="sponsored nofollow noopener noreferrer"
        aria-label="Tham khảo sản phẩm liên quan đến <?php echo esc_attr(get_the_title($source_id)); ?>">
-        <span aria-hidden="true">↗</span><span>Tham khảo sản phẩm</span>
+        <?php if ($icon) : ?>
+            <span class="ad-detail-product-icon-wrap" aria-hidden="true"><?php echo $icon; ?></span>
+        <?php else : ?>
+            <span class="ad-detail-product-icon-fallback" aria-hidden="true">↗</span>
+        <?php endif; ?>
+        <span class="ad-detail-product-text">Tham khảo<span>sản phẩm</span></span>
     </a>
     <?php
 }
 
+/** Ưu tiên ảnh của sản phẩm Affiliate; nếu không có dùng ảnh Dụng cụ. */
 function andam_detail_equipment_image($equipment_id) {
+    $product = andam_detail_affiliate_product($equipment_id);
+    if ($product && has_post_thumbnail($product['id'])) {
+        return get_the_post_thumbnail($product['id'], 'medium', [
+            'class' => 'ad-detail-equipment-image', 'loading' => 'lazy',
+            'decoding' => 'async', 'alt' => '',
+        ]);
+    }
     if (has_post_thumbnail($equipment_id)) {
         return get_the_post_thumbnail($equipment_id, 'medium', [
             'class' => 'ad-detail-equipment-image', 'loading' => 'lazy',
@@ -254,3 +289,171 @@ function andam_detail_equipment_image($equipment_id) {
     $icon = andam_detail_icon($equipment_id);
     return $icon ?: '<span class="ad-detail-image-placeholder" aria-hidden="true">🍽</span>';
 }
+
+/**
+ * Hiển thị số nguyên, kể cả khi cột decimal trả về 60.000.
+ * Nếu gặp chuỗi chứa đơn vị, chuẩn hóa phần số đứng đầu.
+ */
+function andam_detail_quantity_integer($value) {
+    $value = trim((string) $value);
+    if ($value === '') return '';
+    if (preg_match('/^([0-9]+(?:[.,][0-9]+)?)(\s*)(.*)$/u', $value, $matches)) {
+        $number = (int) round((float) str_replace(',', '.', $matches[1]));
+        $unit = trim($matches[3]);
+        if ($unit === '') return (string) $number;
+        return $number . (preg_match('/^(g|kg|mg|ml|l)$/iu', $unit) ? '' : ' ') . $unit;
+    }
+    return $value; // Không sửa nội dung không nhận diện được.
+}
+
+/**
+ * Gợi ý tự động từ chính tiêu chí của Công thức.
+ * AND giữa nhóm; OR trong mỗi nhóm. Không tự mở rộng tuổi.
+ */
+function andam_detail_auto_filters($recipe_id) {
+    $filters = ['age' => [], 'meal' => [], 'texture' => [], 'ingredients' => []];
+    foreach (['age', 'meal', 'texture'] as $kind) {
+        $filters[$kind] = array_map(static function ($term) { return (int) $term->term_id; }, andam_detail_terms($recipe_id, $kind));
+    }
+    foreach (andam_detail_ingredients($recipe_id) as $item) {
+        $filters['ingredients'][] = (int) $item->ID;
+    }
+    return $filters;
+}
+
+function andam_detail_session_filters($source) {
+    $parsed = function_exists('andam_recipe_archive_parse_filters')
+        ? andam_recipe_archive_parse_filters($source)
+        : ['age' => 0, 'meal' => [], 'texture' => [], 'ingredients' => []];
+    return [
+        'age' => !empty($parsed['age']) ? [(int) $parsed['age']] : [],
+        'meal' => array_values((array) ($parsed['meal'] ?? [])),
+        'texture' => array_values((array) ($parsed['texture'] ?? [])),
+        'ingredients' => array_values((array) ($parsed['ingredients'] ?? [])),
+    ];
+}
+
+function andam_detail_filters_active($filters) {
+    foreach (['age', 'meal', 'texture', 'ingredients'] as $kind) {
+        if (!empty($filters[$kind])) return true;
+    }
+    return false;
+}
+
+function andam_detail_suggest_query($recipe_id, $filters, $limit = 4) {
+    global $wpdb;
+    $args = [
+        'post_type' => 'recipe', 'post_status' => 'publish',
+        'posts_per_page' => max(1, min(12, (int) $limit)),
+        'post__not_in' => [(int) $recipe_id],
+        'no_found_rows' => true, 'ignore_sticky_posts' => true,
+        'orderby' => 'date', 'order' => 'DESC',
+    ];
+    $tax = ['relation' => 'AND'];
+    foreach (['age', 'meal', 'texture'] as $kind) {
+        $ids = array_values(array_unique(array_map('absint', (array) ($filters[$kind] ?? []))));
+        if (!$ids) continue;
+        $taxonomy = andam_detail_taxonomy($kind);
+        if (!$taxonomy) return [];
+        foreach ($ids as $id) {
+            if (!$id || !term_exists($id, $taxonomy)) return [];
+        }
+        $tax[] = [
+            'taxonomy' => $taxonomy, 'field' => 'term_id',
+            'terms' => $ids, 'operator' => 'IN', 'include_children' => false,
+        ];
+    }
+    if (count($tax) > 1) $args['tax_query'] = $tax;
+    $ingredient_ids = array_values(array_unique(array_map('absint', (array) ($filters['ingredients'] ?? []))));
+    if ($ingredient_ids) {
+        foreach ($ingredient_ids as $id) {
+            if (get_post_type($id) !== 'ingredient' || get_post_status($id) !== 'publish') return [];
+        }
+        $table = andam_detail_table('recipe_ingredients');
+        if (!$table) return [];
+        $placeholders = implode(',', array_fill(0, count($ingredient_ids), '%d'));
+        $matches = $wpdb->get_col($wpdb->prepare(
+            "SELECT DISTINCT recipe_id FROM {$table} WHERE ingredient_id IN ({$placeholders})",
+            $ingredient_ids
+        ));
+        if ($wpdb->last_error || !$matches) return [];
+        $args['post__in'] = array_map('absint', $matches);
+    }
+    $query = new WP_Query($args);
+    return array_map('absint', wp_list_pluck($query->posts, 'ID'));
+}
+
+function andam_detail_render_suggestions($recipe_id, $filters, $session_mode = false) {
+    $ids = andam_detail_suggest_query($recipe_id, $filters, 4);
+    $expanded = false;
+    // Với gợi ý tự động, tìm cùng tháng tuổi nếu bộ lọc đầy đủ quá chặt.
+    // Không nới lỏng Session của người dùng.
+    if (!$ids && !$session_mode && !empty($filters['age'])) {
+        $age_only = ['age' => $filters['age'], 'meal' => [], 'texture' => [], 'ingredients' => []];
+        $ids = andam_detail_suggest_query($recipe_id, $age_only, 4);
+        $expanded = (bool) $ids;
+    }
+    // Dữ liệu related do Admin biên tập là phương án cuối cùng khi không có Session.
+    if (!$ids && !$session_mode) {
+        $ids = andam_detail_related($recipe_id, 4);
+        if ($ids) $expanded = true;
+    }
+    echo '<h2 id="ad-related-heading">Khám phá thêm công thức theo lựa chọn của ba mẹ</h2>';
+    if (!$session_mode) {
+        echo '<p class="ad-detail-suggest-caption">' . esc_html(
+            $expanded ? 'Gợi ý mở rộng: các công thức cùng tháng tuổi hoặc do Admin biên tập, không nhất thiết trùng mọi tiêu chí.' :
+            'Gợi ý khớp tiêu chí của công thức đang xem.'
+        ) . '</p>';
+    }
+    if (!$ids) {
+        echo '<p class="ad-detail-suggest-empty">Chưa tìm thấy công thức khác phù hợp với các tiêu chí này.</p>';
+        return;
+    }
+    echo '<div class="ad-detail-related-grid">';
+    foreach ($ids as $id) {
+        echo '<article class="ad-detail-related-item"><a href="' . esc_url(get_permalink($id)) . '">';
+        if (has_post_thumbnail($id)) {
+            echo get_the_post_thumbnail($id, 'medium', ['loading' => 'lazy', 'decoding' => 'async', 'alt' => '']);
+        } else {
+            echo '<span class="ad-detail-related-placeholder">Chưa có ảnh</span>';
+        }
+        echo '<h3>' . esc_html(get_the_title($id)) . '</h3></a></article>';
+    }
+    echo '</div>';
+}
+
+/** SessionStorage chỉ có ở trình duyệt: dùng AJAX để đọc session khi có. */
+function andam_detail_ajax_suggestions() {
+    if (!check_ajax_referer('andam_detail_suggestions', 'nonce', false)) {
+        wp_send_json_error(['message' => 'Phiên yêu cầu không hợp lệ.'], 403);
+    }
+    $recipe_id = isset($_POST['recipe_id']) ? absint($_POST['recipe_id']) : 0;
+    if (get_post_type($recipe_id) !== 'recipe' || get_post_status($recipe_id) !== 'publish') {
+        wp_send_json_error(['message' => 'Công thức không hợp lệ.'], 400);
+    }
+    $filters = andam_detail_session_filters(wp_unslash($_POST));
+    if (!andam_detail_filters_active($filters)) {
+        wp_send_json_error(['message' => 'Không có bộ lọc.'], 400);
+    }
+    ob_start();
+    andam_detail_render_suggestions($recipe_id, $filters, true);
+    $html = ob_get_clean();
+    wp_send_json_success(['html' => $html]);
+}
+add_action('wp_ajax_andam_detail_suggestions', 'andam_detail_ajax_suggestions');
+add_action('wp_ajax_nopriv_andam_detail_suggestions', 'andam_detail_ajax_suggestions');
+
+/** Nạp tương tác Session chỉ ở trang Công thức chi tiết. */
+function andam_detail_suggestions_enqueue() {
+    if (!is_singular('recipe')) return;
+    $file = 'assets/js/recipe-detail-suggestions.js';
+    $path = get_template_directory() . '/' . $file;
+    if (!file_exists($path)) return;
+    wp_enqueue_script('andam-detail-suggestions', get_template_directory_uri() . '/' . $file, [], (string) filemtime($path), true);
+    wp_localize_script('andam-detail-suggestions', 'AndamDetailSuggestions', [
+        'ajaxUrl' => admin_url('admin-ajax.php'),
+        'nonce' => wp_create_nonce('andam_detail_suggestions'),
+        'recipeId' => get_queried_object_id(),
+    ]);
+}
+add_action('wp_enqueue_scripts', 'andam_detail_suggestions_enqueue');

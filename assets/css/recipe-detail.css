@@ -76,3 +76,50 @@
  .ad-detail-related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(min-width:1050px){.ad-detail-related-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* 04.4B.1 — Theo thiết kế đã chốt, ưu tiên readability Mobile. */
+.ad-detail-heading h1 {
+    font-family:"Nunito",Arial,sans-serif;
+    font-size:20px;
+    line-height:27px;
+    font-weight:700;
+    font-stretch:normal;
+}
+.ad-detail-section h2 {
+    font-family:"Nunito Sans Condensed","Nunito Sans","Nunito",Arial,sans-serif;
+    font-size:18px;
+    line-height:1.35;
+    text-transform:uppercase;
+    font-weight:700;
+    font-stretch:75%;
+}
+.ad-detail-ingredient-row { grid-template-columns:36px minmax(0,1fr) 90px minmax(38px,max-content); }
+.ad-detail-ingredient-product { display:flex;align-items:center;justify-content:stretch;align-self:stretch; }
+.ad-detail-product-link {
+    display:flex;align-items:center;justify-content:flex-start;
+    gap:5px;width:100%;min-height:42px;
+    padding:6px 7px;border-radius:9px;
+    background:#ec4e11;color:#fff;text-decoration:none;
+    text-align:left;font-size:10px;line-height:1.18;font-weight:700;
+}
+.ad-detail-product-link:hover,.ad-detail-product-link:focus-visible {background:#d7430a;color:#fff;text-decoration:none;}
+.ad-detail-product-icon-wrap {display:inline-flex;flex:none;align-items:center;justify-content:center;width:17px;height:17px;}
+.ad-detail-product-icon {display:block;width:17px;height:17px;object-fit:contain;}
+.ad-detail-product-icon-fallback {display:inline-flex;flex:none;align-items:center;justify-content:center;width:17px;height:17px;font-size:16px;line-height:1;}
+.ad-detail-product-text {display:block;min-width:0;text-align:left;white-space:normal;}
+.ad-detail-product-text>span {display:block;}
+.ad-detail-equipment-thumb {background:transparent;}
+.ad-detail-equipment-track {scrollbar-width:none;-ms-overflow-style:none;}
+.ad-detail-equipment-track::-webkit-scrollbar {display:none;}
+.ad-detail-equipment-product {min-height:42px;}
+.ad-detail-suggest-caption {margin:0 0 14px;font-size:13px;color:#565656;line-height:1.45;}
+.ad-detail-suggest-empty {padding:14px;border-radius:10px;background:#f4f4f4;font-size:14px;line-height:1.5;}
+@media(max-width:375px) {
+ .ad-detail-ingredient-row {grid-template-columns:28px minmax(0,1fr) 82px minmax(34px,max-content);gap:5px;}
+ .ad-detail-product-link {font-size:9px;padding:5px;gap:3px;}
+}
+@media(min-width:768px) {
+ .ad-detail-heading h1 {font-size:22px;line-height:30px;}
+ .ad-detail-ingredient-row {grid-template-columns:40px minmax(0,1fr) 108px 62px;}
+ .ad-detail-product-link {font-size:11px;}
+}

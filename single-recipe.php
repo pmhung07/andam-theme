@@ -7,7 +7,7 @@ while (have_posts()) :
     $recipe_id = get_the_ID();
     $ingredients = andam_detail_ingredients_complete($recipe_id);
     $equipment = andam_detail_equipment($recipe_id);
-    $related = andam_detail_related($recipe_id, 4);
+    $suggested_filters = andam_detail_auto_filters($recipe_id);
     $meta = [
         'age' => ['icon' => 'recipe_meta_age', 'fallback' => '▦', 'label' => 'Tháng tuổi'],
         'meal' => ['icon' => 'recipe_meta_meal', 'fallback' => '◷', 'label' => 'Bữa ăn'],
@@ -27,7 +27,7 @@ while (have_posts()) :
                 <?php if ($ingredients) : ?>
                     <section class="ad-detail-section ad-detail-ingredients" aria-labelledby="ad-ingredient-heading">
                         <h2 id="ad-ingredient-heading">Nguyên liệu cần chuẩn bị</h2>
-                        <p class="ad-detail-section-intro">Định lượng dùng để tham khảo khi chế biến. Ba mẹ có thể điều chỉnh lượng chuẩn bị và lượng bé ăn theo nhu cầu thực tế.</p>
+                        <p class="ad-detail-section-intro">Đây là định lượng tham khảo, ba mẹ điều chỉnh theo nhu cầu thực tế của bé.</p>
                         <ul class="ad-detail-ingredient-list">
                             <?php foreach ($ingredients as $item) :
                                 $knowledge = andam_detail_knowledge_post($item->knowledge_id);
@@ -57,25 +57,9 @@ while (have_posts()) :
                     </section>
                 <?php endif; ?>
 
-                <?php if ($related) : ?>
-                    <section class="ad-detail-section ad-detail-related" aria-labelledby="ad-related-heading">
-                        <h2 id="ad-related-heading">Khám phá thêm công thức</h2>
-                        <div class="ad-detail-related-grid">
-                            <?php foreach ($related as $id) : ?>
-                                <article class="ad-detail-related-item">
-                                    <a href="<?php echo esc_url(get_permalink($id)); ?>">
-                                        <?php if (has_post_thumbnail($id)) : ?>
-                                            <?php echo get_the_post_thumbnail($id, 'medium', ['loading' => 'lazy', 'decoding' => 'async']); ?>
-                                        <?php else : ?>
-                                            <span class="ad-detail-related-placeholder">Chưa có ảnh</span>
-                                        <?php endif; ?>
-                                        <h3><?php echo esc_html(get_the_title($id)); ?></h3>
-                                    </a>
-                                </article>
-                            <?php endforeach; ?>
-                        </div>
-                    </section>
-                <?php endif; ?>
+                <section class="ad-detail-section ad-detail-related" id="ad-detail-suggestions" aria-labelledby="ad-related-heading">
+                    <?php andam_detail_render_suggestions($recipe_id, $suggested_filters, false); ?>
+                </section>
                 <p class="ad-detail-disclaimer">Công thức mang tính tham khảo. Ba mẹ hãy điều chỉnh nguyên liệu, kết cấu và lượng ăn phù hợp với độ tuổi, khả năng ăn uống và nhu cầu của bé.</p>
             </div>
 
