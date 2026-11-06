@@ -178,14 +178,15 @@ function andam_home_render_results($filters) {
     $query = andam_home_query_recipes($filters);
     if (!$query || !$query->have_posts()) {
         echo '<div class="ad-empty">';
-        echo andam_home_has_filters($filters) ? 'Không tìm thấy Công thức phù hợp. Ba mẹ hãy thử thay đổi tháng tuổi hoặc nguyên liệu nhé.' : 'Chưa có Công thức gợi ý. Admin hãy chọn Công thức trong phần Giao diện.';
+        echo andam_home_has_filters($filters) ? 'Không tìm thấy Công thức phù hợp.' : 'Chưa có Công thức gợi ý. Admin hãy chọn Công thức trong phần Giao diện.';
         echo '</div>';
-        return;
+        return false;
     }
     echo '<div class="ad-home-carousel" tabindex="0" aria-label="Các công thức ăn dặm gợi ý">';
     while ($query->have_posts()) { $query->the_post(); andam_home_render_card(get_the_ID(), $filters); }
     echo '</div>';
     wp_reset_postdata();
+    return true;
 }
 function andam_home_register_admin_page() {
     add_theme_page('Công thức gợi ý Trang chủ', 'Công thức gợi ý', 'manage_options', 'andam-home-featured', 'andam_home_render_admin_page');
@@ -227,12 +228,84 @@ function andam_home_save_featured() {
     exit;
 }
 add_action('admin_post_andam_save_home_featured', 'andam_home_save_featured');
+/**
+ * Bộ lọc đầy đủ từ Session, chỉ dùng để hiển thị chip.
+ * Trang chủ VẪN truy vấn Công thức theo hai nhóm visible.
+ */
+function andam_home_summary_filters_from_request() {
+    $raw = isset($_POST['ad_full_filters']) && is_scalar($_POST['ad_full_filters'])
+        ? (string) wp_unslash($_POST['ad_full_filters']) : '';
+    if (strlen($raw) > 4096) return [];
+    parse_str($raw, $data);
+    if (!is_array($data)) return [];
+    $result = ['age' => [], 'meal' => [], 'texture' => [], 'ingredients' => []];
+    $mapping = [
+        'age' => ['ad_age'],
+        'meal' => ['ad_meal', 'ad_meal[]'],
+        'texture' => ['ad_texture', 'ad_texture[]'],
+        'ingredients' => ['ad_ingredients', 'ad_ingredients[]'],
+    ];
+    foreach ($mapping as $kind => $keys) {
+        $values = [];
+        foreach ($keys as $key) {
+            if (!isset($data[$key])) continue;
+            $incoming = is_array($data[$key]) ? $data[$key] : [$data[$key]];
+            foreach (array_slice($incoming, 0, 30) as $item) {
+                if (!is_scalar($item)) continue;
+                $id = absint($item);
+                if ($id && !in_array($id, $values, true)) $values[] = $id;
+            }
+        }
+        $result[$kind] = $kind === 'age' ? array_slice($values, 0, 1) : $values;
+    }
+    return $result;
+}
+
+/** Render nhãn chỉ xem, không có dấu X hoặc nút xóa. */
+function andam_home_summary_html($full) {
+    ob_start();
+    foreach (['age', 'meal', 'texture', 'ingredients'] as $kind) {
+        foreach ($full[$kind] ?? [] as $id) {
+            $name = '';
+            $icon_id = 0;
+            if ($kind === 'ingredients') {
+                if (get_post_type($id) !== 'ingredient' || get_post_status($id) !== 'publish') continue;
+                $name = get_the_title($id);
+                if (function_exists('andam_entity_post_icon_id')) $icon_id = andam_entity_post_icon_id($id);
+            } else {
+                $taxonomy = andam_home_taxonomy($kind);
+                if (!$taxonomy) continue;
+                $term = get_term($id, $taxonomy);
+                if (!$term || is_wp_error($term)) continue;
+                $name = $term->name;
+                if (function_exists('andam_entity_term_icon_id')) $icon_id = andam_entity_term_icon_id($id);
+            }
+            if ($name === '') continue;
+            echo '<span class="ad-home-session-chip">';
+            if ($icon_id && wp_attachment_is_image($icon_id)) {
+                echo wp_get_attachment_image($icon_id, 'thumbnail', false, [
+                    'class' => 'ad-home-session-icon', 'alt' => '', 'loading' => 'lazy', 'decoding' => 'async'
+                ]);
+            } elseif ($kind === 'age' && function_exists('andam_ui_icon')) {
+                echo '<span class="ad-home-session-fallback" aria-hidden="true">' . andam_ui_icon('calendar') . '</span>';
+            }
+            echo '<span>' . esc_html($name) . '</span></span>';
+        }
+    }
+    return ob_get_clean();
+}
+
 function andam_home_ajax_recipes() {
     if (!check_ajax_referer('andam_home_recipes', 'nonce', false)) wp_send_json_error(['message' => 'Phiên truy cập đã hết hạn.'], 403);
     $filters = andam_home_parse_filters(wp_unslash($_POST));
     ob_start();
-    andam_home_render_results($filters);
-    wp_send_json_success(['html' => ob_get_clean(), 'filtered' => andam_home_has_filters($filters)]);
+    $has_results = andam_home_render_results($filters);
+    wp_send_json_success([
+        'html' => ob_get_clean(),
+        'filtered' => andam_home_has_filters($filters),
+        'hasResults' => (bool) $has_results,
+        'summaryHtml' => andam_home_summary_html(andam_home_summary_filters_from_request()),
+    ]);
 }
 add_action('wp_ajax_andam_home_recipes', 'andam_home_ajax_recipes');
 add_action('wp_ajax_nopriv_andam_home_recipes', 'andam_home_ajax_recipes');
@@ -246,3 +319,18 @@ function andam_home_enqueue_assets() {
     wp_localize_script('andam-home-recipes', 'AndamHome', ['ajaxUrl' => admin_url('admin-ajax.php'), 'nonce' => wp_create_nonce('andam_home_recipes'), 'archiveUrl' => get_post_type_archive_link('recipe') ?: '']);
 }
 add_action('wp_enqueue_scripts', 'andam_home_enqueue_assets');
+
+/** CSS chế độ chỉ xem bộ lọc trên Trang chủ (04.3D.1). */
+function andam_home_session_summary_css() {
+    if (!is_front_page()) return;
+    $file = '/assets/css/home-session-summary.css';
+    $path = get_template_directory() . $file;
+    if (!file_exists($path)) return;
+    wp_enqueue_style(
+        'andam-home-session-summary',
+        get_template_directory_uri() . $file,
+        [],
+        (string) filemtime($path)
+    );
+}
+add_action('wp_enqueue_scripts', 'andam_home_session_summary_css', 100);

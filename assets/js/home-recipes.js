@@ -17,12 +17,17 @@
         const results = document.getElementById('ad-home-results');
         const resetButton = document.getElementById('ad-home-reset');
         const moreLink = document.getElementById('ad-home-more-link');
+        const summary = document.getElementById('ad-home-session-summary');
+        const summaryChips = document.getElementById('ad-home-session-chips');
+        const summaryNote = document.getElementById('ad-home-session-note');
+        const summaryLink = document.getElementById('ad-home-session-link');
         const previousButton = document.querySelector('.ad-home-arrow-prev');
         const nextButton = document.querySelector('.ad-home-arrow-next');
         if (!form || !results || !moreLink || !window.AndamHome) return;
 
         let controller = null;
         let requestCounter = 0;
+        let summaryMode = false; // Chỉ bật khi quay lại/reload với Session đã có.
         const ageInputs = () => Array.from(form.querySelectorAll('input[name="ad_age"]'));
         const ingredientInputs = () => Array.from(form.querySelectorAll('input[name="ad_ingredients[]"]'));
         const carousel = () => results.querySelector('.ad-home-carousel');
@@ -112,6 +117,7 @@
             [...FORM_KEYS, 'ad_meal', 'ad_texture', 'ad_ingredients'].forEach((key) => url.searchParams.delete(key));
             full.forEach((value, key) => url.searchParams.append(key, value));
             moreLink.href = url.toString();
+            if (summaryLink) summaryLink.href = moreLink.href;
             moreLink.removeAttribute('aria-disabled');
         }
 
@@ -142,7 +148,7 @@
             saveStored(full);
             syncHomeUrl(visible);
             updateMoreLink(full);
-            if (resetButton) resetButton.hidden = !hasVisible(visible) && !full.toString();
+            if (resetButton) resetButton.hidden = summaryMode || (!hasVisible(visible) && !full.toString());
 
             if (controller) controller.abort();
             const currentController = new AbortController();
@@ -154,6 +160,7 @@
             const body = new URLSearchParams(visible);
             body.set('action', 'andam_home_recipes');
             body.set('nonce', AndamHome.nonce);
+            body.set('ad_full_filters', full.toString());
             try {
                 const response = await fetch(AndamHome.ajaxUrl, {
                     method: 'POST', credentials: 'same-origin',
@@ -167,6 +174,30 @@
                 }
                 if (current !== requestCounter) return;
                 results.innerHTML = payload.data.html;
+                if (!payload.data.hasResults && full.toString()) {
+                    const empty = document.createElement('div');
+                    empty.className = 'ad-empty ad-home-session-empty';
+                    empty.append(document.createTextNode(
+                        'Không tìm thấy Công thức phù hợp. Ba mẹ hãy khám phá thêm nhiều công thức khác với bộ lọc hoàn chỉnh '
+                    ));
+                    const link = document.createElement('a');
+                    link.href = moreLink.getAttribute('href') || '#';
+                    link.textContent = 'tại đây';
+                    empty.append(link, document.createTextNode('.'));
+                    results.replaceChildren(empty);
+                }
+                if (summary && summaryChips && summaryNote) {
+                    form.hidden = summaryMode;
+                    summary.hidden = !summaryMode;
+                    if (resetButton) resetButton.hidden = summaryMode || !full.toString();
+                    if (summaryMode) {
+                        summaryChips.innerHTML = payload.data.summaryHtml || '';
+                        // Có kết quả: lời dẫn dưới nhãn. Rỗng: lời dẫn nằm trong Empty State.
+                        summaryNote.hidden = !payload.data.hasResults;
+                    } else {
+                        summaryNote.hidden = true;
+                    }
+                }
                 wireCarousel();
             } catch (error) {
                 if (error.name === 'AbortError' || current !== requestCounter) return;
@@ -211,6 +242,9 @@
         function restoreFromSession() {
             const state = readStored();
             setVisible(state);
+            summaryMode = Boolean(state.toString());
+            if (summary) summary.hidden = !summaryMode;
+            form.hidden = summaryMode;
             updateResults();
         }
         window.addEventListener('pageshow', (event) => {
@@ -223,12 +257,17 @@
         if (!explicit) setVisible(readStored());
         const visible = readVisible();
         const full = mergeWithStored(visible);
+        // Chỉ khóa bộ lọc ở lần MỞ trang với Session/URL có tiêu chí.
+        // Lượt đầu tiên của khách mới vẫn thao tác các chip như bình thường.
+        summaryMode = Boolean(full.toString());
+        if (summary) summary.hidden = !summaryMode;
+        form.hidden = summaryMode;
         saveStored(full);
         updateMoreLink(full);
-        if (resetButton) resetButton.hidden = !hasVisible(visible) && !full.toString();
+        if (resetButton) resetButton.hidden = summaryMode || (!hasVisible(visible) && !full.toString());
         wireCarousel();
-        // Khi lấy tiêu chí từ Session, HTML tải từ server chưa phản ánh Session.
-        if (!explicit && hasVisible(visible)) updateResults();
+        // Làm mới để hiển thị nhãn đầy đủ (kể cả tiêu chí chi tiết ẩn trên Trang chủ).
+        if (summaryMode) updateResults();
     }
 
     if (document.readyState === 'loading') {

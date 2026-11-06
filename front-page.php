@@ -57,6 +57,14 @@ $preparation_cards = [
         </div>
         <noscript><button type="submit" class="ad-home-noscript-submit">Xem Công thức</button></noscript>
     </form>
+    <!-- Session đã có tiêu chí: JavaScript thay form bằng nhãn chỉ xem. -->
+    <div id="ad-home-session-summary" class="ad-home-session-summary" hidden aria-live="polite">
+        <div id="ad-home-session-chips" class="ad-home-session-chips" aria-label="Các tiêu chí đã chọn"></div>
+        <p id="ad-home-session-note" class="ad-home-session-note" hidden>
+            Ba mẹ hãy khám phá thêm nhiều công thức khác với bộ lọc hoàn chỉnh
+            <a id="ad-home-session-link" href="<?php echo esc_url($recipe_archive ?: '#'); ?>">tại đây</a>.
+        </p>
+    </div>
     <div class="ad-home-carousel-shell">
         <button type="button" class="ad-home-carousel-arrow ad-home-arrow-prev" aria-label="Công thức phía trước" hidden>‹</button>
         <div id="ad-home-results" class="ad-home-results" aria-live="polite" aria-busy="false"><?php andam_home_render_results($filters); ?></div>

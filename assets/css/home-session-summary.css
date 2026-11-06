@@ -1,0 +1,66 @@
+/* 04.3D.1 — Trang chủ: bộ lọc đã lưu chỉ hiển thị nhãn, không cho sửa tại đây. */
+#ad-home-filter-form[hidden],
+#ad-home-session-summary[hidden],
+#ad-home-session-note[hidden] {
+    display: none !important;
+}
+
+.ad-home-session-summary {
+    margin: 0 0 18px;
+}
+.ad-home-session-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.ad-home-session-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 34px;
+    max-width: 100%;
+    padding: 7px 11px;
+    background: #f4f4f4;
+    border-radius: 18px;
+    color: #000;
+    font-family: "Nunito", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+}
+.ad-home-session-chip > span:last-child {
+    overflow-wrap: anywhere;
+}
+.ad-home-session-icon,
+.ad-home-session-fallback,
+.ad-home-session-fallback svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    object-fit: contain;
+}
+.ad-home-session-note {
+    margin: 0;
+    color: #000;
+    font-family: "Nunito", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+}
+.ad-home-session-note a,
+.ad-home-session-empty a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    color: #7b7b35;
+    font-weight: 700;
+}
+.ad-home-session-empty {
+    font-size: 15px;
+    line-height: 1.55;
+}
+@media (min-width: 901px) {
+    .ad-home-session-chip { font-size: 14px; }
+    .ad-home-session-note { font-size: 15px; }
+}
