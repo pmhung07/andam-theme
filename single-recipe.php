@@ -8,6 +8,7 @@ while (have_posts()) :
     $ingredients = andam_detail_ingredients_complete($recipe_id);
     $equipment = andam_detail_equipment($recipe_id);
     $suggested_filters = andam_detail_auto_filters($recipe_id);
+    $video_url = function_exists('andam_detail_video_url') ? andam_detail_video_url($recipe_id) : '';
     $meta = [
         'age' => ['icon' => 'recipe_meta_age', 'fallback' => '▦', 'label' => 'Tháng tuổi'],
         'meal' => ['icon' => 'recipe_meta_meal', 'fallback' => '◷', 'label' => 'Bữa ăn'],
@@ -72,6 +73,12 @@ while (have_posts()) :
                                 'decoding' => 'async',
                                 'sizes' => '(max-width: 767px) 30vw, (max-width: 1200px) 30vw, 330px',
                             ]); ?>
+                            <?php if ($video_url) : ?>
+                                <button type="button" class="ad-detail-play" data-ad-video-open
+                                    aria-label="Xem video hướng dẫn Công thức">
+                                    <span aria-hidden="true">▶</span>
+                                </button>
+                            <?php endif; ?>
                         </figure>
                     <?php endif; ?>
                     <div class="ad-detail-meta" aria-label="Thông tin Công thức">
@@ -85,6 +92,13 @@ while (have_posts()) :
                                 <span class="ad-detail-meta-text"><?php echo esc_html(implode(', ', $labels)); ?></span>
                             </div>
                         <?php endforeach; ?>
+                    </div>
+                    <div class="ad-detail-actions">
+                        <button type="button" class="ad-detail-share" data-ad-share
+                            data-ad-share-url="<?php echo esc_url(get_permalink($recipe_id)); ?>"
+                            data-ad-share-title="<?php echo esc_attr(get_the_title($recipe_id)); ?>">
+                            <span aria-hidden="true">↗</span> Chia sẻ Công thức
+                        </button>
                     </div>
                 </div>
 
@@ -107,5 +121,18 @@ while (have_posts()) :
             </aside>
         </div>
     </article>
+    <?php if ($video_url) : ?>
+        <div class="ad-detail-video-modal" data-ad-video-modal hidden role="dialog" aria-modal="true"
+            aria-label="Video Công thức">
+            <div class="ad-detail-video-backdrop" data-ad-video-close></div>
+            <div class="ad-detail-video-panel" role="document">
+                <button type="button" class="ad-detail-video-close" data-ad-video-close aria-label="Đóng video">×</button>
+                <video class="ad-detail-video-player" controls playsinline preload="none"
+                    poster="<?php echo esc_url(get_the_post_thumbnail_url($recipe_id, 'large') ?: ''); ?>"
+                    data-ad-video-src="<?php echo esc_url($video_url); ?>"></video>
+            </div>
+        </div>
+    <?php endif; ?>
+    <div class="ad-detail-toast" role="status" aria-live="polite" hidden></div>
 <?php endwhile; ?>
 <?php get_footer(); ?>

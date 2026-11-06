@@ -383,43 +383,76 @@ function andam_detail_suggest_query($recipe_id, $filters, $limit = 4) {
     return array_map('absint', wp_list_pluck($query->posts, 'ID'));
 }
 
+/**
+ * Bài 04.4C: cùng card với Trang Công thức, không tái tạo một kiểu danh sách mới.
+ * Session: chỉ hiển thị các nhãn đã chọn (không có nút x).
+ */
 function andam_detail_render_suggestions($recipe_id, $filters, $session_mode = false) {
     $ids = andam_detail_suggest_query($recipe_id, $filters, 4);
     $expanded = false;
-    // Với gợi ý tự động, tìm cùng tháng tuổi nếu bộ lọc đầy đủ quá chặt.
-    // Không nới lỏng Session của người dùng.
     if (!$ids && !$session_mode && !empty($filters['age'])) {
-        $age_only = ['age' => $filters['age'], 'meal' => [], 'texture' => [], 'ingredients' => []];
-        $ids = andam_detail_suggest_query($recipe_id, $age_only, 4);
+        $ids = andam_detail_suggest_query($recipe_id, [
+            'age' => $filters['age'], 'meal' => [],
+            'texture' => [], 'ingredients' => [],
+        ], 4);
         $expanded = (bool) $ids;
     }
-    // Dữ liệu related do Admin biên tập là phương án cuối cùng khi không có Session.
     if (!$ids && !$session_mode) {
         $ids = andam_detail_related($recipe_id, 4);
-        if ($ids) $expanded = true;
+        $expanded = (bool) $ids;
     }
-    echo '<h2 id="ad-related-heading">Khám phá thêm công thức theo lựa chọn của ba mẹ</h2>';
-    if (!$session_mode) {
-        echo '<p class="ad-detail-suggest-caption">' . esc_html(
-            $expanded ? 'Gợi ý mở rộng: các công thức cùng tháng tuổi hoặc do Admin biên tập, không nhất thiết trùng mọi tiêu chí.' :
-            'Gợi ý khớp tiêu chí của công thức đang xem.'
-        ) . '</p>';
+
+    echo '<h2 id="ad-related-heading">Công thức liên quan</h2>';
+
+    if ($session_mode && function_exists('andam_recipe_archive_selected_chips')) {
+        $archive_filters = andam_detail_as_archive_filters($filters);
+        $chips = andam_recipe_archive_selected_chips($archive_filters);
+        if ($chips) {
+            echo '<div class="ad-detail-related-chips" aria-label="Tiêu chí ba mẹ đã chọn">';
+            foreach ($chips as $chip) {
+                $icon = function_exists('andam_recipe_archive_icon')
+                    ? andam_recipe_archive_icon(
+                        $chip['type'] === 'ingredients' ? 'post' : 'term',
+                        $chip['id']
+                    ) : '';
+                echo '<span class="ad-detail-related-chip">' . $icon . esc_html($chip['label']) . '</span>';
+            }
+            echo '</div>';
+        }
+    }
+
+    if ($expanded) {
+        echo '<p class="ad-detail-suggest-caption">Gợi ý mở rộng: những công thức cùng tháng tuổi hoặc do Admin chọn, có thể không khớp tất cả tiêu chí.</p>';
     }
     if (!$ids) {
-        echo '<p class="ad-detail-suggest-empty">Chưa tìm thấy công thức khác phù hợp với các tiêu chí này.</p>';
+        echo '<p class="ad-detail-suggest-empty">Chưa tìm thấy Công thức liên quan phù hợp.</p>';
         return;
     }
-    echo '<div class="ad-detail-related-grid">';
+
+    $archive_filters = andam_detail_as_archive_filters($filters);
+    echo '<div class="ad-ra-results-list ad-detail-related-list">';
     foreach ($ids as $id) {
-        echo '<article class="ad-detail-related-item"><a href="' . esc_url(get_permalink($id)) . '">';
-        if (has_post_thumbnail($id)) {
-            echo get_the_post_thumbnail($id, 'medium', ['loading' => 'lazy', 'decoding' => 'async', 'alt' => '']);
+        if (function_exists('andam_recipe_archive_render_card')) {
+            andam_recipe_archive_render_card($id, $archive_filters);
         } else {
-            echo '<span class="ad-detail-related-placeholder">Chưa có ảnh</span>';
+            echo '<article class="ad-detail-related-item"><a href="' . esc_url(get_permalink($id)) . '">';
+            if (has_post_thumbnail($id)) {
+                echo get_the_post_thumbnail($id, 'medium', ['loading'=>'lazy','decoding'=>'async']);
+            }
+            echo '<h3>' . esc_html(get_the_title($id)) . '</h3></a></article>';
         }
-        echo '<h3>' . esc_html(get_the_title($id)) . '</h3></a></article>';
     }
     echo '</div>';
+}
+
+/** Chuyển dữ liệu gợi ý sang cấu trúc mà card Trang Công thức đang dùng. */
+function andam_detail_as_archive_filters($filters) {
+    return [
+        'age' => !empty($filters['age']) ? absint(reset($filters['age'])) : 0,
+        'meal' => array_values(array_map('absint', (array) ($filters['meal'] ?? []))),
+        'texture' => array_values(array_map('absint', (array) ($filters['texture'] ?? []))),
+        'ingredients' => array_values(array_map('absint', (array) ($filters['ingredients'] ?? []))),
+    ];
 }
 
 /** SessionStorage chỉ có ở trình duyệt: dùng AJAX để đọc session khi có. */
@@ -457,3 +490,14 @@ function andam_detail_suggestions_enqueue() {
     ]);
 }
 add_action('wp_enqueue_scripts', 'andam_detail_suggestions_enqueue');
+
+/** CSS của card Trang Công thức cần nạp cả trên trang chi tiết. */
+function andam_detail_archive_card_style() {
+    if (!is_singular('recipe')) return;
+    $file = 'assets/css/recipe-archive.css';
+    $path = get_template_directory() . '/' . $file;
+    if (!file_exists($path)) return;
+    wp_enqueue_style('andam-detail-archive-cards', get_template_directory_uri() . '/' . $file,
+        ['andam-recipe-detail'], (string) filemtime($path));
+}
+add_action('wp_enqueue_scripts', 'andam_detail_archive_card_style', 45);
