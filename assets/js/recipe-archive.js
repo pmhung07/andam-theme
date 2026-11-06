@@ -1,5 +1,6 @@
 (function () {
     'use strict';
+    // Chung với Trang chủ: tuổi + bữa ăn + kết cấu + toàn bộ nguyên liệu.
     const STORAGE_KEY = 'andam_recipe_filters_v1';
     const form = document.getElementById('ad-ra-form');
     const results = document.getElementById('ad-ra-results');
@@ -212,8 +213,9 @@
             const kind = chip.dataset.removeKind;
             const id = chip.dataset.removeId;
             const name = kind === 'ingredients' ? 'ad_ingredients[]' : kind === 'meal' ? 'ad_meal[]' : kind === 'texture' ? 'ad_texture[]' : 'ad_age';
-            inputs(name).forEach((input) => { if (input.value === id) input.checked = false; });
+            // Hủy trước, nếu không snapshot popup có thể hoàn tác việc bỏ chip.
             cancelPanel();
+            inputs(name).forEach((input) => { if (input.value === id) input.checked = false; });
             updateCounts();
             updateResults();
             return;

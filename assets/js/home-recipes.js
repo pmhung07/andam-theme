@@ -1,484 +1,238 @@
+/**
+ * ĂN DẶM — Bài 04.3D
+ * Đồng bộ Session giữa Trang chủ và Trang Công thức.
+ *
+ * Trang chủ CHỈ cập nhật tháng tuổi và các nguyên liệu đang có chip.
+ * Bữa ăn, kết cấu và các nguyên liệu không có chip trên Trang chủ
+ * được giữ lại trong Session để trả về Trang Công thức.
+ */
 (function () {
     'use strict';
 
     const STORAGE_KEY = 'andam_recipe_filters_v1';
+    const FORM_KEYS = ['ad_age', 'ad_meal[]', 'ad_texture[]', 'ad_ingredients[]'];
 
     function initialize() {
-        const form = document.getElementById(
-            'ad-home-filter-form'
-        );
-
-        const results = document.getElementById(
-            'ad-home-results'
-        );
-
-        const resetButton = document.getElementById(
-            'ad-home-reset'
-        );
-
-        const moreLink = document.getElementById(
-            'ad-home-more-link'
-        );
-
-        const previousButton = document.querySelector(
-            '.ad-home-arrow-prev'
-        );
-
-        const nextButton = document.querySelector(
-            '.ad-home-arrow-next'
-        );
-
-        if (
-            !form ||
-            !results ||
-            !moreLink ||
-            !window.AndamHome
-        ) {
-            return;
-        }
+        const form = document.getElementById('ad-home-filter-form');
+        const results = document.getElementById('ad-home-results');
+        const resetButton = document.getElementById('ad-home-reset');
+        const moreLink = document.getElementById('ad-home-more-link');
+        const previousButton = document.querySelector('.ad-home-arrow-prev');
+        const nextButton = document.querySelector('.ad-home-arrow-next');
+        if (!form || !results || !moreLink || !window.AndamHome) return;
 
         let controller = null;
-        let activeRequest = 0;
+        let requestCounter = 0;
+        const ageInputs = () => Array.from(form.querySelectorAll('input[name="ad_age"]'));
+        const ingredientInputs = () => Array.from(form.querySelectorAll('input[name="ad_ingredients[]"]'));
+        const carousel = () => results.querySelector('.ad-home-carousel');
 
-        function ageInputs() {
-            return Array.from(
-                form.querySelectorAll(
-                    'input[name="ad_age"]'
-                )
-            );
+        function normalize(params) {
+            const clean = new URLSearchParams();
+            const age = params.get('ad_age');
+            if (age && /^\d+$/.test(age) && Number(age) > 0) clean.set('ad_age', age);
+            [['ad_meal[]', 'ad_meal'], ['ad_texture[]', 'ad_texture'], ['ad_ingredients[]', 'ad_ingredients']]
+                .forEach(([canonical, legacy]) => {
+                    const selected = new Set([...params.getAll(canonical), ...params.getAll(legacy)]);
+                    selected.forEach((value) => {
+                        if (/^\d+$/.test(value) && Number(value) > 0) clean.append(canonical, value);
+                    });
+                });
+            return clean;
         }
 
-        function ingredientInputs() {
-            return Array.from(
-                form.querySelectorAll(
-                    'input[name="ad_ingredients[]"]'
-                )
-            );
-        }
-
-        function readForm() {
-            const params = new URLSearchParams();
-
-            const age = ageInputs().find(function (input) {
-                return input.checked;
-            });
-
-            if (age) {
-                params.set('ad_age', age.value);
+        function readStored() {
+            try {
+                return normalize(new URLSearchParams(sessionStorage.getItem(STORAGE_KEY) || ''));
+            } catch (_) {
+                return new URLSearchParams();
             }
+        }
 
-            ingredientInputs().forEach(function (input) {
-                if (input.checked) {
-                    params.append(
-                        'ad_ingredients[]',
-                        input.value
-                    );
-                }
+        function saveStored(params) {
+            try {
+                sessionStorage.setItem(STORAGE_KEY, normalize(params).toString());
+            } catch (_) {
+                // SessionStorage không khả dụng: chức năng lọc vẫn chạy.
+            }
+        }
+
+        function readVisible() {
+            const params = new URLSearchParams();
+            const age = ageInputs().find((input) => input.checked);
+            if (age) params.set('ad_age', age.value);
+            ingredientInputs().forEach((input) => {
+                if (input.checked) params.append('ad_ingredients[]', input.value);
             });
-
             return params;
         }
 
-        function hasFilters(params) {
-            return params.has('ad_age') ||
-                params.has('ad_ingredients[]');
+        function setVisible(params) {
+            const age = params.get('ad_age');
+            ageInputs().forEach((input) => { input.checked = input.value === age; });
+            const selected = new Set([...params.getAll('ad_ingredients[]'), ...params.getAll('ad_ingredients')]);
+            ingredientInputs().forEach((input) => { input.checked = selected.has(input.value); });
         }
 
-        function setFormFromParams(params) {
-            const age = params.get('ad_age') || '';
+        function hasVisible(params) {
+            return params.has('ad_age') || params.has('ad_ingredients[]');
+        }
 
-            ageInputs().forEach(function (input) {
-                input.checked = input.value === age;
+        // Giữ Bữa ăn, Kết cấu, và Nguyên liệu không thuộc nhóm chip Trang chủ.
+        function mergeWithStored(visible) {
+            const previous = readStored();
+            const combined = new URLSearchParams();
+            const age = visible.get('ad_age');
+            if (age) combined.set('ad_age', age);
+            ['ad_meal[]', 'ad_texture[]'].forEach((key) => {
+                previous.getAll(key).forEach((id) => combined.append(key, id));
             });
-
-            const ingredients = new Set(
-                params.getAll('ad_ingredients[]')
-            );
-
-            ingredientInputs().forEach(function (input) {
-                input.checked = ingredients.has(
-                    input.value
-                );
-            });
+            const available = new Set(ingredientInputs().map((input) => input.value));
+            const ingredientIds = new Set(previous.getAll('ad_ingredients[]').filter((id) => !available.has(id)));
+            visible.getAll('ad_ingredients[]').forEach((id) => ingredientIds.add(id));
+            ingredientIds.forEach((id) => combined.append('ad_ingredients[]', id));
+            return normalize(combined);
         }
 
-        function getStoredState() {
-            try {
-                return sessionStorage.getItem(
-                    STORAGE_KEY
-                );
-            } catch (error) {
-                return null;
-            }
+        function syncHomeUrl(visible) {
+            const url = new URL(window.location.href);
+            // Trang chủ không ghi các tiêu chí chi tiết lên URL của chính nó.
+            [...FORM_KEYS, 'ad_meal', 'ad_texture', 'ad_ingredients'].forEach((key) => url.searchParams.delete(key));
+            visible.forEach((value, key) => url.searchParams.append(key, value));
+            history.replaceState(history.state, '', url.toString());
         }
 
-        function saveState(params) {
-            try {
-                sessionStorage.setItem(
-                    STORAGE_KEY,
-                    params.toString()
-                );
-            } catch (error) {
-                // Không ngăn bộ lọc nếu storage bị tắt.
-            }
-        }
-
-        function syncUrl(params) {
-            const url = new URL(
-                window.location.href
-            );
-
-            [
-                'ad_age',
-                'ad_meal',
-                'ad_texture',
-                'ad_ingredients[]'
-            ].forEach(function (key) {
-                url.searchParams.delete(key);
-            });
-
-            params.forEach(function (value, key) {
-                url.searchParams.append(key, value);
-            });
-
-            history.replaceState(
-                history.state,
-                '',
-                url.toString()
-            );
-        }
-
-        function updateMoreLink(params) {
+        function updateMoreLink(full) {
             if (!AndamHome.archiveUrl) {
                 moreLink.removeAttribute('href');
-                moreLink.setAttribute(
-                    'aria-disabled',
-                    'true'
-                );
+                moreLink.setAttribute('aria-disabled', 'true');
                 return;
             }
-
-            const url = new URL(
-                AndamHome.archiveUrl,
-                window.location.origin
-            );
-
-            [
-                'ad_age',
-                'ad_meal',
-                'ad_texture',
-                'ad_ingredients[]'
-            ].forEach(function (key) {
-                url.searchParams.delete(key);
-            });
-
-            params.forEach(function (value, key) {
-                url.searchParams.append(key, value);
-            });
-
+            const url = new URL(AndamHome.archiveUrl, window.location.origin);
+            [...FORM_KEYS, 'ad_meal', 'ad_texture', 'ad_ingredients'].forEach((key) => url.searchParams.delete(key));
+            full.forEach((value, key) => url.searchParams.append(key, value));
             moreLink.href = url.toString();
             moreLink.removeAttribute('aria-disabled');
         }
 
-        function updateResetButton(params) {
-            if (resetButton) {
-                resetButton.hidden = !hasFilters(params);
-            }
-        }
-
-        function carousel() {
-            return results.querySelector(
-                '.ad-home-carousel'
-            );
-        }
-
         function updateCarouselButtons() {
             const track = carousel();
-
-            if (!track || !previousButton || !nextButton) {
-                if (previousButton) {
-                    previousButton.hidden = true;
-                }
-
-                if (nextButton) {
-                    nextButton.hidden = true;
-                }
-
+            if (!previousButton || !nextButton || !track) {
+                if (previousButton) previousButton.hidden = true;
+                if (nextButton) nextButton.hidden = true;
                 return;
             }
-
-            const overflow = (
-                track.scrollWidth >
-                track.clientWidth + 2
-            );
-
-            const desktop = window.matchMedia(
-                '(min-width: 901px)'
-            ).matches;
-
+            const overflow = track.scrollWidth > track.clientWidth + 2;
+            const desktop = window.matchMedia('(min-width: 901px)').matches;
             previousButton.hidden = !overflow || !desktop;
             nextButton.hidden = !overflow || !desktop;
-
             previousButton.disabled = track.scrollLeft <= 2;
-
-            nextButton.disabled = (
-                track.scrollLeft +
-                track.clientWidth >=
-                track.scrollWidth - 2
-            );
+            nextButton.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
         }
 
-        function moveCarousel(direction) {
+        function wireCarousel() {
             const track = carousel();
-
-            if (!track) {
-                return;
-            }
-
-            const card = track.querySelector(
-                '.ad-home-recipe-card'
-            );
-
-            if (!card) {
-                return;
-            }
-
-            const amount = card.getBoundingClientRect().width + 18;
-
-            track.scrollBy({
-                left: amount * direction,
-                behavior: 'smooth'
-            });
+            if (track) track.addEventListener('scroll', updateCarouselButtons, { passive: true });
+            updateCarouselButtons();
         }
 
-        async function updateResults() {
-            const params = readForm();
+        async function updateResults(options = {}) {
+            const visible = readVisible();
+            const full = options.clearAll ? new URLSearchParams() : mergeWithStored(visible);
+            saveStored(full);
+            syncHomeUrl(visible);
+            updateMoreLink(full);
+            if (resetButton) resetButton.hidden = !hasVisible(visible) && !full.toString();
 
-            saveState(params);
-            syncUrl(params);
-            updateMoreLink(params);
-            updateResetButton(params);
-
-            if (controller) {
-                controller.abort();
-            }
-
+            if (controller) controller.abort();
             const currentController = new AbortController();
             controller = currentController;
-
-            const requestId = ++activeRequest;
-
+            const current = ++requestCounter;
             results.setAttribute('aria-busy', 'true');
 
-            const body = new URLSearchParams(params);
+            // Trang chủ chỉ lọc theo 2 nhóm đang hiển thị, không dùng các tiêu chí ẩn.
+            const body = new URLSearchParams(visible);
             body.set('action', 'andam_home_recipes');
             body.set('nonce', AndamHome.nonce);
-
             try {
-                const response = await fetch(
-                    AndamHome.ajaxUrl,
-                    {
-                        method: 'POST',
-                        credentials: 'same-origin',
-                        headers: {
-                            'Content-Type':
-                                'application/x-www-form-urlencoded;charset=UTF-8'
-                        },
-                        body: body.toString(),
-                        signal: currentController.signal
-                    }
-                );
-
-                if (!response.ok) {
-                    throw new Error(
-                        'HTTP ' + response.status
-                    );
-                }
-
+                const response = await fetch(AndamHome.ajaxUrl, {
+                    method: 'POST', credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+                    body: body.toString(), signal: currentController.signal,
+                });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
                 const payload = await response.json();
-
-                if (!payload.success || !payload.data) {
-                    throw new Error(
-                        'Dữ liệu trả về không hợp lệ.'
-                    );
+                if (!payload.success || !payload.data || typeof payload.data.html !== 'string') {
+                    throw new Error('Dữ liệu Công thức không hợp lệ.');
                 }
-
-                if (requestId !== activeRequest) {
-                    return;
-                }
-
+                if (current !== requestCounter) return;
                 results.innerHTML = payload.data.html;
-
-                const track = carousel();
-
-                if (track) {
-                    track.addEventListener(
-                        'scroll',
-                        updateCarouselButtons,
-                        { passive: true }
-                    );
-                }
-
-                updateCarouselButtons();
-
+                wireCarousel();
             } catch (error) {
-                if (
-                    error.name === 'AbortError' ||
-                    requestId !== activeRequest
-                ) {
-                    return;
-                }
-
-                results.innerHTML =
-                    '<div class="ad-empty">' +
-                    'Không thể cập nhật Công thức. ' +
-                    'Ba mẹ hãy thử lại hoặc tải lại trang.' +
-                    '</div>';
-
+                if (error.name === 'AbortError' || current !== requestCounter) return;
+                // Không xóa mất thẻ Công thức cũ khi mạng lỗi.
+                const old = results.querySelector('.ad-home-sync-error');
+                if (old) old.remove();
+                const message = document.createElement('p');
+                message.className = 'ad-home-sync-error ad-empty';
+                message.textContent = 'Không thể cập nhật Công thức. Ba mẹ hãy thử lại.';
+                results.prepend(message);
                 updateCarouselButtons();
-
             } finally {
-                if (requestId === activeRequest) {
-                    results.setAttribute(
-                        'aria-busy',
-                        'false'
-                    );
-                }
+                if (current === requestCounter) results.setAttribute('aria-busy', 'false');
             }
         }
 
-        /**
-         * Chỉ một checkbox Tháng tuổi được chọn.
-         * Checkbox cho phép nhấn lần nữa để bỏ chọn.
-         */
-        form.addEventListener('change', function (event) {
+        form.addEventListener('change', (event) => {
             const input = event.target;
-
-            if (
-                input.matches('input[name="ad_age"]') &&
-                input.checked
-            ) {
-                ageInputs().forEach(function (other) {
-                    if (other !== input) {
-                        other.checked = false;
-                    }
-                });
+            if (!(input instanceof HTMLInputElement)) return;
+            if (input.name === 'ad_age' && input.checked) {
+                ageInputs().forEach((other) => { if (other !== input) other.checked = false; });
             }
-
             updateResults();
         });
+        form.addEventListener('submit', (event) => { event.preventDefault(); updateResults(); });
+        if (resetButton) resetButton.addEventListener('click', () => {
+            form.querySelectorAll('input[type="checkbox"]').forEach((input) => { input.checked = false; });
+            updateResults({ clearAll: true });
+        });
+        if (previousButton) previousButton.addEventListener('click', () => {
+            const track = carousel();
+            const card = track && track.querySelector('.ad-home-recipe-card');
+            if (track && card) track.scrollBy({ left: -(card.getBoundingClientRect().width + 18), behavior: 'smooth' });
+        });
+        if (nextButton) nextButton.addEventListener('click', () => {
+            const track = carousel();
+            const card = track && track.querySelector('.ad-home-recipe-card');
+            if (track && card) track.scrollBy({ left: card.getBoundingClientRect().width + 18, behavior: 'smooth' });
+        });
+        window.addEventListener('resize', updateCarouselButtons, { passive: true });
 
-        form.addEventListener('submit', function (event) {
-            event.preventDefault();
+        function restoreFromSession() {
+            const state = readStored();
+            setVisible(state);
             updateResults();
+        }
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) restoreFromSession();
         });
 
-        if (resetButton) {
-            resetButton.addEventListener('click', function () {
-                ageInputs().forEach(function (input) {
-                    input.checked = false;
-                });
-
-                ingredientInputs().forEach(function (input) {
-                    input.checked = false;
-                });
-
-                updateResults();
-            });
-        }
-
-        if (previousButton) {
-            previousButton.addEventListener(
-                'click',
-                function () {
-                    moveCarousel(-1);
-                }
-            );
-        }
-
-        if (nextButton) {
-            nextButton.addEventListener(
-                'click',
-                function () {
-                    moveCarousel(1);
-                }
-            );
-        }
-
-        window.addEventListener(
-            'resize',
-            updateCarouselButtons,
-            { passive: true }
-        );
-
-        window.addEventListener('pageshow', function (event) {
-            if (event.persisted) {
-                const params = new URLSearchParams(
-                    window.location.search
-                );
-
-                setFormFromParams(params);
-                updateResults();
-            }
-        });
-
-        /**
-         * Ưu tiên URL, sau đó mới dùng Session.
-         */
-        const urlParams = new URLSearchParams(
-            window.location.search
-        );
-
-        const hasUrlFilters = [
-            'ad_age',
-            'ad_ingredients[]'
-        ].some(function (key) {
-            return urlParams.has(key);
-        });
-
-        let needsRefresh = false;
-
-        if (!hasUrlFilters) {
-            const stored = getStoredState();
-
-            if (stored) {
-                setFormFromParams(
-                    new URLSearchParams(stored)
-                );
-
-                needsRefresh = true;
-            }
-        }
-
-        const initial = readForm();
-
-        updateMoreLink(initial);
-        updateResetButton(initial);
-
-        const initialTrack = carousel();
-
-        if (initialTrack) {
-            initialTrack.addEventListener(
-                'scroll',
-                updateCarouselButtons,
-                { passive: true }
-            );
-        }
-
-        updateCarouselButtons();
-
-        if (needsRefresh) {
-            updateResults();
-        } else {
-            saveState(initial);
-        }
+        // URL được ưu tiên cho hai nhóm đang hiển thị; các nhóm chi tiết vẫn giữ trong Session.
+        const urlParams = new URLSearchParams(window.location.search);
+        const explicit = ['ad_age', 'ad_ingredients[]', 'ad_ingredients'].some((key) => urlParams.has(key));
+        if (!explicit) setVisible(readStored());
+        const visible = readVisible();
+        const full = mergeWithStored(visible);
+        saveStored(full);
+        updateMoreLink(full);
+        if (resetButton) resetButton.hidden = !hasVisible(visible) && !full.toString();
+        wireCarousel();
+        // Khi lấy tiêu chí từ Session, HTML tải từ server chưa phản ánh Session.
+        if (!explicit && hasVisible(visible)) updateResults();
     }
 
     if (document.readyState === 'loading') {
-        document.addEventListener(
-            'DOMContentLoaded',
-            initialize
-        );
+        document.addEventListener('DOMContentLoaded', initialize);
     } else {
         initialize();
     }
