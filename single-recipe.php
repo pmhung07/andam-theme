@@ -9,6 +9,7 @@ while (have_posts()) :
     $equipment = andam_detail_equipment($recipe_id);
     $suggested_filters = andam_detail_auto_filters($recipe_id);
     $video_url = function_exists('andam_detail_video_url') ? andam_detail_video_url($recipe_id) : '';
+    $video_embed = $video_url ? andam_detail_video_embed($video_url) : ['kind'=>'','src'=>'','original'=>''];
     $meta = [
         'age' => ['icon' => 'recipe_meta_age', 'fallback' => '▦', 'label' => 'Tháng tuổi'],
         'meal' => ['icon' => 'recipe_meta_meal', 'fallback' => '◷', 'label' => 'Bữa ăn'],
@@ -93,11 +94,18 @@ while (have_posts()) :
                             </div>
                         <?php endforeach; ?>
                     </div>
-                    <div class="ad-detail-actions">
-                        <button type="button" class="ad-detail-share" data-ad-share
+                    <div class="ad-detail-actions" aria-label="Lưu và chia sẻ Công thức">
+                        <button type="button" class="ad-detail-action-icon" data-andam-bookmark
+                            data-post-id="<?php echo esc_attr($recipe_id); ?>"
+                            aria-pressed="<?php echo function_exists('andam_bookmark_is_saved') && is_user_logged_in() && andam_bookmark_is_saved(get_current_user_id(), $recipe_id) ? 'true' : 'false'; ?>"
+                            aria-label="Lưu Công thức yêu thích" title="Lưu Công thức">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg>
+                        </button>
+                        <button type="button" class="ad-detail-action-icon" data-ad-share
                             data-ad-share-url="<?php echo esc_url(get_permalink($recipe_id)); ?>"
-                            data-ad-share-title="<?php echo esc_attr(get_the_title($recipe_id)); ?>">
-                            <span aria-hidden="true">↗</span> Chia sẻ Công thức
+                            data-ad-share-title="<?php echo esc_attr(get_the_title($recipe_id)); ?>"
+                            aria-label="Chia sẻ Công thức" title="Chia sẻ Công thức">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4l7 7-7 7M20 11H9a5 5 0 0 0-5 5v3"/></svg>
                         </button>
                     </div>
                 </div>
@@ -122,14 +130,17 @@ while (have_posts()) :
         </div>
     </article>
     <?php if ($video_url) : ?>
-        <div class="ad-detail-video-modal" data-ad-video-modal hidden role="dialog" aria-modal="true"
-            aria-label="Video Công thức">
+        <div class="ad-detail-video-modal" data-ad-video-modal hidden role="dialog" aria-modal="true" aria-label="Video Công thức">
             <div class="ad-detail-video-backdrop" data-ad-video-close></div>
             <div class="ad-detail-video-panel" role="document">
                 <button type="button" class="ad-detail-video-close" data-ad-video-close aria-label="Đóng video">×</button>
-                <video class="ad-detail-video-player" controls playsinline preload="none"
-                    poster="<?php echo esc_url(get_the_post_thumbnail_url($recipe_id, 'large') ?: ''); ?>"
-                    data-ad-video-src="<?php echo esc_url($video_url); ?>"></video>
+                <?php if ($video_embed['src']) : ?>
+                    <iframe class="ad-detail-video-iframe" data-ad-video-iframe
+                        data-ad-video-src="<?php echo esc_url($video_embed['src']); ?>"
+                        title="Video hướng dẫn Công thức" loading="lazy"
+                        allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+                <?php endif; ?>
+                <p class="ad-detail-video-external"><a href="<?php echo esc_url($video_url); ?>" target="_blank" rel="noopener noreferrer">Xem video tại nền tảng gốc</a></p>
             </div>
         </div>
     <?php endif; ?>

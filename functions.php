@@ -169,3 +169,4 @@ require_once get_template_directory() . '/includes/home-polish.php';
 require_once get_template_directory() . '/includes/recipe-archive.php';
 require_once get_template_directory() . '/includes/recipe-detail.php';
 require_once get_template_directory() . '/includes/recipe-video-admin.php';
+require_once get_template_directory() . '/includes/bookmarks-frontend.php';

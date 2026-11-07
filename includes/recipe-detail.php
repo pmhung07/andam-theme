@@ -377,10 +377,14 @@ function andam_detail_suggest_query($recipe_id, $filters, $limit = 4) {
             $ingredient_ids
         ));
         if ($wpdb->last_error || !$matches) return [];
-        $args['post__in'] = array_map('absint', $matches);
+        $matches = array_values(array_diff(array_map('absint', $matches), [(int) $recipe_id]));
+        if (!$matches) return [];
+        $args['post__in'] = $matches;
+        // WP_Query không áp dụng post__not_in cùng post__in.
+        unset($args['post__not_in']);
     }
     $query = new WP_Query($args);
-    return array_map('absint', wp_list_pluck($query->posts, 'ID'));
+    return array_values(array_filter(array_map('absint', wp_list_pluck($query->posts, 'ID')), static function ($id) use ($recipe_id) {return $id !== (int) $recipe_id;}));
 }
 
 /**
@@ -388,7 +392,7 @@ function andam_detail_suggest_query($recipe_id, $filters, $limit = 4) {
  * Session: chỉ hiển thị các nhãn đã chọn (không có nút x).
  */
 function andam_detail_render_suggestions($recipe_id, $filters, $session_mode = false) {
-    $ids = andam_detail_suggest_query($recipe_id, $filters, 4);
+    $ids = array_values(array_diff(andam_detail_suggest_query($recipe_id, $filters, 4), [(int) $recipe_id]));
     $expanded = false;
     if (!$ids && !$session_mode && !empty($filters['age'])) {
         $ids = andam_detail_suggest_query($recipe_id, [
@@ -398,7 +402,7 @@ function andam_detail_render_suggestions($recipe_id, $filters, $session_mode = f
         $expanded = (bool) $ids;
     }
     if (!$ids && !$session_mode) {
-        $ids = andam_detail_related($recipe_id, 4);
+        $ids = array_values(array_diff(andam_detail_related($recipe_id, 4), [(int) $recipe_id]));
         $expanded = (bool) $ids;
     }
 

@@ -2,31 +2,25 @@
   'use strict';
   const modal = document.querySelector('[data-ad-video-modal]');
   const open = document.querySelector('[data-ad-video-open]');
-  const player = modal ? modal.querySelector('video') : null;
+  const frame = modal ? modal.querySelector('[data-ad-video-iframe]') : null;
   let focusBefore = null;
   let previousOverflow = '';
 
   function closeVideo() {
     if (!modal || modal.hidden) return;
-    if (player) {
-      player.pause();
-      player.removeAttribute('src');
-      player.load();
-    }
+    if (frame) frame.removeAttribute('src');
     modal.hidden = true;
     document.body.style.overflow = previousOverflow;
     if (focusBefore && typeof focusBefore.focus === 'function') focusBefore.focus();
   }
-  if (open && modal && player) {
+  if (open && modal) {
     open.addEventListener('click', function () {
       focusBefore = document.activeElement;
       previousOverflow = document.body.style.overflow;
-      player.src = player.dataset.adVideoSrc || '';
+      if (frame) frame.src = frame.dataset.adVideoSrc || '';
       modal.hidden = false;
       document.body.style.overflow = 'hidden';
       modal.querySelector('[data-ad-video-close]').focus();
-      const result = player.play();
-      if (result && typeof result.catch === 'function') result.catch(function () {});
     });
     modal.addEventListener('click', function (event) {
       if (event.target.closest('[data-ad-video-close]')) closeVideo();
@@ -35,7 +29,7 @@
       if (modal.hidden) return;
       if (event.key === 'Escape') closeVideo();
       if (event.key === 'Tab') {
-        const focusables = Array.from(modal.querySelectorAll('button:not([disabled]),video[controls]'));
+        const focusables = Array.from(modal.querySelectorAll('button:not([disabled]),a[href]'));
         if (!focusables.length) return;
         const first = focusables[0], last = focusables[focusables.length - 1];
         if (event.shiftKey && document.activeElement === first) {event.preventDefault();last.focus();}
@@ -124,4 +118,43 @@
       }
     });
   }
+  // Bookmark: lưu theo tài khoản. Chưa đăng nhập => Trang Cá nhân.
+  const bookmark = document.querySelector('[data-andam-bookmark]');
+  const bookmarkCfg = window.AndamBookmark;
+  async function sendBookmark(postId, desiredAction) {
+    if (!bookmarkCfg || !bookmarkCfg.ajaxUrl || !bookmarkCfg.nonce) return false;
+    const body = new URLSearchParams({action:'andam_toggle_bookmark', nonce:bookmarkCfg.nonce,
+      post_id:String(postId), intent:desiredAction});
+    const response = await fetch(bookmarkCfg.ajaxUrl, {method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:body.toString()});
+    const json = await response.json();
+    if (!response.ok || !json.success) throw new Error(json.data && json.data.message || 'Không lưu được');
+    return !!json.data.saved;
+  }
+  if (bookmark && bookmarkCfg) {
+    bookmark.addEventListener('click', async function () {
+      if (!bookmarkCfg.loggedIn) {
+        window.location.href = bookmarkCfg.loginUrl;
+        return;
+      }
+      bookmark.disabled = true;
+      try {
+        const saved = await sendBookmark(bookmark.dataset.postId, bookmark.getAttribute('aria-pressed') === 'true' ? 'remove' : 'save');
+        bookmark.setAttribute('aria-pressed', String(saved));
+        notify(saved ? 'Đã lưu Công thức yêu thích.' : 'Đã bỏ lưu Công thức.');
+      } catch (e) { notify(e.message || 'Không thể cập nhật Bookmark.'); }
+      finally {bookmark.disabled = false;}
+    });
+    // Người dùng đã bấm Bookmark trước khi đăng nhập: hoàn tất sau khi quay lại.
+    const url = new URL(window.location.href);
+    if (bookmarkCfg.loggedIn && url.searchParams.get('andam_bookmark_after_login') === bookmark.dataset.postId) {
+      url.searchParams.delete('andam_bookmark_after_login');
+      history.replaceState(history.state, '', url);
+      sendBookmark(bookmark.dataset.postId, 'save').then(function (saved) {
+        bookmark.setAttribute('aria-pressed', String(saved));
+        notify('Đã lưu Công thức yêu thích.');
+      }).catch(function () {notify('Vui lòng nhấn Bookmark để lưu Công thức.');});
+    }
+  }
+
 })();
