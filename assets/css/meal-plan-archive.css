@@ -1,0 +1,26 @@
+/* ĂN DẶM — Bài 04.7A, danh sách Thực đơn (Mobile-first) */
+.ad-meal-archive{max-width:1100px;margin:0 auto;color:#000;font-family:"Nunito",Arial,sans-serif}
+.ad-meal-archive h1{margin:0 0 8px;font:700 22px/1.25 "Nunito Sans",Arial,sans-serif;text-transform:uppercase}
+.ad-meal-archive-intro{margin:0 0 18px;font-size:15px;line-height:1.45}
+.ad-meal-archive-ages{display:flex;align-items:center;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;padding:3px 2px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ad-meal-archive-ages::-webkit-scrollbar{display:none}
+.ad-meal-archive-ages a{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;white-space:nowrap;min-height:42px;border:1px solid transparent;border-radius:12px;padding:8px 12px;background:#f4f4f4;color:#000;text-decoration:none;font-size:14px}
+.ad-meal-archive-ages a[aria-current="page"]{background:#ebeb69;border-color:#606126}
+.ad-meal-archive-ages svg{width:18px;height:18px;flex:0 0 auto}
+.ad-meal-archive-list{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.ad-meal-archive-card{display:grid;grid-template-columns:minmax(0,32%) minmax(0,1fr);gap:13px;align-items:start;min-width:0}
+.ad-meal-archive-image{display:block;aspect-ratio:1/1;overflow:hidden;border-radius:12px;background:#f4f4f4}
+.ad-meal-archive-image img{display:block;width:100%;height:100%;object-fit:cover}
+.ad-meal-archive-placeholder{height:100%;display:grid;place-items:center;color:#7b7b35;font-size:34px}
+.ad-meal-archive-copy{min-width:0}
+.ad-meal-archive-copy h2{margin:0 0 7px;font:700 18px/1.32 "Nunito",Arial,sans-serif;text-transform:none}
+.ad-meal-archive-copy h2 a{color:#000;text-decoration:none}
+.ad-meal-archive-copy h2 a:hover{text-decoration:underline}
+.ad-meal-archive-copy p{font-size:14px;line-height:1.45;margin:0 0 9px;overflow-wrap:anywhere}
+.ad-meal-archive-meta{display:flex;flex-wrap:wrap;gap:6px}
+.ad-meal-archive-meta span{padding:5px 10px;border-radius:20px;background:#f4f4f4;font-size:12px;line-height:1.3;color:#000}
+.ad-meal-archive-empty{background:#f4f4f4;padding:16px;border-radius:12px;font-size:15px}
+.ad-meal-archive-pages{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.ad-meal-archive-pages a{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;background:#f4f4f4;border-radius:10px;text-decoration:none;color:#000}
+.ad-meal-archive-pages a[aria-current="page"]{background:#ebeb69}
+@media(min-width:760px){.ad-meal-archive-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;row-gap:25px}.ad-meal-archive-card{grid-template-columns:minmax(0,36%) minmax(0,1fr)}.ad-meal-archive h1{font-size:29px}.ad-meal-archive-copy h2{font-size:20px}}
