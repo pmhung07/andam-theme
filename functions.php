@@ -170,3 +170,16 @@ require_once get_template_directory() . '/includes/recipe-archive.php';
 require_once get_template_directory() . '/includes/recipe-detail.php';
 require_once get_template_directory() . '/includes/recipe-video-admin.php';
 require_once get_template_directory() . '/includes/bookmarks-frontend.php';
+
+add_action('wp_enqueue_scripts', function () {
+    $base = get_template_directory();
+    $uri = get_template_directory_uri();
+    if (is_singular('recipe')) {
+        $file = '/assets/css/recipe-action-fix.css';
+        wp_enqueue_style('andam-recipe-actions-fix', $uri . $file, ['andam-recipe-detail'], (string) filemtime($base . $file));
+    }
+    if (is_page('ca-nhan')) {
+        $file = '/assets/css/personal-polish.css';
+        wp_enqueue_style('andam-personal-polish', $uri . $file, ['andam-personal'], (string) filemtime($base . $file));
+    }
+}, 80);

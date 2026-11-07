@@ -93,8 +93,7 @@ while (have_posts()) :
                                 <span class="ad-detail-meta-text"><?php echo esc_html(implode(', ', $labels)); ?></span>
                             </div>
                         <?php endforeach; ?>
-                    </div>
-                    <div class="ad-detail-actions" aria-label="Lưu và chia sẻ Công thức">
+                        <div class="ad-detail-actions" aria-label="Lưu và chia sẻ Công thức">
                         <button type="button" class="ad-detail-action-icon" data-andam-bookmark
                             data-post-id="<?php echo esc_attr($recipe_id); ?>"
                             aria-pressed="<?php echo function_exists('andam_bookmark_is_saved') && is_user_logged_in() && andam_bookmark_is_saved(get_current_user_id(), $recipe_id) ? 'true' : 'false'; ?>"
@@ -107,6 +106,7 @@ while (have_posts()) :
                             aria-label="Chia sẻ Công thức" title="Chia sẻ Công thức">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4l7 7-7 7M20 11H9a5 5 0 0 0-5 5v3"/></svg>
                         </button>
+                        </div>
                     </div>
                 </div>
 

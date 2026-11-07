@@ -1,0 +1,11 @@
+/* 04.4C.2 — Bookmark / Share belong to metadata column. */
+.ad-detail-v2 .ad-detail-visual > .ad-detail-meta { min-width: 0; }
+.ad-detail-v2 .ad-detail-meta .ad-detail-actions {
+  display:flex;align-items:center;gap:12px;margin:8px 0 0;padding:0;
+  grid-column:auto;justify-self:start;
+}
+.ad-detail-v2 .ad-detail-meta .ad-detail-action-icon { flex:0 0 40px; }
+@media(max-width:767px){
+  .ad-detail-v2 .ad-detail-visual { align-items:start; }
+  .ad-detail-v2 .ad-detail-meta { grid-column:2; }
+}
