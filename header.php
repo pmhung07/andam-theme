@@ -45,6 +45,9 @@ if (!is_front_page()) {
             'label' => get_the_title(get_queried_object_id()),
             'url'   => '',
         ];
+    } elseif (is_tax('knowledge_topic')) {
+        $ad_archive_url = get_post_type_archive_link('knowledge');
+        $ad_crumbs[] = ['label' => 'Kiến thức', 'url' => $ad_archive_url ?: ''];
     } elseif (is_tax() || is_category() || is_tag()) {
         $ad_term = get_queried_object();
         $ad_crumbs[] = [

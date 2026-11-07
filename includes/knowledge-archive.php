@@ -101,8 +101,7 @@ function andam_knowledge_render_card($id) {
     $title = get_the_title($id);
     $url = get_permalink($id);
     $description = get_the_excerpt($id);
-    $topics = taxonomy_exists('knowledge_topic')
-        ? get_the_terms($id, 'knowledge_topic') : [];
+    $topics = taxonomy_exists('knowledge_topic') ? get_the_terms($id, 'knowledge_topic') : [];
     ?>
     <article class="ad-knowledge-card">
         <?php if (has_post_thumbnail($id)) : ?>
@@ -115,7 +114,9 @@ function andam_knowledge_render_card($id) {
             <?php if ($description !== '') : ?>
                 <p><?php echo esc_html(wp_trim_words($description, 25, '…')); ?></p>
             <?php endif; ?>
-            <?php if ($topics && !is_wp_error($topics)) : ?>
+            <?php if (function_exists('andam_knowledge_detail_render_tags')) : ?>
+                <?php andam_knowledge_detail_render_tags($id); ?>
+            <?php elseif ($topics && !is_wp_error($topics)) : ?>
                 <div class="ad-knowledge-card-tags">
                     <?php foreach (array_slice($topics, 0, 3) as $term) : ?>
                         <span><?php echo esc_html($term->name); ?></span>

@@ -12,7 +12,7 @@ if ($type === false) $type = 'recipe';
 $requested_redirect = isset($_GET['redirect_to']) && is_string($_GET['redirect_to']) ? wp_unslash($_GET['redirect_to']) : '';
 $redirect = wp_validate_redirect($requested_redirect, get_permalink());
 $bookmark_id = isset($_GET['bookmark_id']) ? absint($_GET['bookmark_id']) : 0;
-if ($bookmark_id && get_post_type($bookmark_id) === 'recipe' && get_permalink($bookmark_id) === $redirect) {
+if ($bookmark_id && in_array(get_post_type($bookmark_id), ['recipe', 'meal_plan', 'knowledge'], true) && get_permalink($bookmark_id) === $redirect) {
     $redirect = add_query_arg('andam_bookmark_after_login', $bookmark_id, $redirect);
 }
 

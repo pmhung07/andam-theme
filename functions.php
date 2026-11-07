@@ -171,6 +171,7 @@ require_once get_template_directory() . '/includes/recipe-detail.php';
 require_once get_template_directory() . '/includes/recipe-video-admin.php';
 require_once get_template_directory() . '/includes/bookmarks-frontend.php';
 require_once get_template_directory() . '/includes/knowledge-archive.php';
+require_once get_template_directory() . '/includes/knowledge-detail.php';
 
 add_action('wp_enqueue_scripts', function () {
     $base = get_template_directory();
