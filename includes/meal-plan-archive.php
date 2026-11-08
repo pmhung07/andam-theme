@@ -103,37 +103,54 @@ function andam_meal_archive_days_count($post_id) {
     return $wpdb->last_error === '' ? max(0, (int) $count) : 0;
 }
 
+/** Icon tháng tuổi lấy trực tiếp từ termmeta đã cấu hình dùng chung. */
+function andam_meal_archive_age_icon($term_id) {
+    if (function_exists('andam_entity_term_icon_id')) {
+        $id = absint(andam_entity_term_icon_id($term_id));
+        if ($id) return wp_get_attachment_image($id, 'thumbnail', false, ['class'=>'ad-meal-age-icon','alt'=>'','loading'=>'lazy']);
+    }
+    $id = absint(get_term_meta($term_id, 'andam_icon_id', true));
+    if ($id) return wp_get_attachment_image($id, 'thumbnail', false, ['class'=>'ad-meal-age-icon','alt'=>'','loading'=>'lazy']);
+    if (function_exists('andam_polish_icon')) {
+        $icon = andam_polish_icon('recipe_meta_age', 'ad-meal-age-icon');
+        if ($icon) return $icon;
+    }
+    return function_exists('andam_ui_icon') ? andam_ui_icon('calendar') : '▦';
+}
+
 function andam_meal_archive_render_card($post_id) {
     $url = get_permalink($post_id);
     $title = get_the_title($post_id);
     $ages = andam_meal_archive_post_ages($post_id);
     $days = andam_meal_archive_days_count($post_id);
+    $selected_age = andam_meal_archive_requested_age(wp_unslash($_GET));
     ?>
     <article class="ad-meal-archive-card">
         <a class="ad-meal-archive-image" href="<?php echo esc_url($url); ?>" aria-label="<?php echo esc_attr($title); ?>">
             <?php if (has_post_thumbnail($post_id)) : ?>
-                <?php echo get_the_post_thumbnail($post_id, 'medium_large', ['loading' => 'lazy', 'decoding' => 'async']); ?>
+                <?php echo get_the_post_thumbnail($post_id, 'medium_large', ['loading'=>'lazy','decoding'=>'async']); ?>
             <?php else : ?>
                 <span class="ad-meal-archive-placeholder" aria-hidden="true">☷</span>
             <?php endif; ?>
         </a>
         <div class="ad-meal-archive-copy">
             <h2><a href="<?php echo esc_url($url); ?>"><?php echo esc_html($title); ?></a></h2>
-            <?php $excerpt = get_the_excerpt($post_id); ?>
-            <?php if ($excerpt !== '') : ?>
-                <p><?php echo esc_html(wp_trim_words($excerpt, 24, '…')); ?></p>
+            <?php if ($days) : ?>
+                <p class="ad-meal-archive-duration">
+                    <?php echo function_exists('andam_meal_detail_icon') ? andam_meal_detail_icon('duration','calendar') : ''; ?>
+                    <span><?php echo esc_html(sprintf('Thực đơn %d ngày', $days)); ?></span>
+                </p>
             <?php endif; ?>
-            <?php if ($ages || $days) : ?>
-                <div class="ad-meal-archive-meta">
-                    <?php foreach ($ages as $term) : ?>
-                        <span><?php echo esc_html($term->name); ?></span>
-                    <?php endforeach; ?>
-                    <?php if ($days) : ?>
-                        <span class="ad-meal-archive-duration">
-                            <?php if (function_exists('andam_meal_detail_icon')) echo andam_meal_detail_icon('duration','calendar'); ?>
-                            <?php echo esc_html(sprintf('Thực đơn %d ngày', $days)); ?>
+            <?php if ($ages) : ?>
+                <div class="ad-meal-archive-meta" aria-label="Tháng tuổi phù hợp">
+                    <?php foreach ($ages as $term) :
+                        $active = $selected_age > 0 && $selected_age === (int) $term->term_id;
+                    ?>
+                        <span class="ad-meal-archive-age<?php echo $active ? ' is-active' : ''; ?>">
+                            <?php echo andam_meal_archive_age_icon((int) $term->term_id); ?>
+                            <?php echo esc_html($term->name); ?>
                         </span>
-                    <?php endif; ?>
+                    <?php endforeach; ?>
                 </div>
             <?php endif; ?>
         </div>

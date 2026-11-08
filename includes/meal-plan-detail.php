@@ -214,6 +214,14 @@ function andam_meal_detail_enqueue() {
                 wp_enqueue_script('andam-meal-detail', $uri . '/' . $file, [], (string)filemtime($directory . '/' . $file), true);
             }
         }
+        wp_localize_script('andam-meal-detail', 'AndamMealDetail', [
+            'ajaxUrl' => admin_url('admin-ajax.php'),
+            'nonce' => wp_create_nonce('andam_bookmarks_action'),
+            'loggedIn' => is_user_logged_in(),
+            'loginUrl' => function_exists('andam_bookmark_login_page_url')
+                ? andam_bookmark_login_page_url(get_queried_object_id())
+                : home_url('/ca-nhan/'),
+        ]);
     }
 }
 add_action('wp_enqueue_scripts', 'andam_meal_detail_enqueue', 35);

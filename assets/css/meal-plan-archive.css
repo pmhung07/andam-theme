@@ -18,7 +18,9 @@
 .ad-meal-archive-copy h2 a:hover{text-decoration:underline}
 .ad-meal-archive-copy p{font-size:14px;line-height:1.45;margin:0 0 9px;overflow-wrap:anywhere}
 .ad-meal-archive-meta{display:flex;flex-wrap:wrap;gap:6px}
-.ad-meal-archive-meta span{padding:5px 10px;border-radius:20px;background:#f4f4f4;font-size:12px;line-height:1.3;color:#000}
+.ad-meal-archive-meta .ad-meal-archive-age{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:20px;background:#f4f4f4;font-size:12px;line-height:1.3;color:#000}
+.ad-meal-archive-meta .ad-meal-archive-age.is-active{background:#ebeb69}
+.ad-meal-archive-age svg,.ad-meal-archive-age img{display:block;width:15px;height:15px;object-fit:contain;flex:none}
 .ad-meal-archive-empty{background:#f4f4f4;padding:16px;border-radius:12px;font-size:15px}
 .ad-meal-archive-pages{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
 .ad-meal-archive-pages a{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;background:#f4f4f4;border-radius:10px;text-decoration:none;color:#000}
@@ -26,5 +28,5 @@
 @media(min-width:760px){.ad-meal-archive-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;row-gap:25px}.ad-meal-archive-card{grid-template-columns:minmax(0,36%) minmax(0,1fr)}.ad-meal-archive h1{font-size:29px}.ad-meal-archive-copy h2{font-size:20px}}
 
 /* Icon Thực đơn X ngày dùng chung với trang chi tiết */
-.ad-meal-archive-duration{display:inline-flex;align-items:center;gap:5px}
+.ad-meal-archive-duration{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:13px;line-height:1.35;color:#000;background:transparent;padding:0;border-radius:0}
 .ad-meal-archive-duration svg,.ad-meal-archive-duration img{width:17px;height:17px;object-fit:contain}

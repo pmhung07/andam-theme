@@ -17,12 +17,26 @@ while (have_posts()) : the_post();
                 <span><?php echo andam_meal_detail_icon('duration','calendar'); ?><?php echo esc_html(sprintf('Thực đơn %d ngày', count($days))); ?></span>
                 <?php if ($ages) : ?><span><?php echo function_exists('andam_ui_icon') ? andam_ui_icon('calendar') : '▦'; ?><?php echo esc_html('Dành cho bé ' . implode(', ', array_map(static function($t){ return $t->name; }, $ages))); ?></span><?php endif; ?>
             </div>
+            <div class="ad-meal-detail-actions" aria-label="Tương tác Thực đơn">
+                <button type="button" class="ad-meal-bookmark" data-andam-meal-bookmark
+                    data-post-id="<?php echo esc_attr((string) $plan_id); ?>"
+                    aria-label="Lưu hoặc bỏ lưu Thực đơn"
+                    aria-pressed="<?php echo is_user_logged_in() && function_exists('andam_bookmark_is_saved') && andam_bookmark_is_saved(get_current_user_id(), $plan_id) ? 'true' : 'false'; ?>">
+                    <svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg>
+                </button>
+                <button type="button" class="ad-meal-share" data-andam-meal-share
+                    data-url="<?php echo esc_url(get_permalink($plan_id)); ?>"
+                    data-title="<?php echo esc_attr(get_the_title($plan_id)); ?>"
+                    aria-label="Chia sẻ Thực đơn">
+                    <svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 8l5-4v10l-5-4M4 12h10M14 12l-4 4m4-4-4-4"/></svg>
+                </button>
+            </div>
         </header>
+        <div class="ad-meal-toast" role="status" aria-live="polite" hidden></div>
 
         <?php $description = get_the_excerpt(); if ($description !== '') : ?>
             <p class="ad-meal-detail-description"><?php echo esc_html($description); ?></p>
         <?php endif; ?>
-        <p class="ad-meal-detail-disclaimer">Thực đơn mang tính chất tham khảo. Ba mẹ hãy linh hoạt điều chỉnh món ăn, kết cấu và lượng ăn theo độ tuổi, kỹ năng và nhu cầu thực tế của bé.</p>
 
         <?php if ($days) : ?>
             <nav class="ad-meal-detail-days" aria-label="Chọn ngày trong Thực đơn" role="tablist">
@@ -62,15 +76,19 @@ while (have_posts()) : the_post();
                                             <div class="ad-meal-detail-item-image"><?php echo andam_meal_detail_item_image($item, $post); ?></div>
                                             <div class="ad-meal-detail-item-copy">
                                                 <h3><?php if ($post && $type === 'recipe') : ?><a href="<?php echo esc_url(get_permalink($post)); ?>"><?php echo esc_html($title); ?></a><?php else : ?><?php echo esc_html($title); ?><?php endif; ?></h3>
-                                                <p class="ad-meal-detail-item-type"><?php echo $type === 'recipe' ? 'Món trong thực đơn' : 'Món ăn kèm'; ?></p>
+                                                <?php if (trim((string) ($item['note'] ?? '')) !== '') : ?>
+                                                    <p class="ad-meal-detail-note"><?php echo esc_html($item['note']); ?></p>
+                                                <?php endif; ?>
                                                 <?php if ($post && $type === 'recipe') : ?><a class="ad-meal-detail-text-link" href="<?php echo esc_url(get_permalink($post)); ?>">Xem công thức</a><?php endif; ?>
                                                 <?php if ($knowledge) : ?><a class="ad-meal-detail-text-link" href="<?php echo esc_url(get_permalink($knowledge)); ?>"><?php echo esc_html(get_the_title($knowledge)); ?></a><?php endif; ?>
-                                                <?php if (!empty($item['note'])) : ?><p class="ad-meal-detail-note"><?php echo esc_html($item['note']); ?></p><?php endif; ?>
                                                 <?php if ($affiliate) : ?>
                                                     <div class="ad-meal-detail-affiliate">
                                                         <?php if (has_post_thumbnail($affiliate['id'])) echo get_the_post_thumbnail($affiliate['id'], 'thumbnail', ['loading'=>'lazy','alt'=>'']); ?>
                                                         <div><span><?php echo esc_html(get_the_title($affiliate['id'])); ?></span>
-                                                            <a href="<?php echo esc_url($affiliate['url']); ?>" target="_blank" rel="sponsored nofollow noopener noreferrer">Tham khảo sản phẩm</a>
+                                                            <a href="<?php echo esc_url($affiliate['url']); ?>" target="_blank" rel="sponsored nofollow noopener noreferrer">
+                                                                <?php if (function_exists('andam_detail_product_icon')) echo andam_detail_product_icon(); ?>
+                                                                <span class="ad-meal-affiliate-button-label">Tham khảo sản phẩm</span>
+                                                            </a>
                                                         </div>
                                                     </div>
                                                 <?php endif; ?>
