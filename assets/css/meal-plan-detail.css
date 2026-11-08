@@ -1,0 +1,44 @@
+/* ĂN DẶM — 04.7B. CSS của module, Mobile-first. */
+.ad-meal-detail{max-width:1100px;margin-inline:auto;color:#000;font:400 15px/1.5 "Nunito",Arial,sans-serif}
+.ad-meal-detail-heading h1{font:700 23px/1.3 "Nunito",Arial,sans-serif;margin:0 0 12px}
+.ad-meal-detail-meta{display:flex;flex-wrap:wrap;gap:10px 24px;margin-bottom:16px}
+.ad-meal-detail-meta>span{display:inline-flex;align-items:center;gap:7px;font-size:13px}
+.ad-meal-detail-icon-image,.ad-meal-detail-meta svg,.ad-meal-detail-slot-icon svg{width:21px;height:21px;object-fit:contain;vertical-align:middle}
+.ad-meal-detail-icon-fallback{font-size:19px;line-height:1}
+.ad-meal-detail-description,.ad-meal-detail-disclaimer{font-size:14px;line-height:1.5;margin:0 0 13px}
+.ad-meal-detail-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:17px 0 22px}
+.ad-meal-detail-day{min-width:0;min-height:48px;padding:9px 2px;border:0;background:#f4f4f4;color:#000;font:600 14px/1.3 "Nunito",Arial,sans-serif;cursor:pointer}
+.ad-meal-detail-day[aria-selected="true"]{background:#7b7b35;color:#fff}
+.ad-meal-detail-day:focus-visible{outline:2px solid #1f5d4c;outline-offset:2px;position:relative;z-index:1}
+.ad-meal-detail-panel[hidden]{display:none!important}
+.ad-meal-detail-slot{background:#f4f4f4;border-radius:15px;padding:15px;margin-bottom:17px}
+.ad-meal-detail-slot h2{display:flex;align-items:center;gap:7px;font:700 16px/1.3 "Nunito",Arial,sans-serif;margin:0 0 15px;text-transform:none}
+.ad-meal-detail-slot-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 22px}
+.ad-meal-detail-item{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;margin:0 0 18px;align-items:start}
+.ad-meal-detail-item:last-child{margin-bottom:0}
+.ad-meal-detail-item-image{width:76px;aspect-ratio:1/1;overflow:hidden;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#fff}
+.ad-meal-detail-item-image img{display:block;width:100%;height:100%;object-fit:cover}
+.ad-meal-detail-item-fallback{font-size:26px}
+.ad-meal-detail-item-copy{min-width:0}
+.ad-meal-detail-item-copy h3{font:700 15px/1.35 "Nunito",Arial,sans-serif;margin:0 0 2px}
+.ad-meal-detail-item-copy h3 a{color:#000;text-decoration:none}
+.ad-meal-detail-item-type{font-size:13px;margin:0}
+.ad-meal-detail-text-link{display:block;font-size:13px;line-height:1.4;color:#1379a6;text-decoration:underline;overflow-wrap:anywhere}
+.ad-meal-detail-note{margin:5px 0 0;font-size:13px;line-height:1.45}
+.ad-meal-detail-affiliate{display:flex;align-items:center;gap:9px;background:#fff;border:1px dashed #c9c9c9;border-radius:9px;padding:8px;margin-top:9px;min-width:0}
+.ad-meal-detail-affiliate>img{flex:0 0 62px;width:62px;height:62px;object-fit:contain}
+.ad-meal-detail-affiliate>div{min-width:0}
+.ad-meal-detail-affiliate span{display:block;font-size:12px;line-height:1.4;margin-bottom:5px}
+.ad-meal-detail-affiliate a{display:inline-flex;align-items:center;min-height:33px;background:#ec4e11;color:#fff;border-radius:20px;padding:6px 11px;font-size:12px;text-decoration:none}
+.ad-meal-detail-related{margin:45px 0 30px}
+.ad-meal-detail-related>h2{font:700 18px/1.35 "Nunito",Arial,sans-serif;margin:0 0 20px}
+.ad-meal-detail-related>h2:after{content:"";display:block;background:#eee;width:140px;height:5px;margin-top:9px}
+.ad-meal-detail-related .ad-knowledge-card,.ad-meal-detail-related .ad-meal-detail-knowledge-card{margin:0 0 20px}
+.ad-meal-detail-related .ad-knowledge-card h2,.ad-meal-detail-knowledge-card h3{font:700 17px/1.35 "Nunito",Arial,sans-serif;margin:0 0 4px;text-transform:none}
+.ad-meal-detail-related .ad-knowledge-card h2:after{display:none!important}
+.ad-meal-detail-related .ad-knowledge-card h2 a,.ad-meal-detail-knowledge-card a{color:#000;text-decoration:none}
+.ad-meal-detail-related .ad-knowledge-card p,.ad-meal-detail-knowledge-card p{font-size:14px;line-height:1.45;margin:0 0 8px}
+.ad-meal-detail-related .ad-knowledge-card-tags,.ad-meal-detail-related .ad-knowledge-detail-tags{margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.ad-meal-detail-related .ad-knowledge-card-tags a,.ad-meal-detail-related .ad-knowledge-card-tags span{display:inline-flex;background:#f4f4f4;border-radius:30px;padding:5px 10px;font-size:11px;text-decoration:none;color:#555}
+.ad-meal-detail-more{display:block;width:max-content;max-width:100%;background:#ebeb69;color:#000;text-decoration:none;text-align:center;border-radius:28px;padding:10px 18px;font-weight:700;margin:25px auto 0}
+@media(min-width:800px){.ad-meal-detail-heading h1{font-size:29px}.ad-meal-detail-day{min-height:52px}.ad-meal-detail-slot{padding:22px}.ad-meal-detail-item{grid-template-columns:90px minmax(0,1fr)}.ad-meal-detail-item-image{width:90px}}

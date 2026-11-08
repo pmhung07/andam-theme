@@ -173,6 +173,7 @@ require_once get_template_directory() . '/includes/bookmarks-frontend.php';
 require_once get_template_directory() . '/includes/knowledge-archive.php';
 require_once get_template_directory() . '/includes/knowledge-detail.php';
 require_once get_template_directory() . '/includes/meal-plan-archive.php';
+require_once get_template_directory() . '/includes/meal-plan-detail.php';
 
 add_action('wp_enqueue_scripts', function () {
     $base = get_template_directory();

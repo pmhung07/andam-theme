@@ -24,3 +24,7 @@
 .ad-meal-archive-pages a{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;background:#f4f4f4;border-radius:10px;text-decoration:none;color:#000}
 .ad-meal-archive-pages a[aria-current="page"]{background:#ebeb69}
 @media(min-width:760px){.ad-meal-archive-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;row-gap:25px}.ad-meal-archive-card{grid-template-columns:minmax(0,36%) minmax(0,1fr)}.ad-meal-archive h1{font-size:29px}.ad-meal-archive-copy h2{font-size:20px}}
+
+/* Icon Thực đơn X ngày dùng chung với trang chi tiết */
+.ad-meal-archive-duration{display:inline-flex;align-items:center;gap:5px}
+.ad-meal-archive-duration svg,.ad-meal-archive-duration img{width:17px;height:17px;object-fit:contain}

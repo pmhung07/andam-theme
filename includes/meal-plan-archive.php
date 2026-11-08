@@ -129,7 +129,10 @@ function andam_meal_archive_render_card($post_id) {
                         <span><?php echo esc_html($term->name); ?></span>
                     <?php endforeach; ?>
                     <?php if ($days) : ?>
-                        <span><?php echo esc_html(sprintf('%d ngày', $days)); ?></span>
+                        <span class="ad-meal-archive-duration">
+                            <?php if (function_exists('andam_meal_detail_icon')) echo andam_meal_detail_icon('duration','calendar'); ?>
+                            <?php echo esc_html(sprintf('Thực đơn %d ngày', $days)); ?>
+                        </span>
                     <?php endif; ?>
                 </div>
             <?php endif; ?>
