@@ -12,7 +12,7 @@ if ($type === false) $type = 'recipe';
 $requested_redirect = isset($_GET['redirect_to']) && is_string($_GET['redirect_to']) ? wp_unslash($_GET['redirect_to']) : '';
 $redirect = wp_validate_redirect($requested_redirect, get_permalink());
 $bookmark_id = isset($_GET['bookmark_id']) ? absint($_GET['bookmark_id']) : 0;
-if ($bookmark_id && in_array(get_post_type($bookmark_id), ['recipe', 'meal_plan', 'knowledge'], true) && get_permalink($bookmark_id) === $redirect) {
+if ($bookmark_id && get_post_type($bookmark_id) === 'recipe' && get_permalink($bookmark_id) === $redirect) {
     $redirect = add_query_arg('andam_bookmark_after_login', $bookmark_id, $redirect);
 }
 
@@ -25,75 +25,34 @@ function andam_personal_045b_initials($name) {
     return mb_strtoupper($first . $last, 'UTF-8');
 }
 
-function andam_personal_045b_term_labels($id, $kind) {
-    if (!function_exists('andam_detail_terms')) return [];
-    $terms = andam_detail_terms($id, $kind);
-    return array_map(static function ($term) { return $term->name; }, $terms);
-}
-
+/** Reuse markup from each archive so cards stay visually identical. */
 function andam_personal_045b_saved_item($post_id, $type) {
     $title = get_the_title($post_id);
-    $url = get_permalink($post_id);
-    $excerpt = get_the_excerpt($post_id);
     ?>
-    <article class="ad-personal-saved-item" data-saved-item>
-        <?php if (has_post_thumbnail($post_id)) : ?>
-            <a class="ad-personal-saved-image" href="<?php echo esc_url($url); ?>" aria-label="<?php echo esc_attr($title); ?>">
-                <?php echo get_the_post_thumbnail($post_id, 'medium', ['loading' => 'lazy', 'decoding' => 'async']); ?>
-            </a>
-        <?php endif; ?>
-        <div class="ad-personal-saved-content">
-            <h2><a href="<?php echo esc_url($url); ?>"><?php echo esc_html($title); ?></a></h2>
-            <?php if ($type === 'recipe') : ?>
-                <div class="ad-personal-recipe-meta">
-                    <?php foreach (['age'=>'calendar', 'meal'=>'clock', 'texture'=>'layers'] as $kind=>$icon) :
-                        $values = andam_personal_045b_term_labels($post_id, $kind);
-                        if (!$values) continue;
-                    ?>
-                    <p><span class="ad-personal-meta-glyph" aria-hidden="true"><?php echo esc_html(['calendar'=>'▦','clock'=>'◷','layers'=>'≋'][$icon]); ?></span>
-                        <?php echo esc_html(implode(', ', $values)); ?></p>
-                    <?php endforeach; ?>
-                </div>
-                <?php if (function_exists('andam_home_card_ingredients')) :
-                    $ingredients = andam_home_card_ingredients($post_id);
-                    if ($ingredients) : ?>
-                    <div class="ad-personal-tags">
-                        <?php foreach (array_slice($ingredients, 0, 3) as $ingredient) : ?>
-                            <span><?php echo esc_html($ingredient->post_title); ?></span>
-                        <?php endforeach; ?>
-                    </div>
-                    <?php endif;
-                endif; ?>
-            <?php elseif ($type === 'meal_plan') : ?>
-                <div class="ad-personal-tags">
-                    <?php
-                    foreach (['age_month', 'age_months'] as $taxonomy) {
-                        if (!taxonomy_exists($taxonomy) || !is_object_in_taxonomy('meal_plan', $taxonomy)) continue;
-                        $terms = get_the_terms($post_id, $taxonomy);
-                        if (is_array($terms) && !is_wp_error($terms)) {
-                            foreach (array_slice($terms, 0, 3) as $term) echo '<span>' . esc_html($term->name) . '</span>';
-                        }
-                        break;
-                    }
-                    ?>
-                </div>
-            <?php else : ?>
-                <?php if ($excerpt) : ?><p class="ad-personal-excerpt"><?php echo esc_html(wp_trim_words($excerpt, 22, '…')); ?></p><?php endif; ?>
-                <?php $tags = get_the_terms($post_id, 'post_tag');
-                if (is_array($tags) && !is_wp_error($tags)) : ?>
-                    <div class="ad-personal-tags">
-                        <?php foreach (array_slice($tags, 0, 3) as $tag) : ?><span><?php echo esc_html($tag->name); ?></span><?php endforeach; ?>
-                    </div>
-                <?php endif; ?>
-            <?php endif; ?>
-        </div>
-        <button class="ad-personal-remove" data-andam-remove-bookmark data-post-id="<?php echo esc_attr((string) $post_id); ?>"
-            type="button" aria-label="Bỏ lưu <?php echo esc_attr($title); ?>" title="Bỏ lưu">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg>
-        </button>
-    </article>
+    <div class="ad-personal-saved-item ad-personal-<?php echo esc_attr($type); ?>" data-saved-item>
+      <div class="ad-personal-card-content">
+      <?php
+      if ($type === 'recipe' && function_exists('andam_recipe_archive_render_card')) {
+          andam_recipe_archive_render_card($post_id, ['age'=>0, 'meal'=>[], 'texture'=>[], 'ingredients'=>[]]);
+      } elseif ($type === 'meal_plan' && function_exists('andam_meal_archive_render_card')) {
+          andam_meal_archive_render_card($post_id);
+      } elseif ($type === 'knowledge' && function_exists('andam_knowledge_render_card')) {
+          andam_knowledge_render_card($post_id);
+      } else {
+          echo '<a href="' . esc_url(get_permalink($post_id)) . '">' . esc_html($title) . '</a>';
+      }
+      ?>
+      </div>
+      <button class="ad-personal-remove" type="button" data-andam-remove-bookmark
+          data-post-id="<?php echo esc_attr((string)$post_id); ?>"
+          aria-label="Bỏ lưu <?php echo esc_attr($title); ?>"
+          aria-pressed="true" title="Bỏ lưu">
+          <?php echo function_exists('andam_action_icon') ? andam_action_icon('bookmark') : '▣'; ?>
+      </button>
+    </div>
     <?php
 }
+
 ?>
 <section class="ad-personal-page">
 <?php if (is_user_logged_in()) :

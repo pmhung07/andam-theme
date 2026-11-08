@@ -53,3 +53,10 @@
 .ad-meal-detail-affiliate a .ad-detail-product-icon,.ad-meal-detail-affiliate a img{width:17px;height:17px;object-fit:contain;flex:none}
 .ad-meal-detail-affiliate a .ad-meal-affiliate-button-label{display:inline;color:#fff;font-size:12px;margin:0}
 @media(min-width:901px){.ad-meal-toast:not([hidden]){bottom:30px}}
+
+/* Icon Bookmark / Share được Admin cấu hình dùng chung. */
+.ad-action-icon-pair{display:inline-flex;align-items:center;justify-content:center;line-height:0}
+.ad-action-icon-pair .ad-action-image{width:28px;height:28px;object-fit:contain}
+button[aria-pressed="true"] .ad-action-default{display:none}
+button[aria-pressed="false"] .ad-action-active{display:none}
+.ad-detail-action-icon>.ad-action-image,.ad-knowledge-detail-action>.ad-action-image,.ad-meal-share>.ad-action-image{width:28px;height:28px;object-fit:contain}

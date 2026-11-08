@@ -22,13 +22,13 @@ while (have_posts()) : the_post();
                     data-post-id="<?php echo esc_attr((string) $plan_id); ?>"
                     aria-label="Lưu hoặc bỏ lưu Thực đơn"
                     aria-pressed="<?php echo is_user_logged_in() && function_exists('andam_bookmark_is_saved') && andam_bookmark_is_saved(get_current_user_id(), $plan_id) ? 'true' : 'false'; ?>">
-                    <svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg>
+                    <?php echo andam_action_icon('bookmark'); ?>
                 </button>
                 <button type="button" class="ad-meal-share" data-andam-meal-share
                     data-url="<?php echo esc_url(get_permalink($plan_id)); ?>"
                     data-title="<?php echo esc_attr(get_the_title($plan_id)); ?>"
                     aria-label="Chia sẻ Thực đơn">
-                    <svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 8l5-4v10l-5-4M4 12h10M14 12l-4 4m4-4-4-4"/></svg>
+                    <?php echo andam_action_icon('share'); ?>
                 </button>
             </div>
         </header>

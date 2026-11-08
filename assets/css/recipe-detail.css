@@ -156,3 +156,10 @@
 .ad-detail-video-iframe{display:block;width:100%;aspect-ratio:9/16;max-height:calc(100dvh - 110px);border:0;background:#000;border-radius:12px}
 .ad-detail-video-external{margin:6px 0 0;text-align:center;font-size:12px}
 .ad-detail-video-external a{color:#fff;text-decoration:underline}
+
+/* Icon Bookmark / Share được Admin cấu hình dùng chung. */
+.ad-action-icon-pair{display:inline-flex;align-items:center;justify-content:center;line-height:0}
+.ad-action-icon-pair .ad-action-image{width:28px;height:28px;object-fit:contain}
+button[aria-pressed="true"] .ad-action-default{display:none}
+button[aria-pressed="false"] .ad-action-active{display:none}
+.ad-detail-action-icon>.ad-action-image,.ad-knowledge-detail-action>.ad-action-image,.ad-meal-share>.ad-action-image{width:28px;height:28px;object-fit:contain}

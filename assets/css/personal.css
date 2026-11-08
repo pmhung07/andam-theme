@@ -18,3 +18,21 @@
 .ad-personal-empty{text-align:center;padding:26px 12px}.ad-personal-empty h2{font-size:20px}.ad-personal-empty p{font-size:16px}.ad-personal-empty a{display:inline-flex;margin-top:12px;background:#ebeb69;color:#000;padding:11px 20px;border-radius:24px;text-decoration:none;font-weight:700}
 .ad-personal-toast:not([hidden]){position:fixed;bottom:110px;left:50%;transform:translateX(-50%);z-index:200;background:#222;color:#fff;padding:9px 15px;border-radius:30px;white-space:nowrap}
 @media(min-width:768px){.ad-personal-page{max-width:850px;margin:0 auto}.ad-personal-profile{margin:0 0 25px;border-radius:12px}.ad-personal-saved-image{flex-basis:22%}}
+
+/* 04.8A — Cards use original archive markup; Bookmark overlay is the only addition. */
+.ad-personal-profile{margin:-24px -18px 24px;background:#f4f4f4}
+.ad-personal-saved-list{display:grid;gap:24px}
+.ad-personal-saved-item{display:block;position:relative;min-width:0;padding-right:42px}
+.ad-personal-card-content{min-width:0;width:100%}
+.ad-personal-card-content .ad-ra-card,
+.ad-personal-card-content .ad-meal-archive-card,
+.ad-personal-card-content .ad-knowledge-card{width:100%;max-width:none;margin:0}
+.ad-personal-card-content .ad-knowledge-card{display:block}
+.ad-personal-card-content .ad-knowledge-card-image{display:none}
+.ad-personal-remove{position:absolute;right:0;top:0;width:33px;height:42px;display:grid;place-items:center;padding:3px;background:transparent;border:0;color:#505223;cursor:pointer}
+.ad-personal-remove svg{height:28px;width:28px;stroke:currentColor;fill:currentColor}
+.ad-personal-remove .ad-action-image{width:29px;height:33px;object-fit:contain}
+.ad-personal-remove .ad-action-default{display:none}
+.ad-personal-remove .ad-action-active{display:block}
+.ad-personal-card-content .ad-knowledge-card p{font-size:14px}
+@media (min-width:768px){.ad-personal-profile{margin:0 0 25px}}

@@ -98,13 +98,13 @@ while (have_posts()) :
                             data-post-id="<?php echo esc_attr($recipe_id); ?>"
                             aria-pressed="<?php echo function_exists('andam_bookmark_is_saved') && is_user_logged_in() && andam_bookmark_is_saved(get_current_user_id(), $recipe_id) ? 'true' : 'false'; ?>"
                             aria-label="Lưu Công thức yêu thích" title="Lưu Công thức">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg>
+                            <?php echo andam_action_icon('bookmark'); ?>
                         </button>
                         <button type="button" class="ad-detail-action-icon" data-ad-share
                             data-ad-share-url="<?php echo esc_url(get_permalink($recipe_id)); ?>"
                             data-ad-share-title="<?php echo esc_attr(get_the_title($recipe_id)); ?>"
                             aria-label="Chia sẻ Công thức" title="Chia sẻ Công thức">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4l7 7-7 7M20 11H9a5 5 0 0 0-5 5v3"/></svg>
+                            <?php echo andam_action_icon('share'); ?>
                         </button>
                         </div>
                     </div>

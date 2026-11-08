@@ -16,13 +16,13 @@ while (have_posts()) : the_post();
                     data-post-id="<?php echo esc_attr((string) $id); ?>"
                     aria-pressed="<?php echo $saved ? 'true' : 'false'; ?>"
                     aria-label="<?php echo $saved ? 'Bỏ lưu bài Kiến thức' : 'Lưu bài Kiến thức'; ?>">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg>
+                    <?php echo andam_action_icon('bookmark'); ?>
                 </button>
                 <button type="button" class="ad-knowledge-detail-action" data-ad-knowledge-share
                     data-share-url="<?php echo esc_url(get_permalink($id)); ?>"
                     data-share-title="<?php echo esc_attr(get_the_title($id)); ?>"
                     aria-label="Chia sẻ bài Kiến thức">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 8l5 4-5 4v-3c-7 0-10 3-11 7 0-8 3-12 11-12V8z"/></svg>
+                    <?php echo andam_action_icon('share'); ?>
                 </button>
             </div>
             <?php $intro = get_the_excerpt(); if ($intro !== '') : ?>

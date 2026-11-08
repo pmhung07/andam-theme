@@ -62,9 +62,13 @@ function andam_polish_admin_page() {
     andam_polish_icon_field('recipe_meta_age', 'Tháng tuổi trong thẻ Công thức', $settings);
     andam_polish_icon_field('recipe_meta_meal', 'Bữa ăn trong thẻ Công thức', $settings);
     andam_polish_icon_field('recipe_meta_texture', 'Kết cấu trong thẻ Công thức', $settings);
-    andam_polish_icon_field('recipe_product_link', 'Nút Tham khảo sản phẩm (dùng chung)', $settings);
     echo '</table><h2>Icon thanh điều hướng Mobile</h2><table class="form-table">';
     foreach (['nav_home' => 'Trang chủ', 'nav_recipe' => 'Công thức', 'nav_calendar' => 'Thực đơn', 'nav_knowledge' => 'Kiến thức', 'nav_user' => 'Cá nhân'] as $key => $label) { andam_polish_icon_field($key, $label, $settings); }
+    echo '</table><h2>Icon hành động dùng chung toàn website</h2><table class="form-table">';
+    andam_polish_icon_field('action_bookmark', 'Bookmark mặc định', $settings);
+    andam_polish_icon_field('action_bookmark_active', 'Bookmark đã lưu', $settings);
+    andam_polish_icon_field('action_share', 'Chia sẻ', $settings);
+    echo '</table>';
     submit_button('Lưu icon Trang chủ');
     echo '</form></div>';
 }
@@ -73,7 +77,7 @@ function andam_polish_save_icons() {
     check_admin_referer('andam_home_save_icons');
     $raw = isset($_POST['icons']) ? wp_unslash($_POST['icons']) : [];
     if (!is_array($raw)) wp_die('Dữ liệu không hợp lệ.');
-    $allowed = ['prep_spoon', 'prep_blender', 'prep_jar', 'nav_home', 'nav_recipe', 'nav_calendar', 'nav_knowledge', 'nav_user', 'recipe_meta_age', 'recipe_meta_meal', 'recipe_meta_texture', 'recipe_product_link'];
+    $allowed = ['prep_spoon', 'prep_blender', 'prep_jar', 'nav_home', 'nav_recipe', 'nav_calendar', 'nav_knowledge', 'nav_user', 'recipe_meta_age', 'recipe_meta_meal', 'recipe_meta_texture', 'action_bookmark', 'action_bookmark_active', 'action_share'];
     $settings = andam_polish_icon_settings();
     foreach ($allowed as $key) {
         if (!array_key_exists($key, $raw)) continue;
@@ -124,3 +128,31 @@ function andam_polish_042f_enqueue() {
     );
 }
 add_action('wp_enqueue_scripts', 'andam_polish_042f_enqueue', 60);
+
+/** Dùng chung icon điều khiển; trạng thái lấy từ aria-pressed, không phụ thuộc module. */
+function andam_action_icon($kind) {
+    $fallback = $kind === 'share'
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4l7 7-7 7M20 11H9a5 5 0 0 0-5 5v3"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg>';
+    if ($kind === 'share') {
+        $icon = andam_polish_icon('action_share', 'ad-action-image');
+        return $icon ?: $fallback;
+    }
+    $normal = andam_polish_icon('action_bookmark', 'ad-action-image ad-action-default');
+    $active = andam_polish_icon('action_bookmark_active', 'ad-action-image ad-action-active');
+    if (!$normal && !$active) return $fallback;
+    return '<span class="ad-action-icon-pair">' . ($normal ?: $fallback) . ($active ?: ($normal ?: $fallback)) . '</span>';
+}
+
+/** Trang Cá nhân tái sử dụng đúng CSS thẻ Công thức, Thực đơn và Kiến thức. */
+function andam_personal_archive_card_styles() {
+    if (!is_page('ca-nhan')) return;
+    foreach (['recipe-archive.css', 'meal-plan-archive.css', 'knowledge-archive.css'] as $file) {
+        $relative = '/assets/css/' . $file;
+        $path = get_template_directory() . $relative;
+        if (!file_exists($path)) continue;
+        wp_enqueue_style('andam-personal-card-' . sanitize_title($file), get_template_directory_uri() . $relative,
+            ['andam-personal'], (string) filemtime($path));
+    }
+}
+add_action('wp_enqueue_scripts', 'andam_personal_archive_card_styles', 98);
