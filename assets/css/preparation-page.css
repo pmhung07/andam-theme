@@ -1,0 +1,36 @@
+/* 04.9 — Trang chuẩn bị: CSS chính, mobile-first, không có file vá. */
+.ad-prep-page{font-family:"Nunito",Arial,sans-serif;color:#000;min-width:0}
+.ad-prep-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:2px 0 20px}
+.ad-prep-tab{min-width:0;min-height:65px;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 6px;border-radius:10px;background:#f4f4f4;color:#000;text-decoration:none;font-size:13px;line-height:1.23}
+.ad-prep-tab[aria-current="page"]{background:#ebeb69;font-weight:700}
+.ad-prep-tab:hover{color:#000;text-decoration:none}
+.ad-prep-tab-icon{flex:0 0 28px;display:grid;place-items:center}
+.ad-prep-tab-icon img,.ad-prep-tab-icon svg{display:block;width:28px;height:33px;object-fit:contain}
+.ad-prep-description{font-size:15px;line-height:1.45;margin:0 0 30px;padding:0 8px}
+.ad-prep-list{display:grid;gap:4px}
+.ad-prep-item{min-width:0;background:white;border:0}
+.ad-prep-item-summary{display:grid;grid-template-columns:24px 45px minmax(0,1fr) 28px;align-items:center;gap:11px;list-style:none;padding:13px 14px;background:#f1f1f1;cursor:pointer;min-height:76px}
+.ad-prep-item-summary::-webkit-details-marker{display:none}
+.ad-prep-number{font-size:18px;font-weight:700;text-align:center}
+.ad-prep-item-image{display:grid;place-items:center;width:45px;height:45px}
+.ad-prep-item-image img{width:100%;height:100%;object-fit:contain}
+.ad-prep-item-label{min-width:0;display:flex;flex-direction:column;gap:2px}
+.ad-prep-item-label strong{font-size:17px;line-height:1.25;font-weight:700;overflow-wrap:anywhere}
+.ad-prep-item-label small{font-size:13px;line-height:1.3;color:#000}
+.ad-prep-arrow{width:25px;height:25px;display:grid;place-items:center}
+.ad-prep-arrow img,.ad-prep-arrow svg{display:block;width:25px;height:25px;object-fit:contain}
+.ad-prep-arrow-closed{display:none}
+.ad-prep-item[open] .ad-prep-arrow-open{display:none}
+.ad-prep-item[open] .ad-prep-arrow-closed{display:block}
+.ad-prep-item-content{padding:15px 16px 24px;font-size:16px;line-height:1.5}
+.ad-prep-item-content p{margin:0 0 10px}
+.ad-prep-item-content ul{margin:8px 0 14px;padding-left:21px}
+.ad-prep-knowledge{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:8px 0 18px}
+.ad-prep-knowledge a{color:#59602c;text-decoration:underline;text-underline-offset:2px}
+.ad-prep-product{display:flex;gap:12px;align-items:center;margin:14px 0 0;min-width:0}
+.ad-prep-product>img{width:64px;height:64px;flex:0 0 64px;object-fit:contain}
+.ad-prep-product-copy{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;line-height:1.3;font-size:13px}
+.ad-prep-product-button{min-height:33px;display:inline-flex;align-items:center;gap:7px;padding:5px 10px;background:#ec4e11;color:#fff;border-radius:9px;text-decoration:none;text-align:left;font-size:12px;line-height:1.2}
+.ad-prep-product-button:hover{color:#fff;text-decoration:none;background:#d5440b}
+.ad-prep-product-icon{display:block;width:15px;height:15px;object-fit:contain}
+@media(min-width:750px){.ad-prep-tabs{max-width:880px;margin-left:auto;margin-right:auto}.ad-prep-tab{font-size:16px;min-height:72px}.ad-prep-description{max-width:850px;margin-left:auto;margin-right:auto;text-align:center;font-size:17px}.ad-prep-list{max-width:900px;margin:0 auto}.ad-prep-item-summary{grid-template-columns:32px 70px minmax(0,1fr) 35px;padding:15px 22px;gap:18px}.ad-prep-item-image{width:70px;height:70px}.ad-prep-item-label strong{font-size:21px}.ad-prep-item-content{padding:22px 28px 28px;font-size:18px}}

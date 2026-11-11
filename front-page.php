@@ -9,14 +9,15 @@ $selected_ingredients = $filters['ingredients'];
 $recipe_archive = andam_layout_archive_url('recipe');
 $meal_archive = andam_layout_archive_url('meal_plan');
 $equipment_archive = andam_layout_archive_url('equipment');
+$prep_url = function_exists('andam_prep_page_url') ? andam_prep_page_url() : '';
 $ingredient_archive = andam_layout_archive_url('ingredient');
 $knowledge_archive = andam_layout_archive_url('knowledge');
 $meal_ages = andam_layout_meal_age_terms();
 $featured_knowledge = andam_layout_featured_knowledge();
 $preparation_cards = [
-    ['title' => 'DỤNG CỤ', 'subtitle' => 'HỖ TRỢ BÉ ĂN', 'icon' => 'spoon', 'key' => 'prep_spoon', 'url' => $equipment_archive],
-    ['title' => 'CHẾ BIẾN', 'subtitle' => 'VÀ BẢO QUẢN', 'icon' => 'blender', 'key' => 'prep_blender', 'url' => andam_layout_page_url('che-bien-va-bao-quan') ?: $equipment_archive],
-    ['title' => 'NGUYÊN LIỆU', 'subtitle' => 'CẦN CÓ', 'icon' => 'jar', 'key' => 'prep_jar', 'url' => andam_layout_page_url('nguyen-lieu-can-co') ?: $ingredient_archive],
+    ['title' => 'DỤNG CỤ', 'subtitle' => 'HỖ TRỢ BÉ ĂN', 'icon' => 'spoon', 'key' => 'prep_spoon', 'url' => ($prep_url ? add_query_arg('ad_prep','eat',$prep_url) : '')],
+    ['title' => 'CHẾ BIẾN', 'subtitle' => 'VÀ BẢO QUẢN', 'icon' => 'blender', 'key' => 'prep_blender', 'url' => ($prep_url ? add_query_arg('ad_prep','cook',$prep_url) : '')],
+    ['title' => 'NGUYÊN LIỆU', 'subtitle' => 'CẦN CÓ', 'icon' => 'jar', 'key' => 'prep_jar', 'url' => ($prep_url ? add_query_arg('ad_prep','ingredients',$prep_url) : '')],
 ];
 ?>
 <section class="ad-home-intro" aria-labelledby="home-recipe-heading">
