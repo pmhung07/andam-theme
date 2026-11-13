@@ -177,6 +177,7 @@ require_once get_template_directory() . '/includes/ingredient-pages.php';
 require_once get_template_directory() . '/includes/preparation-page.php';
 require_once get_template_directory() . '/includes/site-integration-audit.php';
 require_once get_template_directory() . '/includes/seo-technical.php';
+require_once get_template_directory() . '/includes/seo-content.php';
 
 add_action('wp_enqueue_scripts', function () {
     $base = get_template_directory();
