@@ -9,3 +9,9 @@ Nguồn chuẩn: mã hiện hành; kiểm tra plugin Core cùng phiên bản khi
 - Mobile-first, một H1, H2/H3 theo cấp; không thay đổi session filter khi nút chỉ điều hướng. Content Design System và Block Patterns thực hiện ở 06.1D/E, chưa thêm trong 06.1B. Giữ cache cá nhân/Bookmark an toàn.
 - Các CSS cũ `recipe-action-fix.css`, `personal-polish.css` còn được functions.php enqueue có điều kiện; rà từng rule và phụ thuộc trước khi hợp nhất, không xóa trong đợt feature này. SEO modules `seo-technical.php`, `seo-content.php` cần phối hợp Rank Math để tránh trùng output; không thay chính sách index tự động.
 - Local → test → commit → push → deploy; không sửa trực tiếp production. Lint không thay integration test; kiểm tra mobile/desktop, regression và CDN purge sau rollout.
+
+## 06.1C — Nguyên liệu chi tiết
+- `andam_ingredient_detail_editorial()` là adapter chỉ đọc getter Core; không lưu dữ liệu ở Theme. Hero ưu tiên thumbnail, fallback icon. Giữ vị trí Knowledge sau Quick Facts, trước Content. Các liên kết Related Ingredients lấy permalink hiện hành từ ID và chỉ dùng tên dự phòng nếu không công khai.
+- FAQ và References dùng HTML details/summary, tất cả mặc định đóng, không gọi AJAX. Icon mở/đóng dùng `andam_prep_arrow_icon()`; bốn icon Quick Facts dùng `andam_polish_icon('ingredient_fact_' . $key)` với SVG fallback.
+- Affiliate dùng `andam_content_product_get_rows()` và `andam_affiliate_validate_url()` của Core; chỉ sản phẩm publish không password, thứ tự Admin. `andam_prep_render_product($source_id, $product = null)` hỗ trợ render sản phẩm đã kiểm tra, lời gọi một tham số giữ nguyên; CSS chuẩn lấy từ preparation-page.css. Không chỉnh nghiệp vụ trang Chuẩn bị.
+- Giữ renderer Công thức và phân trang 6; nút khám phá không ghi session filter. Không xuất section rỗng. Content Design System/Patterns vẫn dành cho 06.1D/E.

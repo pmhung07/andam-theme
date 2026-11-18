@@ -161,8 +161,9 @@ function andam_prep_product($post_id) {
     if (function_exists('andam_detail_affiliate_product')) return andam_detail_affiliate_product($post_id);
     return null;
 }
-function andam_prep_render_product($post_id) {
-    $product = andam_prep_product($post_id);
+function andam_prep_render_product($post_id, $product = null) {
+    // Cho phép module khác truyền sản phẩm đã kiểm tra; giữ hành vi cũ khi không truyền.
+    if ($product === null) $product = andam_prep_product($post_id);
     if (!$product) return;
     $pid = absint($product['id'] ?? 0);
     $url = $product['url'] ?? '';
