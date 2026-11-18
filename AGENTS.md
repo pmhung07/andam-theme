@@ -1,0 +1,11 @@
+# ANDAM Theme — hướng dẫn phát triển
+
+Nguồn chuẩn: mã hiện hành; kiểm tra plugin Core cùng phiên bản khi thay đổi nghiệp vụ. Không tự refactor module ổn định.
+
+- Classic theme: `functions.php` require các module `includes/`; template ở root. CSS `assets/css/`, JS `assets/js/`. Nạp tài nguyên theo trang, `filemtime` theo mẫu hiện tại. Sửa CSS nguồn thay vì thêm CSS vá.
+- Nguyên liệu: `archive-ingredient.php`, `single-ingredient.php`, `includes/ingredient-pages.php`, `assets/css/ingredient-pages.css`, `assets/js/ingredient-pages.js`. `andam_ingredient_picture()` ưu tiên icon; Description dùng excerpt, content dùng WP editor. `andam_ingredient_knowledge_links()` đọc content_relations; `andam_ingredient_recipes_query()` đọc recipe_ingredients, phân trang 6; không tạo lại quan hệ này.
+- Tái sử dụng `andam_recipe_archive_render_card()`; xem module archive tương ứng cho thẻ Thực đơn/Kiến thức/Cá nhân. `andam_polish_icon()` / `andam_action_icon()` cho icon chung; xem `andam_detail_product_button()` và `andam_prep_render_product()` trước khi hiển thị Affiliate. Không tạo bộ icon riêng nếu đã có.
+- Backend editorial getter: `andam_ingredient_editorial_get()` (Core). Kiểm tra function_exists trước khi gọi để tương thích phiên bản cũ; render PHP phía server, ẩn section rỗng. Related chỉ link post ingredient publish không password, permalink động; fallback text. FAQ HTML sẵn, accordion accessible; References link HTTP(S), target blank rel noopener. Affiliate sponsored noopener và công bố tiếp thị. Không thêm FAQ schema riêng hoặc Content Analysis API.
+- Mobile-first, một H1, H2/H3 theo cấp; không thay đổi session filter khi nút chỉ điều hướng. Content Design System và Block Patterns thực hiện ở 06.1D/E, chưa thêm trong 06.1B. Giữ cache cá nhân/Bookmark an toàn.
+- Các CSS cũ `recipe-action-fix.css`, `personal-polish.css` còn được functions.php enqueue có điều kiện; rà từng rule và phụ thuộc trước khi hợp nhất, không xóa trong đợt feature này. SEO modules `seo-technical.php`, `seo-content.php` cần phối hợp Rank Math để tránh trùng output; không thay chính sách index tự động.
+- Local → test → commit → push → deploy; không sửa trực tiếp production. Lint không thay integration test; kiểm tra mobile/desktop, regression và CDN purge sau rollout.
