@@ -259,8 +259,7 @@ function andam_ingredient_detail_render_products($id) {
     if (!$items) return;
     ?>
     <section class="ad-ingredient-section ad-ingredient-products" aria-labelledby="ad-ingredient-products-title">
-        <h2 id="ad-ingredient-products-title">Sản phẩm tham khảo</h2>
-        <p class="ad-ingredient-affiliate-disclosure">Một số liên kết dưới đây là liên kết tiếp thị liên kết. Website có thể nhận hoa hồng khi ba mẹ mua hàng qua các liên kết này.</p>
+        <h2 id="ad-ingredient-products-title">Sản phẩm tham khảo <small class="ad-ingredient-affiliate-disclosure">Liên kết tiếp thị · Có thể nhận hoa hồng</small></h2>
         <div class="ad-ingredient-product-track" role="region" aria-label="Danh sách Sản phẩm tham khảo" tabindex="0">
             <?php foreach ($items as $item) andam_prep_render_product($id,$item); ?>
         </div>
