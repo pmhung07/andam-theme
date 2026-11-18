@@ -162,7 +162,7 @@ function andam_ingredient_detail_render_related($id, $data) {
     <section class="ad-ingredient-section" aria-labelledby="ad-ingredient-related-title">
         <h2 id="ad-ingredient-related-title"><?php echo esc_html($title); ?></h2>
         <?php if ($desc !== '') echo wpautop(esc_html($desc)); ?>
-        <ul class="ad-ingredient-related-grid">
+        <ul class="ad-ingredient-related-grid" tabindex="0" aria-label="Danh sách Nguyên liệu kết hợp">
             <?php foreach ($items as $item) : ?>
                 <li class="ad-ingredient-related-item">
                     <?php if ($item['url']) : ?>
@@ -214,7 +214,13 @@ function andam_ingredient_detail_render_references($data) {
     foreach ((array)($data['references'] ?? []) as $row) {
         if (!is_array($row)) continue;
         $title=andam_ingredient_detail_text($row['title'] ?? ''); $url=andam_ingredient_detail_text($row['url'] ?? '');
-        if (!$title || !filter_var($url,FILTER_VALIDATE_URL) || !in_array(strtolower((string)wp_parse_url($url,PHP_URL_SCHEME)),['http','https'],true)) continue;
+        if (!$title) continue;
+        if (function_exists('andam_ingredient_editorial_reference_url')) {
+            $url = andam_ingredient_editorial_reference_url($url);
+        } elseif (!filter_var($url,FILTER_VALIDATE_URL) || !in_array(strtolower((string)wp_parse_url($url,PHP_URL_SCHEME)),['http','https'],true)) {
+            $url = '';
+        }
+        if (!$url) continue;
         $items[] = ['title'=>$title,'url'=>$url,'source'=>andam_ingredient_detail_text($row['source'] ?? ''),'date'=>andam_ingredient_detail_text($row['access_date'] ?? '')];
     }
     if (!$items) return;
@@ -255,7 +261,9 @@ function andam_ingredient_detail_render_products($id) {
     <section class="ad-ingredient-section ad-ingredient-products" aria-labelledby="ad-ingredient-products-title">
         <h2 id="ad-ingredient-products-title">Sản phẩm tham khảo</h2>
         <p class="ad-ingredient-affiliate-disclosure">Một số liên kết dưới đây là liên kết tiếp thị liên kết. Website có thể nhận hoa hồng khi ba mẹ mua hàng qua các liên kết này.</p>
-        <?php foreach ($items as $item) andam_prep_render_product($id,$item); ?>
+        <div class="ad-ingredient-product-track" role="region" aria-label="Danh sách Sản phẩm tham khảo" tabindex="0">
+            <?php foreach ($items as $item) andam_prep_render_product($id,$item); ?>
+        </div>
     </section>
     <?php
 }

@@ -15,3 +15,6 @@ Nguồn chuẩn: mã hiện hành; kiểm tra plugin Core cùng phiên bản khi
 - FAQ và References dùng HTML details/summary, tất cả mặc định đóng, không gọi AJAX. Icon mở/đóng dùng `andam_prep_arrow_icon()`; bốn icon Quick Facts dùng `andam_polish_icon('ingredient_fact_' . $key)` với SVG fallback.
 - Affiliate dùng `andam_content_product_get_rows()` và `andam_affiliate_validate_url()` của Core; chỉ sản phẩm publish không password, thứ tự Admin. `andam_prep_render_product($source_id, $product = null)` hỗ trợ render sản phẩm đã kiểm tra, lời gọi một tham số giữ nguyên; CSS chuẩn lấy từ preparation-page.css. Không chỉnh nghiệp vụ trang Chuẩn bị.
 - Giữ renderer Công thức và phân trang 6; nút khám phá không ghi session filter. Không xuất section rỗng. Content Design System/Patterns vẫn dành cho 06.1D/E.
+
+## 06.1C.1 — Tinh chỉnh Nguyên liệu
+- Line-height chuẩn đã chốt: 1.25; paragraph trong Content Nguyên liệu margin-bottom 5px. Áp dụng trong CSS nguồn module, giữ các thẻ Công thức dùng chung; mang quy chuẩn này vào Content Design System 06.1D. Related Ingredients và Sản phẩm tham khảo cuộn ngang khi nhiều item, giữ permalink động và renderer Affiliate dùng chung; không thay đổi Trang Chuẩn bị. FAQ và References chỉ hiện khi có dữ liệu hợp lệ đã lưu.
