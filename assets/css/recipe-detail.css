@@ -16,7 +16,7 @@
 .ad-detail-meta-fallback{width:21px;flex:none;display:inline-flex;justify-content:center;align-items:center}
 .ad-detail-meta-text{min-width:0;overflow-wrap:anywhere}
 .ad-detail-section{margin:0 0 30px}
-.ad-detail-section h2{font:700 23px/1.3 "Nunito Sans",Arial,sans-serif;font-stretch:75%;margin:0 0 12px}
+.ad-detail-section > h2{font:700 23px/1.3 "Nunito Sans",Arial,sans-serif;font-stretch:75%;margin:0 0 12px}
 .ad-detail-section-intro{font-size:14px;line-height:1.5;margin:0 0 13px}
 .ad-detail-ingredients{order:3}
 .ad-detail-ingredient-list{padding:0;margin:0;list-style:none;display:grid;gap:5px}
@@ -41,8 +41,8 @@
 .ad-detail-equipment-name{color:#000;font-size:12px;line-height:1.35;text-decoration:none;min-height:2.6em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .ad-detail-equipment-product{width:100%;font-size:10px;min-height:35px}
 .ad-detail-steps{order:5}
-.ad-detail-richtext{font-size:16px;line-height:1.65;overflow-wrap:anywhere}
-.ad-detail-richtext img{max-width:100%;height:auto}
+
+
 .ad-detail-related{order:6}
 .ad-detail-related-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .ad-detail-related-item a{color:#000;text-decoration:none}
@@ -85,7 +85,7 @@
     font-weight:700;
     font-stretch:normal;
 }
-.ad-detail-section h2 {
+.ad-detail-section > h2 {
     font-family:"Nunito Sans Condensed","Nunito Sans","Nunito",Arial,sans-serif;
     font-size:18px;
     line-height:1.35;

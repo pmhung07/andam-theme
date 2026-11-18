@@ -18,9 +18,6 @@
 .ad-ingredient-detail-lead{font-size:18px;line-height:1.25;font-weight:700;margin:0 0 15px}
 .ad-ingredient-knowledge{display:grid;gap:7px;margin:0 0 24px}
 .ad-ingredient-knowledge a{font-size:16px;text-decoration:underline;color:#59602c;font-style:normal}
-.ad-ingredient-detail-content{font-size:17px;line-height:1.25;overflow-wrap:anywhere}
-.ad-ingredient-detail-content p{margin:0 0 5px;line-height:1.25}
-.ad-ingredient-detail-content ul{margin:0 0 15px}
 .ad-ingredient-suggestions{margin:30px 0}
 .ad-ingredient-suggestions>h2{font-size:18px;font-weight:700;margin:0 0 22px;line-height:1.25;position:relative}
 .ad-ingredient-suggestions>h2:after{content:"";display:block;width:140px;height:6px;background:#f0eeee;margin-top:7px}
@@ -28,7 +25,7 @@
 .ad-ingredient-pagination{display:flex;gap:10px;justify-content:center;padding:25px 0}
 .ad-ingredient-pagination a{padding:8px 13px;background:#f4f4f4;border-radius:6px;color:#000;text-decoration:none}
 .ad-ingredient-pagination a[aria-current="page"]{background:#ebeb69}
-@media(min-width:800px){.ad-ingredient-tabs{gap:32px}.ad-ingredient-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}.ad-ingredient-tile-title{font-size:16px}.ad-ingredient-detail{max-width:860px}.ad-ingredient-detail h1{font-size:30px}.ad-ingredient-detail-content{font-size:18px}.ad-ingredient-recipe-list{max-width:900px}}
+@media(min-width:800px){.ad-ingredient-tabs{gap:32px}.ad-ingredient-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}.ad-ingredient-tile-title{font-size:16px}.ad-ingredient-detail{max-width:860px}.ad-ingredient-detail h1{font-size:30px}.ad-ingredient-recipe-list{max-width:900px}}
 
 /* 06.1C — các section biên tập. CSS nguồn, không nạp file vá. */
 .ad-ingredient-detail{min-width:0;max-width:860px;line-height:1.25}
@@ -86,7 +83,6 @@ a.ad-ingredient-related-tile:hover{color:#59602c;text-decoration:underline}
 .ad-ingredient-product-track .ad-prep-product-button>img,.ad-ingredient-product-track .ad-prep-product-icon{flex:none}
 .ad-ingredient-product-track .ad-prep-product-button>span:last-child{min-width:0}
 .ad-ingredient-detail a:focus-visible,.ad-ingredient-accordion summary:focus-visible,.ad-ingredient-related-grid:focus-visible,.ad-ingredient-product-track:focus-visible{outline:2px solid #59602c;outline-offset:3px}
-/* Bảo đảm ảnh dài không tràn trong khi chờ Content Design System 06.1D. */
-.ad-ingredient-detail-content img{max-width:100%;height:auto}
+
 @media(max-width:359px){.ad-ingredient-related-grid{grid-auto-columns:29%}.ad-ingredient-fact{grid-template-columns:1fr;gap:4px}}
 @media(min-width:800px){.ad-ingredient-facts{padding:20px}.ad-ingredient-facts dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}.ad-ingredient-fact{grid-template-columns:1fr;gap:4px;border-bottom:0;padding:0}.ad-ingredient-related-grid{grid-auto-columns:calc((100% - 50px)/6)}.ad-ingredient-product-track{grid-auto-columns:max(140px,calc((100% - 40px)/5))}.ad-ingredient-related-tile{font-size:15px}.ad-ingredient-section{font-size:17px}.ad-ingredient-detail .ad-ingredient-explore{width:max-content;max-width:100%;margin-left:auto;margin-right:auto}}

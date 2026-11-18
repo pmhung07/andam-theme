@@ -40,6 +40,20 @@ function andam_theme_enqueue() {
             : '0.1.0'
     );
 
+    // 06.1D: CSS nội dung biên tập, chỉ nạp ở ba trang chi tiết.
+    if (is_singular(['ingredient', 'knowledge', 'recipe'])) {
+        $content_css = '/assets/css/content-design.css';
+        $content_path = get_template_directory() . $content_css;
+        if (is_file($content_path)) {
+            wp_enqueue_style(
+                'andam-content-design',
+                get_template_directory_uri() . $content_css,
+                ['andam-theme'],
+                (string) filemtime($content_path)
+            );
+        }
+    }
+
     if (file_exists($js)) {
         wp_enqueue_script(
             'andam-theme-site',

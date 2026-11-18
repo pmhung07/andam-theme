@@ -18,3 +18,9 @@ Nguồn chuẩn: mã hiện hành; kiểm tra plugin Core cùng phiên bản khi
 
 ## 06.1C.1 — Tinh chỉnh Nguyên liệu
 - Line-height chuẩn đã chốt: 1.25; paragraph trong Content Nguyên liệu margin-bottom 5px. Áp dụng trong CSS nguồn module, giữ các thẻ Công thức dùng chung; mang quy chuẩn này vào Content Design System 06.1D. Related Ingredients và Sản phẩm tham khảo cuộn ngang khi nhiều item, giữ permalink động và renderer Affiliate dùng chung; không thay đổi Trang Chuẩn bị. FAQ và References chỉ hiện khi có dữ liệu hợp lệ đã lưu.
+
+## 06.1D — Content Design System
+- Nguồn CSS duy nhất cho vùng WordPress Content của Nguyên liệu (`.ad-ingredient-detail-content`), Kiến thức (`.ad-knowledge-detail-body`), Công thức (`.ad-detail-richtext`): `assets/css/content-design.css`, enqueue có điều kiện trong `andam_theme_enqueue()` (filemtime). Không thêm rule typography trùng vào CSS module. Scope không bao gồm Description, Quick Facts, FAQ, card, metadata hoặc carousel.
+- Nunito 16px Mobile/17px Desktop, line-height 1.25, paragraph margin-bottom 5px, H2 22px/H3 18px, caption 13px, link #59602c. Đây là quy chuẩn vùng nội dung dài, không phải reset toàn website.
+- Native Gutenberg blocks: Media & Text + class `ad-content-media` giữ 30:70 ảnh/text (hỗ trợ ảnh phải); <=340px chuyển ảnh trên, text dưới. Image + `ad-content-full` rộng vùng nội dung, Group + `ad-content-note`, Table + `ad-content-table-wide` nếu cần cuộn ngang. Không thay đổi markup dữ liệu đã lưu, không ép mọi Media & Text thành 30:70. 06.1E sẽ đăng ký Patterns và kiểm tra preview Editor. Không dùng custom HTML nếu block chuẩn đáp ứng được.
+- Trong Công thức, tiêu đề section H2 gốc dùng selector con trực tiếp, để H2 bên trong Content nhận CSS chung; không thay đổi các nghiệp vụ đã test. Kiểm tra Mobile/PC và nút/section ngoài Content sau cập nhật.
