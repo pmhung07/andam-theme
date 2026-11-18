@@ -194,6 +194,7 @@ require_once get_template_directory() . '/includes/seo-technical.php';
 require_once get_template_directory() . '/includes/seo-content.php';
 require_once get_template_directory() . '/includes/performance-audit.php';
 require_once get_template_directory() . '/includes/performance-frontend.php';
+require_once get_template_directory() . '/includes/content-patterns.php';
 
 add_action('wp_enqueue_scripts', function () {
     $base = get_template_directory();

@@ -24,3 +24,10 @@ Nguồn chuẩn: mã hiện hành; kiểm tra plugin Core cùng phiên bản khi
 - Nunito 16px Mobile/17px Desktop, line-height 1.25, paragraph margin-bottom 5px, H2 22px/H3 18px, caption 13px, link #59602c. Đây là quy chuẩn vùng nội dung dài, không phải reset toàn website.
 - Native Gutenberg blocks: Media & Text + class `ad-content-media` giữ 30:70 ảnh/text (hỗ trợ ảnh phải); <=340px chuyển ảnh trên, text dưới. Image + `ad-content-full` rộng vùng nội dung, Group + `ad-content-note`, Table + `ad-content-table-wide` nếu cần cuộn ngang. Không thay đổi markup dữ liệu đã lưu, không ép mọi Media & Text thành 30:70. 06.1E sẽ đăng ký Patterns và kiểm tra preview Editor. Không dùng custom HTML nếu block chuẩn đáp ứng được.
 - Trong Công thức, tiêu đề section H2 gốc dùng selector con trực tiếp, để H2 bên trong Content nhận CSS chung; không thay đổi các nghiệp vụ đã test. Kiểm tra Mobile/PC và nút/section ngoài Content sau cập nhật.
+
+
+## 06.1E — ANDAM Block Patterns
+- Theme module `includes/content-patterns.php` registers six native, unsynced insertion patterns on `init`, category `andam-content`, restricted to ingredient/knowledge/recipe. No custom blocks, automatic insertion, post migration, or extra JS.
+- Media & Text uses class `ad-content-media`, 30% native width, no native mobile stacking (ACDS handles <=340px); image `ad-content-full`, note `ad-content-note`, table `ad-content-table-wide`. Images start empty, editor chooses Media Library or upload; replace all example text before publishing.
+- `block_editor_settings_all` reuses `content-design.css` with scope replaced by editor content/preview roots for the three CPTs; no standalone editor stylesheet or loading external fonts specifically for preview. Frontend remains authoritative; verify Gutenberg block validation, iframe/non-iframe preview and Rank Math coexistence in Local.
+- Patched files must be based on latest committed source; keep pattern names stable. Existing inserted patterns are independent native blocks; changes to pattern template affect only future insertions; CSS changes affect existing content that retains class.
