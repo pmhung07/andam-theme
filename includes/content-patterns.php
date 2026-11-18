@@ -72,19 +72,32 @@ function andam_content_editor_settings($settings, $context) {
     // Root content canvas and inserter preview, never the WordPress admin chrome.
     $editor_scope = ':is(.is-root-container,.block-editor-block-preview__content)';
     $css = str_replace($frontend_scope, $editor_scope, $css);
-    // ACDS frontend widths/margins override Gutenberg's normal block alignment.
-    // Restore the editor content column for ANDAM patterns (including previously
-    // inserted alignwide blocks). Do not constrain nested blocks or previews.
+    // ACDS frontend geometry must not override the editor's content column.
+    // Native patterns can also insert wide/full root blocks. Contain them in
+    // the same editing column, without rewriting saved alignment attributes.
     $css .= <<<'CSS'
 
 .is-root-container {
     --ad-editor-content-width: var(--wp--style--global--content-size, 840px);
 }
-.is-root-container > :is(.ad-content-media,.ad-content-full,.ad-content-note,.ad-content-table-wide) {
+.is-root-container > :is(.wp-block,.block-editor-block-list__block,[data-block],.ad-content-media,.ad-content-full,.ad-content-note,.ad-content-table-wide) {
     box-sizing: border-box;
-    width: 100%;
     max-width: min(100%, var(--ad-editor-content-width)) !important;
+    min-width: 0;
     margin-inline: auto !important;
+}
+.is-root-container > :is(.alignwide,.alignfull,.ad-content-media,.ad-content-full,.ad-content-note,.ad-content-table-wide) {
+    width: 100% !important;
+}
+/* Nested full/wide blocks stay within their parent, not the viewport. */
+.is-root-container .block-editor-inner-blocks :is(.alignwide,.alignfull),
+.is-root-container .wp-block :is(.alignwide,.alignfull) {
+    box-sizing: border-box;
+    max-width: 100% !important;
+    min-width: 0;
+    margin-inline: auto !important;
+}
+.is-root-container :is(.wp-block-column,.wp-block-media-text__content,.wp-block-media-text__media) {
     min-width: 0;
 }
 CSS;
