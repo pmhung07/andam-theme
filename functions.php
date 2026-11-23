@@ -41,7 +41,7 @@ function andam_theme_enqueue() {
     );
 
     // 06.1D: CSS nội dung biên tập, chỉ nạp ở ba trang chi tiết.
-    if (is_singular(['ingredient', 'knowledge', 'recipe'])) {
+    if (is_singular(['ingredient', 'knowledge', 'recipe', 'equipment'])) {
         $content_css = '/assets/css/content-design.css';
         $content_path = get_template_directory() . $content_css;
         if (is_file($content_path)) {

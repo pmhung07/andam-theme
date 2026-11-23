@@ -47,3 +47,8 @@ Nguồn chuẩn: mã hiện hành; kiểm tra plugin Core cùng phiên bản khi
 - Recipe detail equipment cards display linked published Affiliate product's own title when a valid product exists; fallback equipment title if no valid Affiliate product is assigned. Destination remains equipment detail; CTA uses existing Affiliate URL.
 - `includes/seo-technical.php`: noindex ONLY equipment and meal_plan CPT archive routes, not CPT singles. Maintain compatible `wp_robots` and Rank Math robots hooks; verify actual page source and sitemap behavior before lifting global noindex.
 - Footer publishes links to existing WordPress Pages `gioi-thieu` and `mien-tru-trach-nhiem` only when published; do not create duplicate CPT records. Code deploy only, no database overwrite.
+
+## 06.4 — Chuẩn hóa Trang Chuẩn bị / Dụng cụ / Danh sách Kiến thức
+- Accordion Trang Chuẩn bị chỉ hiển thị Excerpt biên tập thủ công (`post_excerpt`), nối dấu `…` và liên kết “Xem chi tiết” bằng permalink hiện tại; không render toàn bộ `post_content`. Không ảnh hưởng danh sách Kiến thức và sản phẩm Affiliate gắn bên dưới.
+- `equipment` dùng template `singular.php` cùng lớp `.ad-detail-richtext` và enqueue `content-design.css` để thống nhất nhịp H2/H3, p, line-height 1.25, margin p 5px. Giữ template chung cho các CPT khác.
+- `.ad-knowledge-list` ở archive và taxonomy một cột trên mọi breakpoint; giữ card và logic AJAX/pagination hiện hành.

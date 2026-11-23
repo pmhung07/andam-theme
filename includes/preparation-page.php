@@ -205,11 +205,21 @@ function andam_prep_render_item($item, $number, $open = false) {
         </summary>
         <div class="ad-prep-item-content">
             <?php
-            $body = get_post_field('post_content', $id);
-            if (trim((string) $body) !== '') {
-                echo apply_filters('the_content', $body); // Nội dung đã qua filter WP, giống trang chi tiết.
-            } elseif (has_excerpt($id)) {
-                echo '<p>' . esc_html(get_the_excerpt($id)) . '</p>';
+            // Chỉ dùng Excerpt Admin nhập, không lấy nội dung dài từ post_content.
+            $excerpt = trim(wp_strip_all_tags(strip_shortcodes((string) get_post_field('post_excerpt', $id))));
+            $detail_url = get_permalink($id);
+            if ($excerpt !== '') {
+                // Loại bỏ dấu chấm/chấm lửng cuối cũ trước khi thêm một dấu thống nhất.
+                $excerpt = trim((string) preg_replace('/(?:\.{1,3}|…)+\s*$/u', '', $excerpt));
+            }
+            if ($excerpt !== '' || $detail_url) {
+                echo '<p class="ad-prep-item-excerpt">';
+                if ($excerpt !== '') echo esc_html($excerpt) . '…';
+                if ($detail_url) {
+                    if ($excerpt !== '') echo ' ';
+                    echo '<a class="ad-prep-item-detail-link" href="' . esc_url($detail_url) . '">Xem chi tiết</a>';
+                }
+                echo '</p>';
             }
             $knowledge = andam_prep_knowledge($id);
             if ($knowledge) {

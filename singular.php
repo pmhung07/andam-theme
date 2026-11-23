@@ -30,7 +30,7 @@ while (have_posts()) :
             </figure>
         <?php endif; ?>
 
-        <div class="ad-article-content">
+        <div class="ad-article-content<?php echo get_post_type() === 'equipment' ? ' ad-detail-richtext' : ''; ?>">
             <?php
             the_content();
 
