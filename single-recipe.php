@@ -112,14 +112,15 @@ while (have_posts()) :
 
                 <?php if ($equipment) : ?>
                     <section class="ad-detail-section ad-detail-equipment" id="dung-cu-tham-khao" aria-labelledby="ad-equipment-heading">
-                        <h2 id="ad-equipment-heading">Dụng cụ chế biến trong công thức</h2>
+                        <h2 id="ad-equipment-heading">Tham khảo dụng cụ chế biến</h2>
                         <div class="ad-detail-equipment-track">
                             <?php foreach ($equipment as $item) : ?>
                                 <article class="ad-detail-equipment-card">
                                     <a class="ad-detail-equipment-thumb" href="<?php echo esc_url(get_permalink($item->ID)); ?>">
                                         <?php echo andam_detail_equipment_image($item->ID); ?>
                                     </a>
-                                    <a class="ad-detail-equipment-name" href="<?php echo esc_url(get_permalink($item->ID)); ?>"><?php echo esc_html($item->post_title); ?></a>
+                                    <?php $affiliate_product = function_exists('andam_detail_affiliate_product') ? andam_detail_affiliate_product($item->ID) : null; ?>
+                                    <a class="ad-detail-equipment-name" href="<?php echo esc_url(get_permalink($item->ID)); ?>"><?php echo esc_html($affiliate_product ? get_the_title($affiliate_product['id']) : $item->post_title); ?></a>
                                     <?php andam_detail_product_button($item->ID, 'ad-detail-equipment-product'); ?>
                                 </article>
                             <?php endforeach; ?>

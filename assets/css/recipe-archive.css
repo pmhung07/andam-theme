@@ -79,7 +79,7 @@
 .ad-ra-dropdown-trigger,.ad-ra-primary-filters .ad-ra-dropdown-trigger{font-size:14px}
 .ad-ra-panel-heading{font-size:15px}
 .ad-ra-panel-heading button{font-size:14px}
-.ad-ra-checkbox-option{font-size:14px}
+.ad-ra-checkbox-option{font-size:14px;line-height:1.15}
 .ad-ra-selected-chip{font-size:13px}
 .ad-ra-selected-chip>.ad-ra-icon{width:17px;height:17px}
 .ad-ra-meta p{align-items:center}

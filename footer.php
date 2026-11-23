@@ -2,7 +2,28 @@
 </main>
 <footer class="ad-site-footer">
     <div class="ad-container ad-footer-inner">
-        <div><strong>Công Thức Ăn Dặm</strong><div>Đồng hành cùng ba mẹ trong hành trình ăn dặm.</div></div>
+        <div>
+            <strong>Công Thức Ăn Dặm</strong>
+            <div>Đồng hành cùng ba mẹ trong hành trình ăn dặm.</div>
+            <?php
+            // Chỉ tạo liên kết nếu Page đã được xuất bản để không dẫn tới 404.
+            $andam_footer_pages = [
+                'gioi-thieu' => 'Giới thiệu',
+                'mien-tru-trach-nhiem' => 'Miễn trừ trách nhiệm',
+            ];
+            $andam_footer_links = [];
+            foreach ($andam_footer_pages as $slug => $label) {
+                $page = get_page_by_path($slug, OBJECT, 'page');
+                if ($page && $page->post_status === 'publish') {
+                    $andam_footer_links[] = '<a href="' . esc_url(get_permalink($page)) . '">' . esc_html($label) . '</a>';
+                }
+            }
+            if ($andam_footer_links) : ?>
+                <nav class="ad-footer-links" aria-label="Thông tin website">
+                    <?php echo implode('', $andam_footer_links); // Chuỗi anchor đã được escape theo ngữ cảnh. ?>
+                </nav>
+            <?php endif; ?>
+        </div>
         <div>&copy; <?php echo esc_html(wp_date('Y')); ?> ĂN DẶM</div>
     </div>
 </footer>

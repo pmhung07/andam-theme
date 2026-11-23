@@ -39,3 +39,11 @@ Nguồn chuẩn: mã hiện hành; kiểm tra plugin Core cùng phiên bản khi
 ## 06.1F — Editor native pattern containment
 - Scope editor geometry to the three editorial CPT canvases in `includes/content-patterns.php`; root native and ANDAM blocks share the normal content width (global content-size or 840px classic fallback). Wide/full root blocks are constrained in the editor intentionally; nested wide/full blocks stay within their parent. Saved alignment attributes, frontend stylesheet, and pattern registration are unchanged. Do not hide editor overflow globally, or override inserter previews. Verify real Gutenberg before deploy.
 - Production rollout is code-only: clean repositories, backup live DB outside webroot, record both commit hashes, fast-forward Core then Theme, verify, purge cache/CDN. Never import Local DB or uploads into Production; keep index/noindex unchanged.
+
+## 06.2 — Pre-index polish (23/11/2026)
+- Front-page heading and preparation label copy are editorial, not new data. Home knowledge list is text-only (no featured images); archive/detail knowledge cards remain unchanged.
+- Mobile homepage typography: H1 23px, section H2 21px; preparation title line-height 1.4. Header slogan 1.15; logo width 48px. Use responsive rules rather than assuming every screen shares one width.
+- Recipe archive ingredient dropdowns list only terms of ingredient_group; published ungrouped ingredients remain valid content but receive no synthetic “Chưa phân nhóm” dropdown.
+- Recipe detail equipment cards display linked published Affiliate product's own title when a valid product exists; fallback equipment title if no valid Affiliate product is assigned. Destination remains equipment detail; CTA uses existing Affiliate URL.
+- `includes/seo-technical.php`: noindex ONLY equipment and meal_plan CPT archive routes, not CPT singles. Maintain compatible `wp_robots` and Rank Math robots hooks; verify actual page source and sitemap behavior before lifting global noindex.
+- Footer publishes links to existing WordPress Pages `gioi-thieu` and `mien-tru-trach-nhiem` only when published; do not create duplicate CPT records. Code deploy only, no database overwrite.

@@ -117,15 +117,19 @@ function andam_recipe_archive_ingredient_groups() {
     $posts = get_posts(['post_type' => 'ingredient', 'post_status' => 'publish',
         'posts_per_page' => -1, 'orderby' => 'title', 'order' => 'ASC']);
     $taxonomy = andam_recipe_archive_taxonomy('group');
-    if (!$taxonomy) return ['Nguyên liệu' => $posts];
+    if (!$taxonomy) return [];
     $groups = [];
     foreach (andam_recipe_archive_terms('group') as $term) $groups[$term->name] = [];
-    $groups['Chưa phân nhóm'] = [];
     foreach ($posts as $post) {
         $terms = get_the_terms($post->ID, $taxonomy);
-        $group = ($terms && !is_wp_error($terms)) ? $terms[0]->name : 'Chưa phân nhóm';
-        if (!isset($groups[$group])) $groups[$group] = [];
-        $groups[$group][] = $post;
+        // Chỉ hiển thị nhóm taxonomy thực tế; không sinh dropdown cho bài chưa phân nhóm.
+        if (!$terms || is_wp_error($terms)) continue;
+        foreach ($terms as $term) {
+            if (isset($groups[$term->name])) {
+                $groups[$term->name][] = $post;
+                break; // Giao diện chọn một nhóm đầu tiên để tránh nhân đôi Nguyên liệu.
+            }
+        }
     }
     return array_filter($groups);
 }

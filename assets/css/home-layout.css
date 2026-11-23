@@ -59,8 +59,8 @@ textarea {
 /* ===== Header ===== */
 
 .ad-site-header {
-    background: #ffffff;
-    border-bottom: 1px solid #eeeeee;
+    background: #f7f7f7;
+    border-bottom: 1px solid #efefef;
 }
 
 .ad-header-inner {
@@ -80,7 +80,7 @@ textarea {
 
 .ad-logo {
     flex: 0 0 auto;
-    width: 54px;
+    width: 48px;
     height: 60px;
     display: flex;
     align-items: center;
@@ -132,7 +132,7 @@ textarea {
 
 .ad-brand-copy span {
     max-width: 245px;
-    margin-top: 2px;
+    margin-top: 1px;
     font-size: 12px;
     font-weight: 500;
 }
@@ -450,7 +450,7 @@ a.ad-home-meal-tile:hover {
     font-stretch: 75%;
     font-size: 15px;
     font-weight: 800;
-    line-height: 1.2;
+    line-height: 1.4;
     color: #000000;
 }
 
@@ -528,8 +528,8 @@ a.ad-home-preparation-card:hover {
 /* ===== Footer and Mobile Navigation ===== */
 
 .ad-site-footer {
-    background: #ffffff;
-    border-top: 1px solid #eeeeee;
+    background: #f7f7f7;
+    border-top: 1px solid #efefef;
     font-family: var(--ad-font-body);
 }
 

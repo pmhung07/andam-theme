@@ -5,12 +5,13 @@ body { font-size: 15px; color: #000; }
 .ad-brand-copy > span { max-width: none; line-height: 1.25; font-size: 11.5px; }
 .ad-slogan-line { display: block; }
 .ad-home-intro h1, .ad-home-section-title { font-weight: 700; }
-.ad-home-intro h1 { font-size: 25px; }
-.ad-home-section-title { font-size: 24px; }
+.ad-home-intro h1 { font-size: 23px; }
+.ad-home-section-title { font-size: 21px; }
 .ad-home-intro p { font-size: 16px; line-height: 1.3; }
 .ad-home-section-description { font-size: 16px; line-height: 1.4; }
 .ad-home-chip-group { margin: 0 0 3px; }
-.ad-home-filter-utility { min-height: 26px; margin-top: 0; }
+.ad-home-filter-utility { min-height: 0; margin-top: 0; }
+.ad-home-filter-utility:has(> .ad-home-clear[hidden]) { display: none; }
 .ad-home-clear { text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
 .ad-home-chip-label { background: #f4f4f4; color: #000; font-weight: 500; }
 .ad-home-chip input:checked + .ad-home-chip-label { background: #ebeb69; color: #000; }
@@ -57,7 +58,7 @@ body { font-size: 15px; color: #000; }
 /* Ô chuẩn bị: icon chủ động qua Media Library và chữ chia dòng đúng mẫu. */
 .ad-home-preparation-card { min-height: 165px; gap: 8px; padding: 14px 6px; }
 .ad-home-preparation-icon img.ad-custom-preparation-icon { width: 54px; height: 54px; object-fit: contain; }
-.ad-home-preparation-title { font-family: var(--ad-font-body); font-stretch: normal; font-size: 14px; font-weight: 700; line-height: 1.2; text-align: center; }
+.ad-home-preparation-title { font-family: var(--ad-font-body); font-stretch: normal; font-size: 14px; font-weight: 700; line-height: 1.4; text-align: center; }
 .ad-home-preparation-title > span { display: block; }
 /* Kiến thức tối đa 5 mục: ưu tiên bài được chọn trước. */
 .ad-home-knowledge-list { display: grid; grid-template-columns: 1fr; gap: 18px; }

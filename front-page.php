@@ -15,13 +15,13 @@ $knowledge_archive = andam_layout_archive_url('knowledge');
 $meal_ages = andam_layout_meal_age_terms();
 $featured_knowledge = andam_layout_featured_knowledge();
 $preparation_cards = [
-    ['title' => 'DỤNG CỤ', 'subtitle' => 'HỖ TRỢ BÉ ĂN', 'icon' => 'spoon', 'key' => 'prep_spoon', 'url' => ($prep_url ? add_query_arg('ad_prep','eat',$prep_url) : '')],
-    ['title' => 'CHẾ BIẾN', 'subtitle' => 'VÀ BẢO QUẢN', 'icon' => 'blender', 'key' => 'prep_blender', 'url' => ($prep_url ? add_query_arg('ad_prep','cook',$prep_url) : '')],
+    ['title' => 'DỤNG CỤ', 'subtitle' => 'HỖ TRỢ', 'icon' => 'spoon', 'key' => 'prep_spoon', 'url' => ($prep_url ? add_query_arg('ad_prep','eat',$prep_url) : '')],
+    ['title' => 'CHẾ BIẾN', 'subtitle' => 'BẢO QUẢN', 'icon' => 'blender', 'key' => 'prep_blender', 'url' => ($prep_url ? add_query_arg('ad_prep','cook',$prep_url) : '')],
     ['title' => 'NGUYÊN LIỆU', 'subtitle' => 'CẦN CÓ', 'icon' => 'jar', 'key' => 'prep_jar', 'url' => ($prep_url ? add_query_arg('ad_prep','ingredients',$prep_url) : '')],
 ];
 ?>
 <section class="ad-home-intro" aria-labelledby="home-recipe-heading">
-    <h1 id="home-recipe-heading">BA MẸ NẤU GÌ CHO BÉ?</h1>
+    <h1 id="home-recipe-heading">GỢI Ý MÓN ĂN CHO BÉ</h1>
     <span class="ad-home-heading-line" aria-hidden="true"></span>
     <p>Khám phá các công thức ăn dặm theo <strong>độ tuổi, nguyên liệu</strong> và khả năng ăn của bé.</p>
 </section>
@@ -130,11 +130,6 @@ $preparation_cards = [
         <div class="ad-home-knowledge-list">
             <?php foreach ($knowledge_ids as $index => $knowledge_id) : ?>
                 <article class="ad-home-knowledge-feature<?php echo $index === 0 ? ' is-featured' : ''; ?>">
-                    <?php if (has_post_thumbnail($knowledge_id)) : ?>
-                        <a class="ad-home-knowledge-image" href="<?php echo esc_url(get_permalink($knowledge_id)); ?>" aria-label="<?php echo esc_attr(get_the_title($knowledge_id)); ?>">
-                            <?php echo get_the_post_thumbnail($knowledge_id, 'medium_large', ['loading' => 'lazy', 'decoding' => 'async']); ?>
-                        </a>
-                    <?php endif; ?>
                     <div class="ad-home-knowledge-copy"><h3><a href="<?php echo esc_url(get_permalink($knowledge_id)); ?>"><?php echo esc_html(get_the_title($knowledge_id)); ?></a></h3>
                         <?php $excerpt = get_the_excerpt($knowledge_id); if ($excerpt !== '') : ?><p><?php echo esc_html(wp_trim_words($excerpt, 22, '…')); ?></p><?php endif; ?>
                     </div>
