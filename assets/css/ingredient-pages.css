@@ -88,3 +88,20 @@ a.ad-ingredient-related-tile:hover{color:#59602c;text-decoration:underline}
 
 @media(max-width:359px){.ad-ingredient-related-grid{grid-auto-columns:29%}.ad-ingredient-fact{grid-template-columns:1fr;gap:4px}}
 @media(min-width:800px){.ad-ingredient-facts{padding:20px}.ad-ingredient-facts dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}.ad-ingredient-fact{grid-template-columns:1fr;gap:4px;border-bottom:0;padding:0}.ad-ingredient-related-grid{grid-auto-columns:calc((100% - 50px)/6)}.ad-ingredient-product-track{grid-auto-columns:max(176px,calc((100% - 30px)/4))}.ad-ingredient-related-tile{font-size:15px}.ad-ingredient-section{font-size:17px}.ad-ingredient-detail .ad-ingredient-explore{width:max-content;max-width:100%;margin-left:auto;margin-right:auto}}
+
+/* 06.3.1 — Lưới archive Dụng cụ: giữ nguyên lưới Nguyên liệu và các module khác. */
+.ad-equipment-archive .ad-ingredient-tile-title{
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+    overflow:hidden;
+    overflow-wrap:anywhere;
+    max-width:100%;
+    line-height:1.25;
+    max-height:2.5em;
+}
+@media(max-width:799px){
+    .ad-equipment-archive .ad-ingredient-grid{
+        grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+}

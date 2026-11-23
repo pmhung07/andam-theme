@@ -27,7 +27,7 @@ function andam_seo_has_filter_query() {
 }
 
 /**
- * No-index private account page and generated filtering states.
+ * No-index private account page, meal-plan archive and generated filtering states.
  * This does NOT block the request or change URL/session behavior.
  * Do not add a conflicting robots.txt Disallow for these URLs:
  * search bots must be able to crawl the page to see noindex.
@@ -38,7 +38,7 @@ function andam_seo_robots_policy($robots) {
     }
 
     $is_private_page = is_page('ca-nhan');
-    $is_noindex_archive = is_post_type_archive(['equipment', 'meal_plan']);
+    $is_noindex_archive = is_post_type_archive('meal_plan');
 
     $is_filter_page = andam_seo_has_filter_query() && (
         is_front_page() ||
@@ -60,11 +60,11 @@ function andam_seo_robots_policy($robots) {
 add_filter('wp_robots', 'andam_seo_robots_policy', 20);
 
 /**
- * Rank Math sinh robots meta riêng. Đồng bộ chính sách noindex archive tại đây
- * mà không noindex các bài chi tiết của CPT equipment hoặc meal_plan.
+ * Rank Math sinh robots meta riêng. Chỉ noindex archive Thực đơn;
+ * archive Dụng cụ được phép index theo thiết lập SEO toàn site.
  */
 function andam_seo_rank_math_archive_robots($robots) {
-    if (!is_admin() && (is_post_type_archive('equipment') || is_post_type_archive('meal_plan'))) {
+    if (!is_admin() && is_post_type_archive('meal_plan')) {
         $robots['index'] = 'noindex';
         $robots['follow'] = 'follow';
     }
