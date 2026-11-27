@@ -4,7 +4,7 @@ defined('ABSPATH') || exit;
 get_header();
 $filters = andam_recipe_archive_parse_filters(wp_unslash($_GET));
 $archive_url = get_post_type_archive_link('recipe') ?: home_url('/');
-$ages = andam_recipe_archive_terms('age');
+$ages = andam_age_filter_groups('recipe');
 $meals = andam_recipe_archive_terms('meal');
 $textures = andam_recipe_archive_terms('texture');
 $groups = andam_recipe_archive_ingredient_groups();
@@ -15,10 +15,10 @@ global $wp_query;
         <fieldset class="ad-ra-age">
             <legend class="screen-reader-text">Tháng tuổi</legend>
             <div class="ad-ra-age-track">
-                <?php foreach ($ages as $term) : ?>
+                <?php foreach ($ages as $group) : ?>
                     <label class="ad-ra-age-option">
-                        <input type="checkbox" name="ad_age" value="<?php echo esc_attr((string) $term->term_id); ?>" <?php checked($filters['age'], (int) $term->term_id); ?>>
-                        <span><?php $icon = andam_recipe_archive_icon('term', $term->term_id); echo $icon ?: '<span class="ad-ra-age-calendar" aria-hidden="true">▦</span>'; ?><?php echo esc_html($term->name); ?></span>
+                        <input type="checkbox" name="ad_age" value="<?php echo esc_attr($group['key']); ?>" data-legacy-term-ids="<?php echo esc_attr(andam_age_filter_legacy_ids($group)); ?>" <?php checked($filters['age'], $group['key']); ?>>
+                        <span><?php $icon = andam_recipe_archive_icon('term', $group['icon_term_id']); echo $icon ?: '<span class="ad-ra-age-calendar" aria-hidden="true">▦</span>'; ?><?php echo esc_html($group['label']); ?></span>
                     </label>
                 <?php endforeach; ?>
             </div>

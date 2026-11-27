@@ -326,7 +326,7 @@ function andam_detail_session_filters($source) {
         ? andam_recipe_archive_parse_filters($source)
         : ['age' => 0, 'meal' => [], 'texture' => [], 'ingredients' => []];
     return [
-        'age' => !empty($parsed['age']) ? [(int) $parsed['age']] : [],
+        'age' => !empty($parsed['age']) ? andam_age_filter_term_ids($parsed['age'], 'recipe') : [],
         'meal' => array_values((array) ($parsed['meal'] ?? [])),
         'texture' => array_values((array) ($parsed['texture'] ?? [])),
         'ingredients' => array_values((array) ($parsed['ingredients'] ?? [])),
@@ -452,7 +452,7 @@ function andam_detail_render_suggestions($recipe_id, $filters, $session_mode = f
 /** Chuyển dữ liệu gợi ý sang cấu trúc mà card Trang Công thức đang dùng. */
 function andam_detail_as_archive_filters($filters) {
     return [
-        'age' => !empty($filters['age']) ? absint(reset($filters['age'])) : 0,
+        'age' => !empty($filters['age']) ? andam_age_filter_normalize(reset($filters['age']), 'recipe') : '',
         'meal' => array_values(array_map('absint', (array) ($filters['meal'] ?? []))),
         'texture' => array_values(array_map('absint', (array) ($filters['texture'] ?? []))),
         'ingredients' => array_values(array_map('absint', (array) ($filters['ingredients'] ?? []))),

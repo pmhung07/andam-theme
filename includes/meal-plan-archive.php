@@ -32,16 +32,9 @@ function andam_meal_archive_age_terms() {
 
 /** ID không hợp lệ không được mặc định trở thành "Tất cả". */
 function andam_meal_archive_requested_age($input) {
-    if (!is_array($input) || !array_key_exists('ad_age', $input)) return 0;
+    if (!is_array($input) || !array_key_exists('ad_age', $input)) return '';
     $raw = $input['ad_age'];
-    if (!is_scalar($raw)) return -1;
-    $raw = trim((string) $raw);
-    if ($raw === '') return 0;
-    if (!ctype_digit($raw) || (int) $raw < 1) return -1;
-    $id = absint($raw);
-    $taxonomy = andam_meal_archive_age_taxonomy();
-    if (!$taxonomy || !term_exists($id, $taxonomy)) return -1;
-    return $id;
+    return andam_age_filter_normalize($raw, 'meal_plan');
 }
 
 function andam_meal_archive_requested_page($input) {
@@ -59,15 +52,21 @@ function andam_meal_archive_query($age, $page) {
         'order' => 'DESC',
         'ignore_sticky_posts' => true,
     ];
-    if ($age === -1) {
+    if ($age === 'invalid') {
         $args['post__in'] = [0];
-    } elseif ($age > 0) {
-        $args['tax_query'] = [[
-            'taxonomy' => andam_meal_archive_age_taxonomy(),
-            'field' => 'term_id',
-            'terms' => [$age],
-            'include_children' => false,
-        ]];
+    } elseif ($age !== '') {
+        $ids = andam_age_filter_term_ids($age, 'meal_plan');
+        if (!$ids) {
+            $args['post__in'] = [0];
+        } else {
+            $args['tax_query'] = [[
+                'taxonomy' => andam_meal_archive_age_taxonomy(),
+                'field' => 'term_id',
+                'terms' => $ids,
+                'operator' => 'IN',
+                'include_children' => false,
+            ]];
+        }
     }
     return new WP_Query($args);
 }
@@ -144,7 +143,7 @@ function andam_meal_archive_render_card($post_id) {
             <?php if ($ages) : ?>
                 <div class="ad-meal-archive-meta" aria-label="Tháng tuổi phù hợp">
                     <?php foreach ($ages as $term) :
-                        $active = $selected_age > 0 && $selected_age === (int) $term->term_id;
+                        $active = in_array((int) $term->term_id, andam_age_filter_term_ids($selected_age, 'meal_plan'), true);
                     ?>
                         <span class="ad-meal-archive-age<?php echo $active ? ' is-active' : ''; ?>">
                             <?php echo andam_meal_archive_age_icon((int) $term->term_id); ?>

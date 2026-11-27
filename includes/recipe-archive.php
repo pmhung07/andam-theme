@@ -34,7 +34,7 @@ function andam_recipe_archive_parse_filters($source) {
     $age = $source['ad_age'] ?? 0;
     if (is_array($age)) $age = reset($age);
     return [
-        'age' => is_scalar($age) ? absint($age) : 0,
+        'age' => andam_age_filter_normalize($age, 'recipe'),
         // Accept original single-value URL and new multiple-value URL.
         'meal' => andam_recipe_archive_unique_ids($source['ad_meal'] ?? [], 20),
         'texture' => andam_recipe_archive_unique_ids($source['ad_texture'] ?? [], 20),
@@ -51,8 +51,11 @@ function andam_recipe_archive_query_constraints($filters) {
     $args = [];
     $tax_query = ['relation' => 'AND'];
     foreach (['age', 'meal', 'texture'] as $kind) {
-        $ids = $kind === 'age' ? array_filter([(int) $filters['age']]) : $filters[$kind];
-        if (!$ids) continue;
+        $ids = $kind === 'age' ? andam_age_filter_term_ids($filters['age'], 'recipe') : $filters[$kind];
+        if (!$ids) {
+            if ($kind === 'age' && $filters['age']) return ['post__in' => [0]];
+            continue;
+        }
         $taxonomy = andam_recipe_archive_taxonomy($kind);
         if (!$taxonomy) return ['post__in' => [0]];
         foreach ($ids as $id) {
@@ -164,7 +167,12 @@ function andam_recipe_archive_selected_chips($filters) {
     foreach (['age', 'meal', 'texture'] as $kind) {
         $taxonomy = andam_recipe_archive_taxonomy($kind);
         if (!$taxonomy) continue;
-        $ids = $kind === 'age' ? array_filter([$filters['age']]) : $filters[$kind];
+        $ids = $kind === 'age' ? [] : $filters[$kind];
+        if ($kind === 'age' && !empty($filters['age'])) {
+            $groups = andam_age_filter_groups('recipe');
+            $group = $groups[$filters['age']] ?? null;
+            if ($group) $chips[] = ['type' => 'age', 'id' => $group['key'], 'label' => $group['label']];
+        }
         foreach ($ids as $id) {
             $term = get_term($id, $taxonomy);
             if ($term && !is_wp_error($term)) $chips[] = ['type' => $kind, 'id' => (int) $id, 'label' => $term->name];
@@ -254,7 +262,7 @@ function andam_recipe_archive_render_results($query, $filters, $archive_url, $pa
     <div class="ad-ra-selected" aria-label="Bộ lọc đang áp dụng">
         <?php foreach (andam_recipe_archive_selected_chips($filters) as $chip) : ?>
             <button type="button" class="ad-ra-selected-chip" data-remove-kind="<?php echo esc_attr($chip['type']); ?>" data-remove-id="<?php echo esc_attr((string) $chip['id']); ?>">
-                <?php echo andam_recipe_archive_icon($chip['type'] === 'ingredients' ? 'post' : 'term', $chip['id']); ?><?php echo esc_html($chip['label']); ?><span aria-hidden="true">×</span>
+                <?php echo $chip['type'] === 'age' ? andam_recipe_archive_icon('term', (andam_age_filter_groups('recipe')[$chip['id']]['icon_term_id'] ?? 0)) : andam_recipe_archive_icon($chip['type'] === 'ingredients' ? 'post' : 'term', $chip['id']); ?><?php echo esc_html($chip['label']); ?><span aria-hidden="true">×</span>
                 <span class="screen-reader-text">Bỏ tiêu chí <?php echo esc_html($chip['label']); ?></span>
             </button>
         <?php endforeach; ?>

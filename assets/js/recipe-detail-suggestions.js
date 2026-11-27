@@ -18,7 +18,7 @@
     const raw = new URLSearchParams(stored);
     const filters = new URLSearchParams();
     const age = raw.get('ad_age');
-    if (age && /^[1-9]\d*$/.test(age)) {
+    if (age && (/^[1-9]\d*$/.test(age) || /^age-(?:6|7|8|9|10-11)$/.test(age))) {
         filters.set('ad_age', age);
     }
 

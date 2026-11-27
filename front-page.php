@@ -3,7 +3,7 @@
 defined('ABSPATH') || exit;
 get_header();
 $filters = andam_home_parse_filters(wp_unslash($_GET));
-$ages = andam_home_terms('age');
+$ages = andam_age_filter_groups('recipe');
 $ingredients = andam_home_ingredients();
 $selected_ingredients = $filters['ingredients'];
 $recipe_archive = andam_layout_archive_url('recipe');
@@ -12,7 +12,7 @@ $equipment_archive = andam_layout_archive_url('equipment');
 $prep_url = function_exists('andam_prep_page_url') ? andam_prep_page_url() : '';
 $ingredient_archive = andam_layout_archive_url('ingredient');
 $knowledge_archive = andam_layout_archive_url('knowledge');
-$meal_ages = andam_layout_meal_age_terms();
+$meal_ages = andam_age_filter_groups('meal_plan');
 $featured_knowledge = andam_layout_featured_knowledge();
 $preparation_cards = [
     ['title' => 'DỤNG CỤ', 'subtitle' => 'HỖ TRỢ', 'icon' => 'spoon', 'key' => 'prep_spoon', 'url' => ($prep_url ? add_query_arg('ad_prep','eat',$prep_url) : '')],
@@ -30,12 +30,12 @@ $preparation_cards = [
         <fieldset class="ad-home-chip-group">
             <legend class="screen-reader-text">Lọc theo tháng tuổi</legend>
             <div class="ad-home-chip-track ad-home-age-track" aria-label="Chọn tháng tuổi">
-                <?php foreach ($ages as $term) : ?>
+                <?php foreach ($ages as $group) : ?>
                     <label class="ad-home-chip ad-home-age-chip">
-                        <input type="checkbox" name="ad_age" value="<?php echo esc_attr((string)$term->term_id); ?>" <?php checked((int)$filters['age'], (int)$term->term_id); ?>>
+                        <input type="checkbox" name="ad_age" value="<?php echo esc_attr($group['key']); ?>" data-legacy-term-ids="<?php echo esc_attr(andam_age_filter_legacy_ids($group)); ?>" <?php checked($filters['age'], $group['key']); ?>>
                         <span class="ad-home-chip-label">
-                            <span class="ad-home-chip-icon" aria-hidden="true"><?php echo function_exists('andam_entity_term_icon_id') && andam_entity_term_icon_id($term->term_id) ? andam_polish_image(andam_entity_term_icon_id($term->term_id), 'ad-age-term-icon') : andam_ui_icon('calendar'); ?></span>
-                            <span class="ad-home-chip-text"><?php echo esc_html($term->name); ?></span>
+                            <span class="ad-home-chip-icon" aria-hidden="true"><?php echo function_exists('andam_entity_term_icon_id') && andam_entity_term_icon_id($group['icon_term_id']) ? andam_polish_image(andam_entity_term_icon_id($group['icon_term_id']), 'ad-age-term-icon') : andam_ui_icon('calendar'); ?></span>
+                            <span class="ad-home-chip-text"><?php echo esc_html($group['label']); ?></span>
                         </span>
                     </label>
                 <?php endforeach; ?>
@@ -79,13 +79,13 @@ $preparation_cards = [
     <p class="ad-home-section-description">Tham khảo những thực đơn được chọn lọc theo từng giai đoạn ăn dặm của bé.</p>
     <?php if ($meal_ages) : ?>
         <div class="ad-home-meal-grid">
-            <?php foreach ($meal_ages as $term) : ?>
-                <?php $url = $meal_archive ? add_query_arg('ad_age', (int)$term->term_id, $meal_archive) : ''; ?>
+            <?php foreach ($meal_ages as $group) : ?>
+                <?php $url = $meal_archive ? add_query_arg('ad_age', $group['key'], $meal_archive) : ''; ?>
                 <?php if ($url) : ?><a class="ad-home-meal-tile" href="<?php echo esc_url($url); ?>">
                 <?php else : ?><div class="ad-home-meal-tile" aria-disabled="true">
                 <?php endif; ?>
-                    <span class="ad-home-meal-icon" aria-hidden="true"><?php echo function_exists('andam_entity_term_icon_id') && andam_entity_term_icon_id($term->term_id) ? andam_polish_image(andam_entity_term_icon_id($term->term_id), 'ad-age-term-icon') : andam_ui_icon('calendar'); ?></span>
-                    <span class="ad-home-meal-label"><?php echo esc_html($term->name); ?></span>
+                    <span class="ad-home-meal-icon" aria-hidden="true"><?php echo function_exists('andam_entity_term_icon_id') && andam_entity_term_icon_id($group['icon_term_id']) ? andam_polish_image(andam_entity_term_icon_id($group['icon_term_id']), 'ad-age-term-icon') : andam_ui_icon('calendar'); ?></span>
+                    <span class="ad-home-meal-label"><?php echo esc_html($group['label']); ?></span>
                 <?php echo $url ? '</a>' : '</div>'; ?>
             <?php endforeach; ?>
         </div>

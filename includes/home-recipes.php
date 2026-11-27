@@ -29,7 +29,7 @@ function andam_home_parse_filters($source) {
     $source = is_array($source) ? $source : [];
     $raw_age = $source['ad_age'] ?? 0;
     if (is_array($raw_age)) $raw_age = reset($raw_age);
-    $age = is_scalar($raw_age) ? absint($raw_age) : 0;
+    $age = andam_age_filter_normalize($raw_age, 'recipe');
     $raw = $source['ad_ingredients'] ?? [];
     if (is_string($raw)) $raw = explode(',', $raw);
     if (!is_array($raw)) $raw = [];
@@ -67,8 +67,9 @@ function andam_home_query_recipes($filters) {
     }
     if (!empty($filters['age'])) {
         $tax = andam_home_taxonomy('age');
-        if (!$tax || !term_exists($filters['age'], $tax)) return null;
-        $args['tax_query'] = [[ 'taxonomy' => $tax, 'field' => 'term_id', 'terms' => [$filters['age']], 'include_children' => false ]];
+         $ids = andam_age_filter_term_ids($filters['age'], 'recipe');
+        if (!$tax || !$ids) return null;
+        $args['tax_query'] = [[ 'taxonomy' => $tax, 'field' => 'term_id', 'terms' => $ids, 'operator' => 'IN', 'include_children' => false ]];
     }
     if (!empty($filters['ingredients'])) {
         if (!function_exists('andam_db_table_names')) return null;
@@ -95,7 +96,7 @@ function andam_home_card_age_term($post_id, $selected_age = 0) {
     if (!$terms || is_wp_error($terms)) return null;
     if ($selected_age) {
         foreach ($terms as $term) {
-            if ((int) $term->term_id === (int) $selected_age) return $term;
+            if (in_array((int) $term->term_id, andam_age_filter_term_ids($selected_age, 'recipe'), true)) return $term;
         }
     }
     usort($terms, function ($a, $b) {
@@ -252,8 +253,13 @@ function andam_home_summary_filters_from_request() {
             $incoming = is_array($data[$key]) ? $data[$key] : [$data[$key]];
             foreach (array_slice($incoming, 0, 30) as $item) {
                 if (!is_scalar($item)) continue;
-                $id = absint($item);
-                if ($id && !in_array($id, $values, true)) $values[] = $id;
+                if ($kind === 'age') {
+                    $key = andam_age_filter_normalize($item, 'recipe');
+                    if ($key && $key !== 'invalid' && !in_array($key, $values, true)) $values[] = $key;
+                } else {
+                    $id = absint($item);
+                    if ($id && !in_array($id, $values, true)) $values[] = $id;
+                }
             }
         }
         $result[$kind] = $kind === 'age' ? array_slice($values, 0, 1) : $values;
@@ -268,7 +274,13 @@ function andam_home_summary_html($full) {
         foreach ($full[$kind] ?? [] as $id) {
             $name = '';
             $icon_id = 0;
-            if ($kind === 'ingredients') {
+            if ($kind === 'age') {
+                $groups = andam_age_filter_groups('recipe');
+                $group = $groups[$id] ?? null;
+                if (!$group) continue;
+                $name = $group['label'];
+                if (function_exists('andam_entity_term_icon_id')) $icon_id = andam_entity_term_icon_id($group['icon_term_id']);
+            } elseif ($kind === 'ingredients') {
                 if (get_post_type($id) !== 'ingredient' || get_post_status($id) !== 'publish') continue;
                 $name = get_the_title($id);
                 if (function_exists('andam_entity_post_icon_id')) $icon_id = andam_entity_post_icon_id($id);

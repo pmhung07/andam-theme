@@ -6,7 +6,7 @@ $archive_url = get_post_type_archive_link('meal_plan') ?: home_url('/');
 $input = wp_unslash($_GET);
 $age = andam_meal_archive_requested_age($input);
 $page = andam_meal_archive_requested_page($input);
-$ages = andam_meal_archive_age_terms();
+$ages = andam_age_filter_groups('meal_plan');
 $query = andam_meal_archive_query($age, $page);
 ?>
 <section class="ad-meal-archive" aria-labelledby="ad-meal-archive-heading">
@@ -14,14 +14,14 @@ $query = andam_meal_archive_query($age, $page);
     <p class="ad-meal-archive-intro">Tham khảo những thực đơn được chọn lọc theo từng giai đoạn ăn dặm của bé.</p>
 
     <nav class="ad-meal-archive-ages" aria-label="Chọn tháng tuổi thực đơn">
-        <a href="<?php echo esc_url($archive_url); ?>" <?php if ($age === 0) echo 'aria-current="page"'; ?>>Tất cả</a>
-        <?php foreach ($ages as $term) :
-            $id = (int) $term->term_id;
-            $url = add_query_arg('ad_age', $id, $archive_url);
+        <a href="<?php echo esc_url($archive_url); ?>" <?php if ($age === '') echo 'aria-current="page"'; ?>>Tất cả</a>
+        <?php foreach ($ages as $group) :
+            $key = $group['key'];
+            $url = add_query_arg('ad_age', $key, $archive_url);
             ?>
-            <a href="<?php echo esc_url($url); ?>" <?php if ($age === $id) echo 'aria-current="page"'; ?>>
+            <a href="<?php echo esc_url($url); ?>" <?php if ($age === $key) echo 'aria-current="page"'; ?>>
                 <?php if (function_exists('andam_ui_icon')) echo andam_ui_icon('calendar'); ?>
-                <?php echo esc_html($term->name); ?>
+                <?php echo esc_html($group['label']); ?>
             </a>
         <?php endforeach; ?>
     </nav>
@@ -37,7 +37,7 @@ $query = andam_meal_archive_query($age, $page);
             <nav class="ad-meal-archive-pages" aria-label="Phân trang thực đơn">
                 <?php for ($number = 1; $number <= min(50, (int) $query->max_num_pages); $number++) :
                     $args = ['ad_mpage' => $number];
-                    if ($age > 0) $args['ad_age'] = $age;
+                    if ($age !== '' && $age !== 'invalid') $args['ad_age'] = $age;
                     $url = add_query_arg($args, $archive_url);
                     ?>
                     <a href="<?php echo esc_url($url); ?>" <?php if ($number === $page) echo 'aria-current="page"'; ?>><?php echo esc_html((string) $number); ?></a>

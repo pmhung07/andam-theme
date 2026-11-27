@@ -32,10 +32,18 @@
         const ingredientInputs = () => Array.from(form.querySelectorAll('input[name="ad_ingredients[]"]'));
         const carousel = () => results.querySelector('.ad-home-carousel');
 
+        function canonicalAge(value) {
+            if (!value) return '';
+            const match = ageInputs().find((input) => input.value === value ||
+                (input.dataset.legacyTermIds || '').split(',').includes(value));
+            return match ? match.value : '';
+        }
+
         function normalize(params) {
             const clean = new URLSearchParams();
             const age = params.get('ad_age');
-            if (age && /^\d+$/.test(age) && Number(age) > 0) clean.set('ad_age', age);
+            const validAge = canonicalAge(age);
+            if (validAge) clean.set('ad_age', validAge);
             [['ad_meal[]', 'ad_meal'], ['ad_texture[]', 'ad_texture'], ['ad_ingredients[]', 'ad_ingredients']]
                 .forEach(([canonical, legacy]) => {
                     const selected = new Set([...params.getAll(canonical), ...params.getAll(legacy)]);
@@ -73,7 +81,7 @@
         }
 
         function setVisible(params) {
-            const age = params.get('ad_age');
+            const age = canonicalAge(params.get('ad_age'));
             ageInputs().forEach((input) => { input.checked = input.value === age; });
             const selected = new Set([...params.getAll('ad_ingredients[]'), ...params.getAll('ad_ingredients')]);
             ingredientInputs().forEach((input) => { input.checked = selected.has(input.value); });

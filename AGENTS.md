@@ -52,3 +52,10 @@ Nguồn chuẩn: mã hiện hành; kiểm tra plugin Core cùng phiên bản khi
 - Accordion Trang Chuẩn bị chỉ hiển thị Excerpt biên tập thủ công (`post_excerpt`), nối dấu `…` và liên kết “Xem chi tiết” bằng permalink hiện tại; không render toàn bộ `post_content`. Không ảnh hưởng danh sách Kiến thức và sản phẩm Affiliate gắn bên dưới.
 - `equipment` dùng template `singular.php` cùng lớp `.ad-detail-richtext` và enqueue `content-design.css` để thống nhất nhịp H2/H3, p, line-height 1.25, margin p 5px. Giữ template chung cho các CPT khác.
 - `.ad-knowledge-list` ở archive và taxonomy một cột trên mọi breakpoint; giữ card và logic AJAX/pagination hiện hành.
+
+## 06.5 — Age Filter Groups (27/11/2026)
+- `includes/age-filter-groups.php` is the single source of truth for visible age groups. Stable URL/Session keys `age-6`, `age-7`, `age-8`, `age-9`, `age-10-11`; labels are display-only. Group members are resolved from `age_month` term slugs, never hard-coded term IDs, because Local and Production IDs may differ.
+- `age-10-11` maps to existing `10-thang` OR `11-thang`. Do not rename/remove terms, infer suitability, auto-tag recipe/meal_plan, change their single-page age labels, or create a new taxonomy. UI has five choices; all current age data stays granular.
+- Common mapping is used by Home quick filter, Recipe archive (initial GET, AJAX, selected chips, pagination), Home session summary, Home meal tiles, Meal-plan archive, and Recipe-detail session suggestions. The sessionStorage key remains `andam_recipe_filters_v1`; numeric term IDs from old browser sessions/links are accepted and normalized to the new group key. Unknown nonempty age values return no results instead of silently showing all.
+- If one mapped term is missing, suppress that group; never show partial 10–11 queries. Confirm slugs on Production before deploy: `6-thang`, `7-thang`, `8-thang`, `9-thang`, `10-thang`, `11-thang`.
+- Future 12–17 or 18–23 groups should be added by extending the configuration *after* deciding the data granularity. Avoid overlapping labels and altering the existing taxonomy as a side effect of UI changes.

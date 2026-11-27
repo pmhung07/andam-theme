@@ -28,8 +28,15 @@
         return params;
     }
 
+    function canonicalAge(value) {
+        if (!value) return '';
+        const group = ages().find((input) => input.value === value ||
+            (input.dataset.legacyTermIds || '').split(',').includes(value));
+        return group ? group.value : '';
+    }
+
     function setFromParams(params) {
-        const age = params.get('ad_age');
+        const age = canonicalAge(params.get('ad_age'));
         ages().forEach((input) => { input.checked = input.value === age; });
         ['ad_meal[]', 'ad_texture[]', 'ad_ingredients[]'].forEach((name) => {
             const legacyName = name.slice(0, -2);
