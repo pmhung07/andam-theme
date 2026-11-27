@@ -51,6 +51,7 @@ body { font-size: 15px; color: #000; }
 .ad-home-popover-chip img { width: 23px; height: 23px; object-fit: contain; }
 /* Ô chọn tháng Thực đơn: đều cột, gọn, icon góc trên trái, chữ căn giữa. */
 .ad-home-meal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ad-home-meal-tile--wide { grid-column: span 2; }
 .ad-home-meal-tile { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; width: 100%; aspect-ratio: 1 / 1; min-height: 0; padding: 8px; background: #f4f4f4; border-radius: 14px; text-align: center; }
 .ad-home-meal-icon { position: absolute; top: 11px; left: 11px; display: inline-flex; padding: 0 !important; }
 .ad-home-meal-icon svg, .ad-home-meal-icon img { width: 22px; height: 22px; object-fit: contain; }
@@ -93,6 +94,7 @@ body { font-size: 15px; color: #000; }
     .ad-home-carousel-arrow { display: none !important; }
     .ad-home-recipe-info h3 { font-size: 15px; }
     .ad-home-meal-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .ad-home-meal-tile--wide { grid-column: auto; }
     .ad-home-meal-tile { aspect-ratio: 1 / 1; }
     .ad-home-preparation-card { min-height: 200px; }
     .ad-home-preparation-icon img.ad-custom-preparation-icon { width: 78px; height: 78px; }

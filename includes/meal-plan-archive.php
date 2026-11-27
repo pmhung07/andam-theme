@@ -121,6 +121,7 @@ function andam_meal_archive_render_card($post_id) {
     $url = get_permalink($post_id);
     $title = get_the_title($post_id);
     $ages = andam_meal_archive_post_ages($post_id);
+    $display_ages = andam_age_display_items($ages);
     $days = andam_meal_archive_days_count($post_id);
     $selected_age = andam_meal_archive_requested_age(wp_unslash($_GET));
     ?>
@@ -140,14 +141,14 @@ function andam_meal_archive_render_card($post_id) {
                     <span><?php echo esc_html(sprintf('Thực đơn %d ngày', $days)); ?></span>
                 </p>
             <?php endif; ?>
-            <?php if ($ages) : ?>
+            <?php if ($display_ages) : ?>
                 <div class="ad-meal-archive-meta" aria-label="Tháng tuổi phù hợp">
-                    <?php foreach ($ages as $term) :
-                        $active = in_array((int) $term->term_id, andam_age_filter_term_ids($selected_age, 'meal_plan'), true);
+                    <?php foreach ($display_ages as $age_item) :
+                        $active = in_array((int) $age_item['term_id'], andam_age_filter_term_ids($selected_age, 'meal_plan'), true);
                     ?>
                         <span class="ad-meal-archive-age<?php echo $active ? ' is-active' : ''; ?>">
-                            <?php echo andam_meal_archive_age_icon((int) $term->term_id); ?>
-                            <?php echo esc_html($term->name); ?>
+                            <?php echo andam_meal_archive_age_icon((int) $age_item['term_id']); ?>
+                            <?php echo esc_html($age_item['label']); ?>
                         </span>
                     <?php endforeach; ?>
                 </div>

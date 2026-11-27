@@ -15,7 +15,7 @@ while (have_posts()) : the_post();
             <h1><?php the_title(); ?></h1>
             <div class="ad-meal-detail-meta">
                 <span><?php echo andam_meal_detail_icon('duration','calendar'); ?><?php echo esc_html(sprintf('Thực đơn %d ngày', count($days))); ?></span>
-                <?php if ($ages) : ?><span><?php echo function_exists('andam_ui_icon') ? andam_ui_icon('calendar') : '▦'; ?><?php echo esc_html('Dành cho bé ' . implode(', ', array_map(static function($t){ return $t->name; }, $ages))); ?></span><?php endif; ?>
+                <?php if ($ages) : ?><span><?php echo function_exists('andam_ui_icon') ? andam_ui_icon('calendar') : '▦'; ?><?php echo esc_html('Dành cho bé ' . implode(', ', andam_age_display_labels($ages))); ?></span><?php endif; ?>
             </div>
             <div class="ad-meal-detail-actions" aria-label="Tương tác Thực đơn">
                 <button type="button" class="ad-meal-bookmark" data-andam-meal-bookmark

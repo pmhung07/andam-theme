@@ -110,7 +110,11 @@ function andam_home_card_age_term($post_id, $selected_age = 0) {
 }
 function andam_home_card_age($post_id, $selected_age = 0) {
     $term = andam_home_card_age_term($post_id, $selected_age);
-    return $term ? $term->name : '';
+    if (!$term) return '';
+    $tax = andam_home_taxonomy('age');
+    $terms = $tax ? get_the_terms($post_id, $tax) : [];
+    $labels = andam_age_display_labels($terms);
+    return in_array('10 - 11 tháng', $labels, true) && in_array($term->slug, ['10-thang', '11-thang'], true) ? '10 - 11 tháng' : $term->name;
 }
 function andam_home_card_ingredients($recipe_id) {
     if (!function_exists('andam_db_table_names')) return [];
@@ -127,7 +131,7 @@ function andam_home_render_card($post_id, $filters) {
     $title = get_the_title($post_id);
     $url = get_permalink($post_id);
     $age_term = andam_home_card_age_term($post_id, $filters['age'] ?? 0);
-    $age = $age_term ? $age_term->name : '';
+    $age = andam_home_card_age($post_id, $filters['age'] ?? 0);
     $ingredients = andam_home_card_ingredients($post_id);
     $first = $ingredients[0] ?? null;
     $extra = max(0, count($ingredients) - 1);

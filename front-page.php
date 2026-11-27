@@ -81,8 +81,8 @@ $preparation_cards = [
         <div class="ad-home-meal-grid">
             <?php foreach ($meal_ages as $group) : ?>
                 <?php $url = $meal_archive ? add_query_arg('ad_age', $group['key'], $meal_archive) : ''; ?>
-                <?php if ($url) : ?><a class="ad-home-meal-tile" href="<?php echo esc_url($url); ?>">
-                <?php else : ?><div class="ad-home-meal-tile" aria-disabled="true">
+                <?php if ($url) : ?><a class="ad-home-meal-tile<?php echo $group['key'] === 'age-10-11' ? ' ad-home-meal-tile--wide' : ''; ?>" href="<?php echo esc_url($url); ?>">
+                <?php else : ?><div class="ad-home-meal-tile<?php echo $group['key'] === 'age-10-11' ? ' ad-home-meal-tile--wide' : ''; ?>" aria-disabled="true">
                 <?php endif; ?>
                     <span class="ad-home-meal-icon" aria-hidden="true"><?php echo function_exists('andam_entity_term_icon_id') && andam_entity_term_icon_id($group['icon_term_id']) ? andam_polish_image(andam_entity_term_icon_id($group['icon_term_id']), 'ad-age-term-icon') : andam_ui_icon('calendar'); ?></span>
                     <span class="ad-home-meal-label"><?php echo esc_html($group['label']); ?></span>

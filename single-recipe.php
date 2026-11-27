@@ -86,7 +86,7 @@ while (have_posts()) :
                         <?php foreach ($meta as $kind => $data) :
                             $terms = andam_detail_terms($recipe_id, $kind);
                             if (!$terms) continue;
-                            $labels = array_map(static function ($term) { return $term->name; }, $terms);
+                            $labels = $kind === 'age' ? andam_age_display_labels($terms) : array_map(static function ($term) { return $term->name; }, $terms);
                             ?>
                             <div class="ad-detail-meta-row">
                                 <?php echo andam_detail_meta_icon($data['icon'], $data['fallback']); ?>

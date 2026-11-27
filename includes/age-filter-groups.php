@@ -19,7 +19,7 @@ function andam_age_filter_config() {
         'age-7'     => ['label' => '7 tháng',     'slugs' => ['7-thang']],
         'age-8'     => ['label' => '8 tháng',     'slugs' => ['8-thang']],
         'age-9'     => ['label' => '9 tháng',     'slugs' => ['9-thang']],
-        'age-10-11' => ['label' => '10–11 tháng', 'slugs' => ['10-thang', '11-thang']],
+        'age-10-11' => ['label' => '10 - 11 tháng', 'slugs' => ['10-thang', '11-thang']],
     ];
 }
 
@@ -70,4 +70,37 @@ function andam_age_filter_term_ids($key, $post_type = 'recipe') {
 
 function andam_age_filter_legacy_ids($group) {
     return implode(',', $group['term_ids']);
+}
+
+/**
+ * Nhãn tuổi cho bài viết: chỉ gộp khi CẢ tháng 10 và tháng 11 cùng được gắn.
+ * Không sửa term, không suy diễn món chỉ gắn một tháng thành cả nhóm.
+ * Dùng slug (không dùng tên hiển thị hoặc term_id hardcode).
+ * Trả mỗi mục gồm label và term_id để tái dùng icon gốc.
+ */
+function andam_age_display_items($terms) {
+    if (!is_array($terms) || !$terms) return [];
+    $slugs = [];
+    foreach ($terms as $term) {
+        if (is_object($term) && isset($term->slug)) $slugs[(string) $term->slug] = true;
+    }
+    $combine = isset($slugs['10-thang'], $slugs['11-thang']);
+    $items = [];
+    $combined = false;
+    foreach ($terms as $term) {
+        if (!is_object($term) || !isset($term->slug, $term->name, $term->term_id)) continue;
+        if ($combine && in_array($term->slug, ['10-thang', '11-thang'], true)) {
+            if (!$combined) {
+                $items[] = ['label' => '10 - 11 tháng', 'term_id' => (int) $term->term_id];
+                $combined = true;
+            }
+            continue;
+        }
+        $items[] = ['label' => $term->name, 'term_id' => (int) $term->term_id];
+    }
+    return $items;
+}
+
+function andam_age_display_labels($terms) {
+    return array_column(andam_age_display_items($terms), 'label');
 }

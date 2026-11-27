@@ -220,7 +220,7 @@ function andam_recipe_archive_render_card($post_id, $filters) {
                 <?php foreach (['age' => ['recipe_meta_age', '▦'], 'meal' => ['recipe_meta_meal', '◷'], 'texture' => ['recipe_meta_texture', '≋']] as $kind => $icon_settings) :
                     $terms = $term_groups[$kind];
                     if (!$terms || is_wp_error($terms)) continue;
-                    $labels = array_map(static function ($term) { return $term->name; }, $terms); ?>
+                    $labels = $kind === 'age' ? andam_age_display_labels($terms) : array_map(static function ($term) { return $term->name; }, $terms); ?>
                     <p><?php echo andam_recipe_archive_fixed_icon($icon_settings[0], $icon_settings[1]); ?><span><?php echo esc_html(implode(', ', $labels)); ?></span></p>
                 <?php endforeach; ?>
             </div>
