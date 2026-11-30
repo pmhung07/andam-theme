@@ -77,7 +77,7 @@ while (have_posts()) :
                             <?php if ($video_url) : ?>
                                 <button type="button" class="ad-detail-play" data-ad-video-open
                                     aria-label="Xem video hướng dẫn Công thức">
-                                    <span aria-hidden="true">▶</span>
+                                    <svg class="ad-detail-play-triangle" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5L20 12 7 19.5Z" fill="currentColor"/></svg>
                                 </button>
                             <?php endif; ?>
                         </figure>

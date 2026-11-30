@@ -6,7 +6,8 @@
   color: #000;
   min-width: 0;
   max-width: 100%;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) p {
   margin: 0 0 5px;
@@ -61,9 +62,9 @@
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) .ad-content-note > :last-child {margin-bottom:0}
 /* Native WP Table block supplies the scroll wrapper; raw HTML table can wrap text. */
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) .wp-block-table {overflow-x:auto;margin-inline:0}
-:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) table {width:100%;max-width:100%;border-collapse:collapse;font-size:14px;line-height:1.25;table-layout:fixed}
-:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) .wp-block-table table {width:100%;table-layout:auto;min-width:0;max-width:none}
-:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) :is(th,td) {border:1px solid #dedede;padding:8px;text-align:start;vertical-align:top;overflow-wrap:anywhere}
+:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) table {width:100%;max-width:100%;border-collapse:collapse;font-size:14px;line-height:1.25;table-layout:auto}
+:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) .wp-block-table table {width:100%;table-layout:auto;min-width:max-content;max-width:none}
+:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) :is(th,td) {border:1px solid #dedede;padding:8px;text-align:start;vertical-align:top;overflow-wrap:normal;word-break:normal}
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) th {background:#f4f4f4;font-weight:700}
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) .ad-content-table-wide table {min-width:560px}
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) :is(iframe,video,embed,object) {max-width:100%}
@@ -72,3 +73,7 @@
 @media(min-width:800px) {
   :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) {font-size:17px}
 }
+
+/* 06.6 — Do not break individual Latin words (Protein etc.) inside table cells. */
+:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext,.ad-article-content) :is(th,td) {word-break:normal;overflow-wrap:normal;hyphens:none;}
+:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) .wp-block-table {max-width:100%;overflow-x:auto;}

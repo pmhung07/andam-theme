@@ -21,7 +21,7 @@
     --ad-font-button: "Nunito Sans", Arial, sans-serif;
     --ad-font-heading: "Nunito Sans", Arial, sans-serif;
 
-    --ad-container: 1160px;
+    --ad-container: 768px;
 }
 
 html {
@@ -405,69 +405,33 @@ a.ad-home-meal-tile:hover {
     opacity: .65;
 }
 
-/* ===== Preparation cards ===== */
-
-.ad-home-preparation-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-}
-
-.ad-home-preparation-card {
-    min-width: 0;
-    min-height: 155px;
-    padding: 13px 7px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    border-radius: 14px;
-    background: var(--ad-chip-bg);
-    color: #000000;
-    text-align: center;
-    text-decoration: none;
-}
-
-.ad-home-preparation-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: 1;
-    width: 100%;
-}
-
-.ad-home-preparation-icon svg {
-    width: 52px;
-    height: 52px;
-    stroke: #000000;
-    stroke-width: 1.25;
-}
-
-.ad-home-preparation-title {
-    display: block;
-    font-family: var(--ad-font-heading);
-    font-stretch: 75%;
-    font-size: 15px;
-    font-weight: 800;
-    line-height: 1.4;
-    color: #000000;
-}
-
-.ad-home-preparation-title > span {
-    display: block;
-}
-
-a.ad-home-preparation-card:hover {
-    background: #ebebeb;
-    color: #000000;
-    text-decoration: none;
-}
-
-.ad-home-preparation-card[aria-disabled="true"] {
-    cursor: default;
-}
-
+/* ===== 06.6 Preparation cards — same checklist as preparation page ===== */
+.ad-home-preparation-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:24px;}
+.ad-home-preparation-card {min-width:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 16px 25px;border-radius:16px;background:#f4f4f4;color:#000;text-align:center;}
+.ad-home-preparation-icon {display:flex;align-items:center;justify-content:center;width:70px;height:70px;flex:none;}
+.ad-home-preparation-icon svg {width:62px;height:62px;stroke:#333;stroke-width:1.25;}
+.ad-home-preparation-icon img.ad-custom-preparation-icon {width:66px;height:66px;object-fit:contain;}
+.ad-home-preparation-title {margin:0;font:800 21px/1.25 var(--ad-font-body);}
+.ad-home-preparation-description {margin:0 0 14px;font:400 16px/1.35 var(--ad-font-body);max-width:520px;}
+.ad-home-preparation-items {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;max-width:540px;}
+.ad-home-preparation-item,.ad-home-preparation-more-tile {display:flex;min-width:0;min-height:90px;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 3px;border-radius:12px;background:#fff;text-decoration:none;color:#000;}
+.ad-home-preparation-item-icon {display:flex;align-items:center;justify-content:center;width:46px;height:44px;}
+.ad-home-preparation-item-icon img {width:100%;height:100%;object-fit:contain;}
+.ad-home-preparation-item-name {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;font:500 11px/1.25 var(--ad-font-body);overflow-wrap:break-word;}
+.ad-home-preparation-more-tile {gap:1px;color:#2680aa;font:500 10px/1.2 var(--ad-font-body);}
+.ad-home-preparation-more-tile>span:first-child {font-size:16px;font-weight:800;letter-spacing:2px;line-height:1;}
+.ad-home-preparation-more-tile>span:not(:first-child){display:block;}
+.ad-home-preparation-item:hover,.ad-home-preparation-more-tile:hover {background:#fbfbed;text-decoration:none;}
+/* ===== Home guide for new parents ===== */
+.ad-home-new-parent {display:grid;grid-template-columns:46px minmax(0,1fr);align-items:start;gap:12px;padding:17px 16px;margin:0 0 35px;background:#ffffe9;border:1px solid #51533b;border-radius:19px;color:#000;}
+.ad-home-new-parent-icon {display:flex;align-items:flex-start;justify-content:center;}
+.ad-home-new-parent-icon svg {width:42px;height:42px;}
+.ad-home-new-parent-copy {min-width:0;}
+.ad-home-new-parent-copy h2 {margin:0 0 5px;font:800 20px/1.25 var(--ad-font-body);}
+.ad-home-new-parent-copy p {margin:0 0 8px;font:400 15px/1.35 var(--ad-font-body);}
+.ad-home-new-parent-link {display:flex;justify-content:flex-end;align-items:center;gap:8px;color:#59602c;font-weight:800;font-size:16px;text-decoration:none;}
+.ad-home-new-parent-link span {font-size:25px;line-height:1;}
+.ad-home-knowledge-description {font-style:italic;}
 /* ===== Featured knowledge ===== */
 
 .ad-home-knowledge-feature {
@@ -540,7 +504,7 @@ a.ad-home-preparation-card:hover {
     left: 0;
     right: 0;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: stretch;
     padding: 9px 8px;
     padding-bottom: calc(9px + env(safe-area-inset-bottom));
@@ -643,24 +607,8 @@ body {
         padding: 18px 14px;
     }
 
-    .ad-home-preparation-grid {
-        gap: 18px;
-    }
-
-    .ad-home-preparation-card {
-        min-height: 220px;
-        padding: 25px;
-    }
-
-    .ad-home-preparation-icon svg {
-        width: 80px;
-        height: 80px;
-    }
-
-    .ad-home-preparation-title {
-        font-size: 23px;
-    }
-
+    .ad-home-preparation-grid {gap:22px;}
+    .ad-home-preparation-card {padding:28px 26px;}
     .ad-home-knowledge-feature {
         flex-direction: row;
         align-items: center;
@@ -734,7 +682,7 @@ body {
     }
 
     .ad-home-preparation-title {
-        font-size: 13px;
+        font-size: 19px;
     }
 
     .ad-home-preparation-icon svg {
@@ -751,4 +699,23 @@ body {
     html {
         scroll-behavior: auto;
     }
+}
+
+/* 06.6 — Tight viewport proportions and sitewide content cap */
+@media(max-width:600px){
+ .ad-home-new-parent {grid-template-columns:42px minmax(0,1fr);padding:17px 15px;}
+ .ad-home-preparation-card {padding:20px 14px 24px;}
+ .ad-home-preparation-items {gap:7px;}
+ .ad-home-preparation-item,.ad-home-preparation-more-tile {min-height:82px;padding:6px 2px;}
+ .ad-home-preparation-item-icon {width:42px;height:40px;}
+}
+@media(max-width:355px){
+ .ad-home-preparation-item-name{font-size:10px;}
+ .ad-home-preparation-more-tile{font-size:9px;}
+ .ad-home-preparation-card{padding-inline:10px;}
+}
+@media(min-width:901px){
+ .ad-home-new-parent {max-width:700px;margin-inline:auto;}
+ .ad-home-knowledge-list{grid-template-columns:minmax(0,1fr);}
+ .ad-home-knowledge-list .ad-home-knowledge-feature.is-featured{grid-column:auto;}
 }

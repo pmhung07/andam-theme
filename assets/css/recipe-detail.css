@@ -163,3 +163,12 @@
 button[aria-pressed="true"] .ad-action-default{display:none}
 button[aria-pressed="false"] .ad-action-active{display:none}
 .ad-detail-action-icon>.ad-action-image,.ad-knowledge-detail-action>.ad-action-image,.ad-meal-share>.ad-action-image{width:28px;height:28px;object-fit:contain}
+
+/* 06.6 — SVG play triangle avoids iOS rendering U+25B6 as blue emoji. */
+.ad-detail-play-triangle {display:block;width:22px;height:22px;margin-left:3px;fill:currentColor;}
+
+/* 06.6 — Keep recipe layout within 768px site container. */
+@media(min-width:768px) {
+ .ad-detail-layout{grid-template-columns:minmax(0,1fr) minmax(0,34%);gap:20px}
+ .ad-detail-equipment-track{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

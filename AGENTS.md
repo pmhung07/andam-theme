@@ -59,3 +59,13 @@ Nguồn chuẩn: mã hiện hành; kiểm tra plugin Core cùng phiên bản khi
 - Common mapping is used by Home quick filter, Recipe archive (initial GET, AJAX, selected chips, pagination), Home session summary, Home meal tiles, Meal-plan archive, and Recipe-detail session suggestions. The sessionStorage key remains `andam_recipe_filters_v1`; numeric term IDs from old browser sessions/links are accepted and normalized to the new group key. Unknown nonempty age values return no results instead of silently showing all.
 - If one mapped term is missing, suppress that group; never show partial 10–11 queries. Confirm slugs on Production before deploy: `6-thang`, `7-thang`, `8-thang`, `9-thang`, `10-thang`, `11-thang`.
 - Future 12–17 or 18–23 groups should be added by extending the configuration *after* deciding the data granularity. Avoid overlapping labels and altering the existing taxonomy as a side effect of UI changes.
+
+
+## 06.6 — Quy chuẩn trước Index (2026-11-30)
+- Vùng nội dung tối đa 768px; header/footer có background full viewport nhưng nội dung theo `.ad-container`.
+- Điều hướng nhanh ẩn mục Thực đơn tạm thời; không thay đổi CPT, archive hay URL Thực đơn.
+- Banner ba mẹ mới sử dụng option `andam_home_intro_knowledge`, mặc định `0` = không hiển thị. Admin chọn trong Appearance > Kiến thức nổi bật (cùng trang với bài nổi bật hiện tại, nhưng hai lựa chọn độc lập). Chỉ cho phép `knowledge` publish.
+- Trang chủ mục Chuẩn bị phải tái sử dụng `andam_prep_checklist($tab)` và `andam_prep_entity_icon($id)`, cùng nguồn checklist và equipment_group của trang Chuẩn bị. Tối đa 3 mục/tab; liên kết thêm dùng `andam_prep_page_url()`.
+- Danh sách Kiến thức Trang chủ không trùng bài đã chọn trong banner; các tiêu chí lấy bài còn lại giữ như cũ.
+- Nút Play dùng SVG đơn sắc, không dùng ký tự `▶` vì iOS có thể biến thành emoji màu.
+- Text biên tập trong bảng không cắt đôi một từ bằng overflow-wrap:anywhere; bảng cuộn ngang nếu cần.

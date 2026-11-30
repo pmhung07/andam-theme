@@ -111,13 +111,6 @@ function andam_layout_mobile_navigation() {
                 is_singular('recipe'),
         ],
         [
-            'title' => 'Thực đơn',
-            'icon' => 'calendar',
-            'url' => andam_layout_archive_url('meal_plan'),
-            'active' => is_post_type_archive('meal_plan') ||
-                is_singular('meal_plan'),
-        ],
-        [
             'title' => 'Kiến thức',
             'icon' => 'knowledge',
             'url' => andam_layout_archive_url('knowledge'),
@@ -239,6 +232,8 @@ function andam_layout_featured_knowledge_admin() {
         get_option('andam_home_featured_knowledge', 0)
     );
 
+    $intro_selected = absint(get_option('andam_home_intro_knowledge', 0));
+
     $posts = get_posts([
         'post_type' => 'knowledge',
         'post_status' => 'publish',
@@ -307,6 +302,16 @@ function andam_layout_featured_knowledge_admin() {
                 </select>
             </p>
 
+            <h2>Bài hướng dẫn dành cho ba mẹ mới</h2>
+            <p>Khối giới thiệu nhỏ trên Trang chủ. Chỉ hiển thị khi chọn một bài Kiến thức đã xuất bản.</p>
+            <p><select name="intro_knowledge_id" style="min-width:320px;max-width:100%;">
+                <option value="0">— Không hiển thị khối giới thiệu —</option>
+                <?php foreach ($posts as $item) : ?>
+                    <option value="<?php echo esc_attr((string) $item->ID); ?>" <?php selected($intro_selected, $item->ID); ?>>
+                        <?php echo esc_html($item->post_title); ?>
+                    </option>
+                <?php endforeach; ?>
+            </select></p>
             <?php submit_button('Lưu lựa chọn'); ?>
         </form>
     </div>
@@ -332,6 +337,14 @@ function andam_layout_save_featured_knowledge() {
     ) {
         wp_die('Bài Kiến thức không hợp lệ.');
     }
+
+    // Chỉ nhận bài đã Publish; trường riêng không tự chọn bài mới nhất.
+    $intro_raw = $_POST['intro_knowledge_id'] ?? 0;
+    $intro_id = is_scalar($intro_raw) ? absint($intro_raw) : 0;
+    if ($intro_id && (get_post_type($intro_id) !== 'knowledge' || get_post_status($intro_id) !== 'publish')) {
+        wp_die('Bài hướng dẫn ăn dặm không hợp lệ.');
+    }
+    update_option('andam_home_intro_knowledge', $intro_id, false);
 
     update_option(
         'andam_home_featured_knowledge',
