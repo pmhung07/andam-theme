@@ -24,19 +24,19 @@ $preparation_cards = [
         'title' => 'DỤNG CỤ HỖ TRỢ BÉ ĂN',
         'description' => 'Gợi ý các món đồ giúp bé tập ăn gọn gàng, thoải mái ngay từ những bữa đầu',
         'icon' => 'spoon', 'key' => 'prep_spoon', 'tab' => 'eat',
-        'more' => ['Xem thêm', 'dụng cụ hỗ trợ bé'],
+        'more' => ['Xem thêm'],
     ],
     [
-        'title' => 'DỤNG CỤ CHẾ BIẾN VÀ BẢO QUẢN',
+        'title' => "DỤNG CỤ CHẾ BIẾN\nVÀ BẢO QUẢN",
         'description' => 'Tổng hợp đồ dùng hỗ trợ mẹ chế biến và bảo quản đồ ăn dặm nhanh gọn, an toàn',
         'icon' => 'blender', 'key' => 'prep_blender', 'tab' => 'cook',
-        'more' => ['Xem thêm', 'dụng cụ chế biến', 'và bảo quản'],
+        'more' => ['Xem thêm'],
     ],
     [
         'title' => 'NGUYÊN LIỆU CẦN CÓ',
         'description' => 'Danh sách thực phẩm nền tảng dễ chế biến cho giai đoạn đầu ăn dặm cho bé',
         'icon' => 'jar', 'key' => 'prep_jar', 'tab' => 'ingredients',
-        'more' => ['Xem thêm', 'nguyên liệu cần có', 'trong bếp'],
+        'more' => ['Xem thêm'],
     ],
 ];
 ?>
@@ -122,7 +122,7 @@ $preparation_cards = [
                 <span class="ad-home-preparation-icon" aria-hidden="true">
                     <?php echo andam_polish_icon_id($card['key']) ? andam_polish_icon($card['key'], 'ad-custom-preparation-icon') : andam_ui_icon($card['icon']); ?>
                 </span>
-                <h3 class="ad-home-preparation-title"><?php echo esc_html($card['title']); ?></h3>
+                <h3 class="ad-home-preparation-title"><?php echo nl2br(esc_html($card['title'])); ?></h3>
                 <p class="ad-home-preparation-description"><?php echo esc_html($card['description']); ?></p>
                 <div class="ad-home-preparation-items">
                     <?php foreach ($items as $item) : ?>
@@ -134,7 +134,7 @@ $preparation_cards = [
                     <?php endforeach; ?>
                     <?php if ($url) : ?>
                         <a class="ad-home-preparation-more-tile" href="<?php echo esc_url($url); ?>">
-                            <span aria-hidden="true">•••</span>
+                            <span aria-hidden="true">...</span>
                             <?php foreach ($card['more'] as $line) : ?><span><?php echo esc_html($line); ?></span><?php endforeach; ?>
                         </a>
                     <?php endif; ?>
