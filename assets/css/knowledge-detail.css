@@ -1,12 +1,12 @@
 /* Bài 04.6B — Knowledge detail. */
 .ad-knowledge-detail{max-width:860px;margin:0 auto;color:#000;font-family:"Nunito",Arial,sans-serif}
-.ad-knowledge-detail-header h1{font:700 23px/1.35 "Nunito",Arial,sans-serif;margin:0 0 12px}
+.ad-knowledge-detail-header h1{font:700 25px/1.4 "Nunito Sans",Arial,sans-serif;font-stretch:75%;text-transform:uppercase;margin:0 0 12px}
 .ad-knowledge-detail-actions{display:flex;align-items:center;gap:12px;margin:0 0 15px}
 .ad-knowledge-detail-action{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:5px;border:0;background:transparent;color:#000;cursor:pointer}
 .ad-knowledge-detail-action svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .ad-knowledge-detail-action[aria-pressed="true"]{color:#565923}
 .ad-knowledge-detail-action[aria-pressed="true"] svg{fill:currentColor}
-.ad-knowledge-detail-intro{font:700 17px/1.5 "Nunito",Arial,sans-serif;margin:0 0 12px}
+.ad-knowledge-detail-intro{font:600 18px/1.5 "Nunito",Arial,sans-serif;margin:0 0 12px}
 .ad-knowledge-detail-tags{margin:0 0 27px}
 
 
@@ -15,11 +15,10 @@
 
 
 .ad-knowledge-related{max-width:860px;margin:75px auto 0}
-.ad-knowledge-related h2{font:700 19px/1.3 "Nunito",Arial,sans-serif;margin:0 0 22px}
-.ad-knowledge-related h2:after{content:"";display:block;background:#efeded;width:150px;height:5px;margin-top:10px}
+.ad-knowledge-related h2{font:700 21px/1.45 "Nunito",Arial,sans-serif;margin:0 0 3px}
 .ad-knowledge-detail-toast{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:210;background:#242424;color:white;padding:11px 17px;border-radius:10px;font-size:14px;max-width:calc(100vw - 32px);box-shadow:0 4px 20px #0002}
 .ad-knowledge-detail-toast[hidden]{display:none}
-@media(min-width:900px){.ad-knowledge-detail-header h1{font-size:28px}.ad-knowledge-detail-intro{font-size:18px}.ad-knowledge-detail-toast{bottom:30px}}
+@media(min-width:900px){.ad-knowledge-detail-toast{bottom:30px}}
 
 /* Icon Bookmark / Share được Admin cấu hình dùng chung. */
 .ad-action-icon-pair{display:inline-flex;align-items:center;justify-content:center;line-height:0}

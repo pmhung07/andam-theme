@@ -424,7 +424,7 @@ a.ad-home-meal-tile:hover {
 .ad-home-preparation-item:hover {background:#fbfbed;text-decoration:none;}
 .ad-home-preparation-more-tile:hover {background:#e1e15f;color:#353535;text-decoration:none;}
 /* ===== Home guide for new parents ===== */
-.ad-home-new-parent {display:grid;grid-template-columns:46px minmax(0,1fr);align-items:start;gap:12px;padding:17px 16px;margin:0 0 35px;background:#ffffe9;border:1px solid #51533b;border-radius:19px;color:#000;}
+.ad-home-new-parent {display:grid;grid-template-columns:46px minmax(0,1fr);align-items:start;gap:12px;padding:17px 16px;margin:0 0 35px;background:#ffffe9;border:1px solid #dddfc1;border-radius:19px;color:#000;}
 .ad-home-new-parent-icon {display:flex;align-items:flex-start;justify-content:center;}
 .ad-home-new-parent-icon svg {width:42px;height:42px;}
 .ad-home-new-parent-copy {min-width:0;}

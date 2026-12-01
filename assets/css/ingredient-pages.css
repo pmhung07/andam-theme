@@ -9,12 +9,12 @@
 .ad-ingredient-tile:hover{background:#ebebeb;text-decoration:none;color:#000}
 .ad-ingredient-tile-image{width:70%;max-width:85px;aspect-ratio:1;display:grid;place-items:center}
 .ad-ingredient-tile-image img{width:100%;height:100%;object-fit:contain}
-.ad-ingredient-tile-title{font-size:13px;line-height:1.25}
+.ad-ingredient-tile-title{font-size:14px;line-height:1.25}
 .ad-ingredient-no-image{font-size:24px;color:#777}
 .ad-ingredient-detail-heading{display:flex;align-items:center;gap:12px;margin:8px 0 20px;min-height:80px}
 .ad-ingredient-detail-heading-image{width:88px;max-width:24%;height:80px;flex:none;display:flex;align-items:center;justify-content:flex-start}
 .ad-ingredient-detail-heading-image img{max-width:100%;max-height:100%;object-fit:contain}
-.ad-ingredient-detail h1{font-family:"Nunito",Arial,sans-serif;font-size:28px;line-height:1.25;margin:0;font-weight:700}
+.ad-ingredient-detail h1{font-family:"Nunito Sans",Arial,sans-serif;font-size:25px;line-height:1.4;margin:0;font-weight:700;font-stretch:75%;text-transform:uppercase}
 .ad-ingredient-detail-lead{font-size:18px;line-height:1.25;font-weight:700;margin:0 0 15px}
 .ad-ingredient-knowledge{display:grid;gap:7px;margin:0 0 24px}
 .ad-ingredient-knowledge a{font-size:16px;text-decoration:underline;color:#59602c;font-style:normal}
@@ -25,7 +25,7 @@
 .ad-ingredient-pagination{display:flex;gap:10px;justify-content:center;padding:25px 0}
 .ad-ingredient-pagination a{padding:8px 13px;background:#f4f4f4;border-radius:6px;color:#000;text-decoration:none}
 .ad-ingredient-pagination a[aria-current="page"]{background:#ebeb69}
-@media(min-width:800px){.ad-ingredient-tabs{gap:32px}.ad-ingredient-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}.ad-ingredient-tile-title{font-size:16px}.ad-ingredient-detail{max-width:860px}.ad-ingredient-detail h1{font-size:30px}.ad-ingredient-recipe-list{max-width:900px}}
+@media(min-width:800px){.ad-ingredient-tabs{gap:32px}.ad-ingredient-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}.ad-ingredient-tile-title{font-size:14px}.ad-ingredient-detail{max-width:860px}.ad-ingredient-detail h1{font-size:25px}.ad-ingredient-recipe-list{max-width:900px}}
 
 /* 06.1C — các section biên tập. CSS nguồn, không nạp file vá. */
 .ad-ingredient-detail{min-width:0;max-width:860px;line-height:1.25}

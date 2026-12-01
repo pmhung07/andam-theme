@@ -1,38 +1,38 @@
 /* 06.1D — ANDAM Content Design System. Only editorial content, not cards/metadata. */
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) {
   font-family: "Nunito", Arial, sans-serif;
-  font-size: 16px;
-  line-height: 1.25;
+  font-size: 18px;
+  line-height: 1.5;
   color: #000;
   min-width: 0;
   max-width: 100%;
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
   word-break: normal;
 }
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) p {
-  margin: 0 0 5px;
-  line-height: 1.25;
+  margin: 0 0 15px;
+  line-height: 1.5;
 }
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) h2 {
-  font: 700 22px/1.25 "Nunito", Arial, sans-serif;
+  font: 700 21px/1.45 "Nunito", Arial, sans-serif;
   margin: 24px 0 10px;
   text-transform: none;
   letter-spacing: normal;
 }
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) h3 {
-  font: 700 18px/1.25 "Nunito", Arial, sans-serif;
+  font: 700 20px/1.3 "Nunito", Arial, sans-serif;
   margin: 16px 0 8px;
   text-transform: none;
   letter-spacing: normal;
 }
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) :is(h4,h5,h6) {
-  font: 700 16px/1.25 "Nunito", Arial, sans-serif;
+  font: 700 18px/1.4 "Nunito", Arial, sans-serif;
   margin: 12px 0 6px;
 }
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) > :first-child {margin-top:0}
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) a:not(.wp-block-button__link) {color:#59602c;text-decoration:underline;text-underline-offset:2px}
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) :is(ul,ol) {margin:8px 0 12px;padding-inline-start:22px}
-:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) li {margin-bottom:5px;line-height:1.25}
+:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) li {margin-bottom:7px;line-height:1.5}
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) li :is(ul,ol) {margin:5px 0}
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) img {max-width:100%;height:auto}
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) :is(.wp-block-image,.wp-caption,.wp-block-table,.wp-block-media-text,.wp-block-gallery,.wp-block-columns,.wp-block-embed) {max-width:100%;margin-block:12px}
@@ -62,18 +62,24 @@
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) .ad-content-note > :last-child {margin-bottom:0}
 /* Native WP Table block supplies the scroll wrapper; raw HTML table can wrap text. */
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) .wp-block-table {overflow-x:auto;margin-inline:0}
-:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) table {width:100%;max-width:100%;border-collapse:collapse;font-size:14px;line-height:1.25;table-layout:auto}
-:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) .wp-block-table table {width:100%;table-layout:auto;min-width:max-content;max-width:none}
-:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) :is(th,td) {border:1px solid #dedede;padding:8px;text-align:start;vertical-align:top;overflow-wrap:normal;word-break:normal}
+:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) table {width:100%;max-width:100%;min-width:0;border-collapse:collapse;font-size:18px;line-height:1.5;table-layout:auto}
+:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) .wp-block-table table {width:100%;max-width:100%;min-width:0;table-layout:auto}
+:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) :is(th,td) {border:1px solid #dedede;padding:8px;text-align:start;vertical-align:top;white-space:normal;overflow-wrap:normal;word-break:normal;hyphens:none}
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) th {background:#f4f4f4;font-weight:700}
-:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) .ad-content-table-wide table {min-width:560px}
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) :is(iframe,video,embed,object) {max-width:100%}
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) pre {max-width:100%;overflow-x:auto;white-space:pre}
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) blockquote {margin:12px 0;padding-inline-start:12px;border-inline-start:3px solid #7b7b35}
-@media(min-width:800px) {
-  :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) {font-size:17px}
+
+/* 06.8 — Standard WP tables adapt to the column width and wrap only at word boundaries.
+ * An explicitly wide table (.ad-content-table-wide) remains horizontally scrollable. */
+:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) .wp-block-table {max-width:100%;overflow-x:auto;}
+:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext,.ad-article-content) :is(th,td) {
+  white-space:normal;
+  word-break:normal;
+  overflow-wrap:normal;
+  hyphens:none;
+}
+:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) .ad-content-table-wide table {
+  min-width:560px;
 }
 
-/* 06.6 — Do not break individual Latin words (Protein etc.) inside table cells. */
-:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext,.ad-article-content) :is(th,td) {word-break:normal;overflow-wrap:normal;hyphens:none;}
-:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) .wp-block-table {max-width:100%;overflow-x:auto;}

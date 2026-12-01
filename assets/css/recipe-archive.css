@@ -56,19 +56,19 @@
 .ad-ra-card-body h3{margin:0 0 9px;line-height:1.25;font:700 18px "Nunito",Arial,sans-serif}
 .ad-ra-card-body h3 a{color:#000;text-decoration:none}
 .ad-ra-meta{display:grid;gap:5px;margin-bottom:12px}
-.ad-ra-meta p{display:flex;gap:8px;align-items:baseline;margin:0;font-size:12px;line-height:1.35}
+.ad-ra-meta p{display:flex;gap:8px;align-items:baseline;margin:0;font-size:14px;line-height:1.35}
 .ad-ra-meta-icon{font-size:17px;flex:0 0 17px}
 .ad-ra-card-ingredients{display:flex;gap:6px;flex-wrap:wrap}
-.ad-ra-recipe-tag{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;background:#f4f4f4;border-radius:25px;font-size:11px;line-height:1.2}
+.ad-ra-recipe-tag{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;background:#f4f4f4;border-radius:25px;font-size:12px;line-height:1.2}
 .ad-ra-recipe-tag.is-selected{background:#ebeb69}
 .ad-ra-pagination{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:28px 0}
 .ad-ra-pagination .page-numbers{padding:7px 10px;border-radius:8px;color:#000;background:#f4f4f4;text-decoration:none}
 .ad-ra-pagination .page-numbers.current{background:#ebeb69}
 .ad-ra-error{border:1px solid #aa5c5c;padding:10px;border-radius:8px;color:#9b2222}
 #ad-ra-results[aria-busy="true"]{opacity:.65}
-@media(min-width:700px){.ad-ra-primary-filters{grid-template-columns:1fr 1fr}.ad-ra-ingredient-groups{gap:14px}.ad-ra-dropdown-trigger{font-size:15px;padding:10px 14px}.ad-ra-option-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ad-ra-card-body h3{font-size:20px}.ad-ra-results-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.ad-ra-results-head h2{font-size:20px}}
+@media(min-width:700px){.ad-ra-primary-filters{grid-template-columns:1fr 1fr}.ad-ra-ingredient-groups{gap:14px}.ad-ra-dropdown-trigger{font-size:15px;padding:10px 14px}.ad-ra-option-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ad-ra-card-body h3{font-size:18px}.ad-ra-results-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.ad-ra-results-head h2{font-size:20px}}
 @media(min-width:1100px){.ad-ra-results-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}.ad-ra-card{grid-template-columns:minmax(130px,34%) minmax(0,1fr)}.ad-ra-dropdown-panel{width:min(560px,calc(100vw - 36px))}}
-@media(max-width:380px){.ad-ra-ingredient-groups{gap:5px}.ad-ra-dropdown-trigger{font-size:11px;padding:8px 7px}.ad-ra-card{grid-template-columns:110px minmax(0,1fr)}.ad-ra-card-body h3{font-size:16px}}
+@media(max-width:380px){.ad-ra-ingredient-groups{gap:5px}.ad-ra-dropdown-trigger{font-size:11px;padding:8px 7px}.ad-ra-card{grid-template-columns:110px minmax(0,1fr)}.ad-ra-card-body h3{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.ad-ra *{scroll-behavior:auto!important}}
 
 /* ===== 04.3C — mobile polish ===== */
