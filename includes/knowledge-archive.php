@@ -97,7 +97,7 @@ function andam_knowledge_render_featured() {
     wp_reset_postdata();
 }
 
-function andam_knowledge_render_card($id) {
+function andam_knowledge_render_card($id, $use_heading = true) {
     $title = get_the_title($id);
     $url = get_permalink($id);
     $description = get_the_excerpt($id);
@@ -110,7 +110,11 @@ function andam_knowledge_render_card($id) {
             </a>
         <?php endif; ?>
         <div class="ad-knowledge-card-body">
-            <h2><a href="<?php echo esc_url($url); ?>"><?php echo esc_html($title); ?></a></h2>
+            <?php if ($use_heading) : ?>
+                <h2><a href="<?php echo esc_url($url); ?>"><?php echo esc_html($title); ?></a></h2>
+            <?php else : ?>
+                <div class="ad-knowledge-related-card-title"><a href="<?php echo esc_url($url); ?>"><?php echo esc_html($title); ?></a></div>
+            <?php endif; ?>
             <?php if ($description !== '') : ?>
                 <p><?php echo esc_html(wp_trim_words($description, 25, '…')); ?></p>
             <?php endif; ?>

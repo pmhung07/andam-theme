@@ -1,3 +1,4 @@
+
 /*
 Theme Name: AN DAM
 Theme URI: https://example.com/
@@ -600,3 +601,6 @@ img {
 .ad-footer-links { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 14px; margin-top: 8px; }
 .ad-footer-links a { color: #59602c; text-decoration: none; font-size: inherit; }
 .ad-footer-links a:hover, .ad-footer-links a:focus-visible { text-decoration: underline; }
+
+/* 06.8.1 — Native WordPress accordion rows, all pages. */
+.wp-block-accordion { border-bottom: 1px solid #f4f4f4; }

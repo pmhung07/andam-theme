@@ -99,7 +99,7 @@ $preparation_cards = [
         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="26" r="17"/><path d="M18 12c-1-6 7-9 9-3 1 4-4 7-6 4M8 22l-4 4 4 4M40 22l4 4-4 4"/><circle cx="18" cy="25" r="1.4" fill="currentColor" stroke="none"/><circle cx="30" cy="25" r="1.4" fill="currentColor" stroke="none"/><path d="M20 32c3 3 6 3 9 0"/></svg>
     </span>
     <div class="ad-home-new-parent-copy">
-        <h2 id="ad-home-new-parent-title"><?php echo esc_html(get_the_title($intro_id)); ?></h2>
+        <h2 id="ad-home-new-parent-title"><a class="ad-home-new-parent-title-link" href="<?php echo esc_url(get_permalink($intro_id)); ?>"><?php echo esc_html(get_the_title($intro_id)); ?></a></h2>
         <?php $intro_excerpt = trim((string) get_post_field('post_excerpt', $intro_id)); ?>
         <?php if ($intro_excerpt !== '') : ?><p><?php echo esc_html($intro_excerpt); ?></p><?php endif; ?>
         <a class="ad-home-new-parent-link" href="<?php echo esc_url(get_permalink($intro_id)); ?>">Xem hướng dẫn <span aria-hidden="true">⟶</span></a>

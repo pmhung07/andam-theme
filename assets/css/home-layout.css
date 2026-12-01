@@ -720,3 +720,8 @@ body {
  .ad-home-knowledge-list{grid-template-columns:minmax(0,1fr);}
  .ad-home-knowledge-list .ad-home-knowledge-feature.is-featured{grid-column:auto;}
 }
+
+/* 06.8.1 — Intro heading opens the same knowledge article as the CTA. */
+.ad-home-new-parent-title-link { color: inherit; text-decoration: none; }
+.ad-home-new-parent-title-link:hover { color: #59602c; text-decoration: underline; text-underline-offset: 3px; }
+.ad-home-new-parent-title-link:focus-visible { outline: 2px solid #59602c; outline-offset: 3px; }

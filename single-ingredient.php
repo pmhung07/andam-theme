@@ -47,10 +47,10 @@ while (have_posts()) : the_post();
         $filters = ['age'=>0,'meal'=>[],'texture'=>[],'ingredients'=>[$id]];
         if ($recipes->have_posts() && function_exists('andam_recipe_archive_render_card')) : ?>
             <section class="ad-ingredient-section ad-ingredient-suggestions" aria-labelledby="ad-ingredient-suggestions-title">
-                <h2 id="ad-ingredient-suggestions-title">Gợi ý công thức</h2>
+                <div class="ad-related-section-label" id="ad-ingredient-suggestions-title">Gợi ý công thức</div>
                 <div class="ad-ra-results-list ad-ingredient-recipe-list">
                     <?php while ($recipes->have_posts()) : $recipes->the_post(); ?>
-                        <?php andam_recipe_archive_render_card(get_the_ID(),$filters); ?>
+                        <?php andam_recipe_archive_render_card(get_the_ID(),$filters,false); ?>
                     <?php endwhile; wp_reset_postdata(); ?>
                 </div>
                 <?php if ($recipes->max_num_pages > 1) : ?>

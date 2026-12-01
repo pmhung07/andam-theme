@@ -186,7 +186,7 @@ function andam_recipe_archive_selected_chips($filters) {
     return $chips;
 }
 
-function andam_recipe_archive_render_card($post_id, $filters) {
+function andam_recipe_archive_render_card($post_id, $filters, $use_heading = true) {
     $title = get_the_title($post_id);
     $url = get_permalink($post_id);
     $term_groups = [];
@@ -215,7 +215,11 @@ function andam_recipe_archive_render_card($post_id, $filters) {
             else : ?><span>Chưa có ảnh</span><?php endif; ?>
         </a>
         <div class="ad-ra-card-body">
-            <h3><a href="<?php echo esc_url($url); ?>"><?php echo esc_html($title); ?></a></h3>
+            <?php if ($use_heading) : ?>
+                <h3><a href="<?php echo esc_url($url); ?>"><?php echo esc_html($title); ?></a></h3>
+            <?php else : ?>
+                <div class="ad-ra-card-title"><a href="<?php echo esc_url($url); ?>"><?php echo esc_html($title); ?></a></div>
+            <?php endif; ?>
             <div class="ad-ra-meta">
                 <?php foreach (['age' => ['recipe_meta_age', '▦'], 'meal' => ['recipe_meta_meal', '◷'], 'texture' => ['recipe_meta_texture', '≋']] as $kind => $icon_settings) :
                     $terms = $term_groups[$kind];

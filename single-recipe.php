@@ -52,8 +52,7 @@ while (have_posts()) :
                 <?php endif; ?>
 
                 <?php if (trim(get_the_content()) !== '') : ?>
-                    <section class="ad-detail-section ad-detail-steps" aria-labelledby="ad-steps-heading">
-                        <h2 id="ad-steps-heading">Hướng dẫn cách làm</h2>
+                    <section class="ad-detail-section ad-detail-steps" aria-label="Nội dung hướng dẫn cách làm">
                         <div class="ad-detail-richtext"><?php the_content(); ?></div>
                         <?php wp_link_pages(); ?>
                     </section>

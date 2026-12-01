@@ -83,3 +83,13 @@
   min-width:560px;
 }
 
+/* 06.8.1 — Gutenberg fixed-layout table cells must break BETWEEN words, not within words. */
+:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext,.ad-article-content) .wp-block-table .has-fixed-layout :is(td,th),
+:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext,.ad-article-content) .wp-block-table table :is(td,th) {
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
+  white-space: normal;
+}
+:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext,.ad-article-content) .wp-block-table:not(.ad-content-table-wide) table { min-width: 0; width: 100%; max-width: 100%; }
+/* The wide table pattern keeps its intentional horizontal scrolling. */

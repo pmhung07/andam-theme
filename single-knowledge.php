@@ -34,11 +34,11 @@ while (have_posts()) : the_post();
     </article>
     <?php if ($related_ids) : ?>
         <section class="ad-knowledge-related" aria-labelledby="ad-knowledge-related-title">
-            <h2 id="ad-knowledge-related-title">Bài viết liên quan</h2>
+            <div class="ad-related-section-label" id="ad-knowledge-related-title">Bài viết liên quan</div>
             <div class="ad-knowledge-list">
                 <?php foreach ($related_ids as $related_id) :
                     if ($related_id !== $id && get_post_status($related_id) === 'publish') {
-                        andam_knowledge_render_card($related_id);
+                        andam_knowledge_render_card($related_id, false);
                     }
                 endforeach; ?>
             </div>

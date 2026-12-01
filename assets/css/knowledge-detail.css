@@ -6,7 +6,7 @@
 .ad-knowledge-detail-action svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .ad-knowledge-detail-action[aria-pressed="true"]{color:#565923}
 .ad-knowledge-detail-action[aria-pressed="true"] svg{fill:currentColor}
-.ad-knowledge-detail-intro{font:600 18px/1.5 "Nunito",Arial,sans-serif;margin:0 0 12px}
+.ad-knowledge-detail-intro{font:700 18px/1.5 "Nunito",Arial,sans-serif;margin:0 0 12px}
 .ad-knowledge-detail-tags{margin:0 0 27px}
 
 
@@ -15,7 +15,11 @@
 
 
 .ad-knowledge-related{max-width:860px;margin:75px auto 0}
-.ad-knowledge-related h2{font:700 21px/1.45 "Nunito",Arial,sans-serif;margin:0 0 3px}
+/* Related section is supporting navigation, not an editorial heading. */
+.ad-knowledge-related .ad-related-section-label{border-bottom:5px solid #f4f4f4;padding-bottom:3px;margin:0 0 15px;font:600 16px/1.45 "Nunito",Arial,sans-serif;color:#000}
+.ad-knowledge-related .ad-knowledge-related-card-title{font:700 20px/1.45 "Nunito",Arial,sans-serif;margin:0 0 3px}
+.ad-knowledge-related .ad-knowledge-related-card-title a{color:#000;text-decoration:none}
+.ad-knowledge-related .ad-knowledge-related-card-title a:hover{text-decoration:underline}
 .ad-knowledge-detail-toast{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:210;background:#242424;color:white;padding:11px 17px;border-radius:10px;font-size:14px;max-width:calc(100vw - 32px);box-shadow:0 4px 20px #0002}
 .ad-knowledge-detail-toast[hidden]{display:none}
 @media(min-width:900px){.ad-knowledge-detail-toast{bottom:30px}}

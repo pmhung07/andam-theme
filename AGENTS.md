@@ -75,3 +75,10 @@ Nguồn chuẩn: mã hiện hành; kiểm tra plugin Core cùng phiên bản khi
 - WordPress native `.wp-block-table table` MUST NOT use `min-width:max-content`: tables should fit available width and wrap at spaces. Cells use `word-break:normal`, `overflow-wrap:normal`, `hyphens:none` so a word like `Protein` is not cut in half. Users opt into intentional horizontal scroll only via the `ad-content-table-wide` pattern/class (`min-width:560px`). WordPress Editor uses the shared stylesheet mapping, so keep these in the source file.
 - Knowledge headings/excerpt/related-header geometry live in `knowledge-detail.css`; recipe title, metadata, equipment card and related text live in `recipe-detail.css`; recipe archive card font sizes in `recipe-archive.css`. Generic page H1/footer in `style.css`, ingredient archive tile and H1 in `ingredient-pages.css`, homepage introduction border in `home-layout.css`.
 - 06.8 typographic changes do not require PHP, Core, migrations or post-content rewrites. Test 320/375/390px and Desktop with genuine long article tables, WordPress blocks, equipment articles, cards, affiliate CTA and sidebar layouts before deploying. If one unbreakable token is wider than the entire table, a local scroll can still be necessary; do not reintroduce breaking inside ordinary words.
+
+## 06.8.1 — Các quy tắc trình bày mới
+- Bảng Gutenberg mặc định ngắt dòng ở khoảng trắng, không ngắt từ đơn trong ô có `has-fixed-layout`; chỉ Pattern bảng rộng mới cuộn ngang theo thiết kế.
+- WordPress Accordion có đường kẻ phân cách dưới mỗi khối.
+- Các khối điều hướng **Bài viết liên quan / Công thức liên quan / Gợi ý công thức** dùng phần tử văn bản có class riêng, không tạo thêm H2/H3; renderer card chung chỉ bỏ heading ở context liên quan.
+- Tiêu đề gợi ý bài Kiến thức tại Trang chủ cũng là liên kết đến bài đã chọn.
+- Không tự sinh H2 Hướng dẫn cách làm trong Công thức; biên tập viên thêm H2 trong post_content.

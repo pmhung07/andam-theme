@@ -406,7 +406,7 @@ function andam_detail_render_suggestions($recipe_id, $filters, $session_mode = f
         $expanded = (bool) $ids;
     }
 
-    echo '<h2 id="ad-related-heading">Công thức liên quan</h2>';
+    echo '<div class="ad-related-section-label" id="ad-related-heading">Công thức liên quan</div>';
 
     if ($session_mode && function_exists('andam_recipe_archive_selected_chips')) {
         $archive_filters = andam_detail_as_archive_filters($filters);
@@ -437,13 +437,13 @@ function andam_detail_render_suggestions($recipe_id, $filters, $session_mode = f
     echo '<div class="ad-ra-results-list ad-detail-related-list">';
     foreach ($ids as $id) {
         if (function_exists('andam_recipe_archive_render_card')) {
-            andam_recipe_archive_render_card($id, $archive_filters);
+            andam_recipe_archive_render_card($id, $archive_filters, false);
         } else {
             echo '<article class="ad-detail-related-item"><a href="' . esc_url(get_permalink($id)) . '">';
             if (has_post_thumbnail($id)) {
                 echo get_the_post_thumbnail($id, 'medium', ['loading'=>'lazy','decoding'=>'async']);
             }
-            echo '<h3>' . esc_html(get_the_title($id)) . '</h3></a></article>';
+            echo '<div class="ad-detail-related-fallback-title">' . esc_html(get_the_title($id)) . '</div></a></article>';
         }
     }
     echo '</div>';
