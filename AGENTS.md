@@ -82,3 +82,10 @@ Nguồn chuẩn: mã hiện hành; kiểm tra plugin Core cùng phiên bản khi
 - Các khối điều hướng **Bài viết liên quan / Công thức liên quan / Gợi ý công thức** dùng phần tử văn bản có class riêng, không tạo thêm H2/H3; renderer card chung chỉ bỏ heading ở context liên quan.
 - Tiêu đề gợi ý bài Kiến thức tại Trang chủ cũng là liên kết đến bài đã chọn.
 - Không tự sinh H2 Hướng dẫn cách làm trong Công thức; biên tập viên thêm H2 trong post_content.
+
+## 06.9 — Popup Nguyên liệu dùng chung
+- Các vị trí mở popup +N từ Trang chủ, Công thức archive, gợi ý Công thức trên trang chi tiết và trang Cá nhân sử dụng cùng component `includes/ingredient-popover.php`, `assets/js/ingredient-popover.js`, `assets/css/ingredient-popover.css`. Script chung bắt sự kiện click ở capture phase để không chạy trùng handler cũ; về sau nếu refactor các handler cũ thì chỉ xóa khi đã kiểm thử toàn tuyến.
+- Markup thẻ Công thức trong `includes/recipe-archive.php` và Home trong `includes/home-recipes.php` gắn `data-ad-ingredient-id` ở nhãn thuộc template ẩn; không thay đổi dữ liệu quan hệ recipe_ingredients.
+- Chỉ tải Excerpt và SEO Title qua AJAX **khi** chọn một Nguyên liệu trong popup. Endpoint chỉ trả dữ liệu ingredient publish, không có password, permalink gốc do WordPress tạo. Rank Math meta title dùng làm anchor khi là chuỗi tĩnh, fallback tên gốc; không ghi hoặc thay đổi SEO metadata.
+- Popup tự giới hạn kích thước trong viewport, có danh sách nhãn → xem nhanh → quay lại, không mở tab mới. Navigation History: sessionStorage per-tab chỉ ghi khi click “Chi tiết”; khi back, tìm trigger bằng recipe ID và khôi phục popup và trang xem nhanh khi kết quả AJAX đã có. Đóng popup xóa state đã lưu.
+- Không chỉnh sửa database, Core hay các bộ lọc. Kiểm thử riêng 320px / 375px / 390px / Desktop, Ajax, popup AJAX sau khi lọc, Quay lại qua History, browser bfcache, scroll và popup đa dạng nguyên liệu.

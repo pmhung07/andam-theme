@@ -159,7 +159,7 @@ function andam_home_render_card($post_id, $filters) {
                         <?php if (function_exists('andam_polish_ingredient_label')) andam_polish_ingredient_label($first->ID, $first->post_title); else echo esc_html($first->post_title); ?>
                     </span>
                     <?php if ($extra > 0) : ?>
-                        <button type="button" class="ad-home-recipe-extra" aria-label="Xem tất cả <?php echo esc_attr((string)count($ingredients)); ?> nguyên liệu" aria-expanded="false" aria-controls="<?php echo esc_attr($popover_id); ?>">+<?php echo esc_html((string)$extra); ?></button>
+                        <button type="button" class="ad-home-recipe-extra" data-ad-recipe-id="<?php echo esc_attr((string) $post_id); ?>" aria-label="Xem tất cả <?php echo esc_attr((string)count($ingredients)); ?> nguyên liệu" aria-expanded="false" aria-controls="<?php echo esc_attr($popover_id); ?>">+<?php echo esc_html((string)$extra); ?></button>
                     <?php endif; ?>
                 </div>
                 <?php if ($extra > 0) : ?>
@@ -167,7 +167,7 @@ function andam_home_render_card($post_id, $filters) {
                         <button type="button" class="ad-home-popover-close" aria-label="Đóng danh sách nguyên liệu">×</button>
                         <ul class="ad-home-popover-list">
                             <?php foreach ($ingredients as $ingredient) : ?>
-                                <li class="ad-home-popover-chip<?php echo in_array((int)$ingredient->ID, $selected, true) ? ' is-selected' : ''; ?>">
+                                <li data-ad-ingredient-id="<?php echo esc_attr((string) $ingredient->ID); ?>" class="ad-home-popover-chip<?php echo in_array((int)$ingredient->ID, $selected, true) ? ' is-selected' : ''; ?>">
                                     <?php if (function_exists('andam_polish_ingredient_label')) andam_polish_ingredient_label($ingredient->ID, $ingredient->post_title); else echo esc_html($ingredient->post_title); ?>
                                 </li>
                             <?php endforeach; ?>

@@ -237,12 +237,12 @@ function andam_recipe_archive_render_card($post_id, $filters, $use_heading = tru
                         </span>
                     <?php endforeach; ?>
                     <?php if ($extra) : ?>
-                        <button type="button" class="ad-ra-ingredient-more" aria-expanded="false" aria-label="Xem tất cả <?php echo esc_attr((string) count($ingredients)); ?> nguyên liệu">+<?php echo esc_html((string) $extra); ?></button>
+                        <button type="button" class="ad-ra-ingredient-more" data-ad-recipe-id="<?php echo esc_attr((string) $post_id); ?>" aria-expanded="false" aria-label="Xem tất cả <?php echo esc_attr((string) count($ingredients)); ?> nguyên liệu">+<?php echo esc_html((string) $extra); ?></button>
                         <div class="ad-ra-ingredient-template" hidden>
                             <strong>Nguyên liệu trong công thức</strong>
                             <div class="ad-ra-ingredient-popover-tags">
                                 <?php foreach ($ingredients as $ingredient) : ?>
-                                    <span class="ad-ra-recipe-tag<?php echo in_array((int) $ingredient->ID, $filters['ingredients'], true) ? ' is-selected' : ''; ?>">
+                                    <span data-ad-ingredient-id="<?php echo esc_attr((string) $ingredient->ID); ?>" class="ad-ra-recipe-tag<?php echo in_array((int) $ingredient->ID, $filters['ingredients'], true) ? ' is-selected' : ''; ?>">
                                         <?php echo andam_recipe_archive_icon('post', $ingredient->ID); ?>
                                         <?php echo esc_html($ingredient->post_title); ?>
                                     </span>
