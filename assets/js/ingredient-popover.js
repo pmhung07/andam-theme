@@ -49,7 +49,8 @@
     const heading=document.createElement('div');heading.className='ad-ip-heading';heading.textContent='Nguyên liệu trong công thức';body.appendChild(heading);
     const tags=document.createElement('div');tags.className='ad-ip-tags';
     active.forEach(item=>{
-      const tag=newButton(item.name,'ad-ip-tag');tag.dataset.ingredientId=String(item.id);
+      const tag=newButton('', 'ad-ip-tag');tag.dataset.ingredientId=String(item.id);
+      const label=document.createElement('span');label.className='ad-ip-tag-label';label.textContent=item.name;tag.appendChild(label);
       if(item.icon){const icon=document.createElement('span');icon.className='ad-ip-icon';icon.appendChild(item.icon.cloneNode(true));tag.prepend(icon);}
       tags.appendChild(tag);
     });
