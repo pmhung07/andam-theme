@@ -12,9 +12,9 @@ Text Domain: andam-theme
 :root {
     --ad-primary: #38745d;
     --ad-primary-dark: #285643;
-    --ad-background: #fafbf8;
+    --ad-background: #fafafa;
     --ad-surface: #ffffff;
-    --ad-text: #24352d;
+    --ad-text: #2b2b2b;
     --ad-muted: #6b766f;
     --ad-border: #e2e9e3;
     --ad-radius: 14px;
@@ -555,7 +555,7 @@ img {
    This is global, so breadcrumb works on every non-home page. */
 .ad-brand-copy .ad-brand-title {
     display: block;
-    color: #000;
+    color: #2b2b2b;
     text-decoration: none;
 }
 .ad-brand-copy .ad-brand-title:hover { text-decoration: none; }
@@ -590,7 +590,7 @@ img {
     max-width: 200px;
     overflow: hidden;
     text-overflow: ellipsis;
-    color: #000;
+    color: #2b2b2b;
 }
 .ad-brand-copy .ad-brand-breadcrumb-separator { flex: none; color: #666; }
 @media (min-width: 901px) {

@@ -1,5 +1,5 @@
 /* ĂN DẶM — 04.7B. CSS của module, Mobile-first. */
-.ad-meal-detail{max-width:1100px;margin-inline:auto;color:#000;font:400 15px/1.5 "Nunito",Arial,sans-serif}
+.ad-meal-detail{max-width:1100px;margin-inline:auto;color:#2b2b2b;font:400 15px/1.5 "Nunito",Arial,sans-serif}
 .ad-meal-detail-heading h1{font:700 23px/1.3 "Nunito",Arial,sans-serif;margin:0 0 12px}
 .ad-meal-detail-meta{display:flex;flex-wrap:wrap;gap:10px 24px;margin-bottom:16px}
 .ad-meal-detail-meta>span{display:inline-flex;align-items:center;gap:7px;font-size:13px}
@@ -7,11 +7,11 @@
 .ad-meal-detail-icon-fallback{font-size:19px;line-height:1}
 .ad-meal-detail-description,.ad-meal-detail-disclaimer{font-size:14px;line-height:1.5;margin:0 0 13px}
 .ad-meal-detail-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:17px 0 22px}
-.ad-meal-detail-day{min-width:0;min-height:48px;padding:9px 2px;border:0;background:#f4f4f4;color:#000;font:600 14px/1.3 "Nunito",Arial,sans-serif;cursor:pointer}
+.ad-meal-detail-day{min-width:0;min-height:48px;padding:9px 2px;border:0;background:#f1f1f1;color:#2b2b2b;font:600 14px/1.3 "Nunito",Arial,sans-serif;cursor:pointer}
 .ad-meal-detail-day[aria-selected="true"]{background:#7b7b35;color:#fff}
 .ad-meal-detail-day:focus-visible{outline:2px solid #1f5d4c;outline-offset:2px;position:relative;z-index:1}
 .ad-meal-detail-panel[hidden]{display:none!important}
-.ad-meal-detail-slot{background:#f4f4f4;border-radius:15px;padding:15px;margin-bottom:17px}
+.ad-meal-detail-slot{background:#f1f1f1;border-radius:15px;padding:15px;margin-bottom:17px}
 .ad-meal-detail-slot h2{display:flex;align-items:center;gap:7px;font:700 16px/1.3 "Nunito",Arial,sans-serif;margin:0 0 15px;text-transform:none}
 .ad-meal-detail-slot-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 22px}
 .ad-meal-detail-item{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;margin:0 0 18px;align-items:start}
@@ -39,8 +39,8 @@
 .ad-meal-detail-related .ad-knowledge-card h2 a,.ad-meal-detail-knowledge-card a{color:#000;text-decoration:none}
 .ad-meal-detail-related .ad-knowledge-card p,.ad-meal-detail-knowledge-card p{font-size:14px;line-height:1.45;margin:0 0 8px}
 .ad-meal-detail-related .ad-knowledge-card-tags,.ad-meal-detail-related .ad-knowledge-detail-tags{margin:0;display:flex;flex-wrap:wrap;gap:8px}
-.ad-meal-detail-related .ad-knowledge-card-tags a,.ad-meal-detail-related .ad-knowledge-card-tags span{display:inline-flex;background:#f4f4f4;border-radius:30px;padding:5px 10px;font-size:11px;text-decoration:none;color:#555}
-.ad-meal-detail-more{display:block;width:max-content;max-width:100%;background:#ebeb69;color:#000;text-decoration:none;text-align:center;border-radius:28px;padding:10px 18px;font-weight:700;margin:25px auto 0}
+.ad-meal-detail-related .ad-knowledge-card-tags a,.ad-meal-detail-related .ad-knowledge-card-tags span{display:inline-flex;background:#f1f1f1;border-radius:30px;padding:5px 10px;font-size:11px;text-decoration:none;color:#555}
+.ad-meal-detail-more{display:block;width:max-content;max-width:100%;background:#ebeb69;color:#2b2b2b;text-decoration:none;text-align:center;border-radius:28px;padding:10px 18px;font-weight:700;margin:25px auto 0}
 @media(min-width:800px){.ad-meal-detail-heading h1{font-size:29px}.ad-meal-detail-day{min-height:52px}.ad-meal-detail-slot{padding:22px}.ad-meal-detail-item{grid-template-columns:90px minmax(0,1fr)}.ad-meal-detail-item-image{width:90px}}
 
 /* 04.7C: Bookmark/Share và icon Affiliate được sửa tại CSS gốc. */

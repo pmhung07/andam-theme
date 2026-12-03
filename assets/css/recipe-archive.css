@@ -1,5 +1,5 @@
 /* ĂN DẶM — Bài 04.3B, mobile-first. */
-.ad-ra{font-family:"Nunito",Arial,sans-serif;color:#000;max-width:1160px;margin:auto}
+.ad-ra{font-family:"Nunito",Arial,sans-serif;color:#2b2b2b;max-width:1160px;margin:auto}
 .ad-ra-breadcrumb{display:flex;align-items:center;gap:9px;padding:5px 0 20px;font-size:13px}
 .ad-ra-breadcrumb a{color:#59602c;text-decoration:underline}
 .ad-ra fieldset{border:0;padding:0;margin:0;min-width:0}
@@ -7,25 +7,25 @@
 .ad-ra-age-track::-webkit-scrollbar{display:none}
 .ad-ra-age-option{flex:0 0 auto;position:relative;cursor:pointer}
 .ad-ra-age-option input,.ad-ra-meal-option input,.ad-ra-checkbox-option input{position:absolute;opacity:0;width:1px;height:1px}
-.ad-ra-age-option>span{display:flex;align-items:center;gap:6px;white-space:nowrap;padding:10px 12px;min-height:43px;border:2px solid transparent;border-radius:10px;background:#f4f4f4;font-size:14px}
+.ad-ra-age-option>span{display:flex;align-items:center;gap:6px;white-space:nowrap;padding:10px 12px;min-height:43px;border:2px solid transparent;border-radius:10px;background:#f1f1f1;font-size:14px}
 .ad-ra-age-option input:checked+span{background:#ebeb69;border-color:#515426}
 .ad-ra-age-option input:focus-visible+span,.ad-ra-meal-option input:focus-visible~.ad-ra-checkbox,.ad-ra-checkbox-option input:focus-visible+.ad-ra-checkbox{outline:3px solid #7b7b35;outline-offset:2px}
 .ad-ra-age-calendar{font-size:18px;line-height:1}.ad-ra-icon{width:18px;height:18px;object-fit:contain;flex:none}
 .ad-ra-primary-filters{display:grid;grid-template-columns:1fr 1.15fr;gap:10px;margin:5px 0 13px;align-items:start}
-.ad-ra-meals{min-height:48px;padding:10px 8px!important;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:#f4f4f4;border-radius:11px!important}
+.ad-ra-meals{min-height:48px;padding:10px 8px!important;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:#f1f1f1;border-radius:11px!important}
 .ad-ra-meal-option{display:inline-flex;position:relative;align-items:center;gap:5px;white-space:nowrap;font-size:12px;cursor:pointer}
 .ad-ra-checkbox{display:inline-grid;place-items:center;width:23px;height:23px;flex:0 0 23px;border-radius:5px;background:#cbd4da;color:#161616}
 .ad-ra-meal-option input:checked+.ad-ra-checkbox,.ad-ra-checkbox-option input:checked+.ad-ra-checkbox{background:#dce76d}
 .ad-ra-meal-option input:checked+.ad-ra-checkbox:after,.ad-ra-checkbox-option input:checked+.ad-ra-checkbox:after{content:'✓';font-size:20px;font-weight:700;line-height:1}
 .ad-ra-dropdown{position:relative;min-width:0}
-.ad-ra-dropdown-trigger{border:0;border-radius:20px;background:#f4f4f4;color:#000;width:100%;min-height:36px;padding:8px 12px;display:flex;align-items:center;gap:6px;text-align:left;cursor:pointer;font:500 13px "Nunito",Arial,sans-serif}
+.ad-ra-dropdown-trigger{border:0;border-radius:20px;background:#f1f1f1;color:#2b2b2b;width:100%;min-height:36px;padding:8px 12px;display:flex;align-items:center;gap:6px;text-align:left;cursor:pointer;font:500 13px "Nunito",Arial,sans-serif}
 .ad-ra-primary-filters .ad-ra-dropdown-trigger{min-height:48px;border-radius:10px}
 .ad-ra-dropdown-trigger>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .ad-ra-trigger-count{display:grid;place-items:center;min-width:23px;height:23px;padding:1px 5px;border-radius:50%;background:#ebeb69;font-weight:700}
 .ad-ra-trigger-count[hidden]{display:none!important}
 .ad-ra-chevron{font-size:23px;line-height:1}
 .ad-ra-ingredient-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 18px}
-.ad-ra-dropdown-panel{position:absolute;z-index:35;top:calc(100% + 5px);left:0;width:min(520px,calc(100vw - 36px));max-height:min(380px,65vh);overflow:auto;border-radius:12px;padding:13px;background:#f4f4f4;box-shadow:0 14px 32px rgba(0,0,0,.16)}
+.ad-ra-dropdown-panel{position:absolute;z-index:35;top:calc(100% + 5px);left:0;width:min(520px,calc(100vw - 36px));max-height:min(380px,65vh);overflow:auto;border-radius:12px;padding:13px;background:#f1f1f1;box-shadow:0 14px 32px rgba(0,0,0,.16)}
 .ad-ra-dropdown-panel[hidden]{display:none!important}
 .ad-ra-ingredient-dropdown:nth-child(3n) .ad-ra-dropdown-panel,.ad-ra-ingredient-dropdown:nth-child(3n + 2) .ad-ra-dropdown-panel{left:auto;right:0}
 .ad-ra-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid #d7d7d7;padding-bottom:10px;margin-bottom:12px;font-size:13px}
@@ -44,12 +44,12 @@
 .ad-ra-results-head p{font-size:14px;line-height:1.4;margin:0 0 13px}
 .ad-ra-selected{display:flex;gap:7px;overflow-x:auto;padding:5px 0 9px;min-height:5px;scrollbar-width:none}
 .ad-ra-selected:empty{display:none}
-.ad-ra-selected-chip{display:inline-flex;align-items:center;gap:8px;flex:none;position:relative;border:0;border-radius:22px;padding:8px 11px;background:#f4f4f4;font:500 12px "Nunito",Arial,sans-serif;cursor:pointer}
+.ad-ra-selected-chip{display:inline-flex;align-items:center;gap:8px;flex:none;position:relative;border:0;border-radius:22px;padding:8px 11px;background:#f1f1f1;font:500 12px "Nunito",Arial,sans-serif;cursor:pointer}
 .ad-ra-selected-chip>span[aria-hidden]{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#000;color:#fff;font-size:14px}
 .ad-ra-count{margin:0 0 14px;font-size:12px;color:#666}
 .ad-ra-results-list{display:grid;grid-template-columns:1fr;gap:24px}
 .ad-ra-card{display:grid;grid-template-columns:minmax(105px,29%) minmax(0,1fr);gap:13px;align-items:start}
-.ad-ra-card-image{display:block;aspect-ratio:335/510;background:#f4f4f4;border-radius:12px;overflow:hidden;color:#777;text-decoration:none}
+.ad-ra-card-image{display:block;aspect-ratio:335/510;background:#f1f1f1;border-radius:12px;overflow:hidden;color:#777;text-decoration:none}
 .ad-ra-card-image img{width:100%;height:100%;display:block;object-fit:cover}
 .ad-ra-card-image>span{display:grid;place-items:center;height:100%;padding:12px;text-align:center;font-size:12px}
 .ad-ra-card-body{min-width:0}
@@ -59,10 +59,10 @@
 .ad-ra-meta p{display:flex;gap:8px;align-items:baseline;margin:0;font-size:14px;line-height:1.35}
 .ad-ra-meta-icon{font-size:17px;flex:0 0 17px}
 .ad-ra-card-ingredients{display:flex;gap:6px;flex-wrap:wrap}
-.ad-ra-recipe-tag{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;background:#f4f4f4;border-radius:25px;font-size:12px;line-height:1.2}
+.ad-ra-recipe-tag{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;background:#f1f1f1;border-radius:25px;font-size:12px;line-height:1.2}
 .ad-ra-recipe-tag.is-selected{background:#ebeb69}
 .ad-ra-pagination{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:28px 0}
-.ad-ra-pagination .page-numbers{padding:7px 10px;border-radius:8px;color:#000;background:#f4f4f4;text-decoration:none}
+.ad-ra-pagination .page-numbers{padding:7px 10px;border-radius:8px;color:#2b2b2b;background:#f1f1f1;text-decoration:none}
 .ad-ra-pagination .page-numbers.current{background:#ebeb69}
 .ad-ra-error{border:1px solid #aa5c5c;padding:10px;border-radius:8px;color:#9b2222}
 #ad-ra-results[aria-busy="true"]{opacity:.65}
@@ -86,9 +86,9 @@
 .ad-ra-meta-icon-fallback{display:inline-flex;align-items:center;justify-content:center;width:20px;flex:none;font-size:18px}
 .ad-ra-meta .ad-ra-icon{width:20px;height:20px}
 .ad-ra-card-ingredients{align-items:center}
-.ad-ra-ingredient-more{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:50%;border:0;background:#ebeb69;color:#000;font:700 12px "Nunito",Arial,sans-serif;cursor:pointer}
+.ad-ra-ingredient-more{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:50%;border:0;background:#ebeb69;color:#2b2b2b;font:700 12px "Nunito",Arial,sans-serif;cursor:pointer}
 .ad-ra-ingredient-popover[hidden]{display:none!important}
-.ad-ra-ingredient-popover{position:fixed;z-index:1500;max-width:calc(100vw - 36px);max-height:65vh;overflow:auto;width:max-content;min-width:min(250px,calc(100vw - 36px));padding:18px 40px 16px 16px;border-radius:12px;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.20);font-family:"Nunito",Arial,sans-serif;color:#000}
+.ad-ra-ingredient-popover{position:fixed;z-index:1500;max-width:calc(100vw - 36px);max-height:65vh;overflow:auto;width:max-content;min-width:min(250px,calc(100vw - 36px));padding:18px 40px 16px 16px;border-radius:12px;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.20);font-family:"Nunito",Arial,sans-serif;color:#2b2b2b}
 .ad-ra-ingredient-close{position:absolute;right:7px;top:6px;border:0;border-radius:50%;width:27px;height:27px;background:#000;color:#fff;font-size:22px;line-height:1;cursor:pointer}
 .ad-ra-ingredient-popover-body>strong{font-size:14px;font-weight:700}
 .ad-ra-ingredient-popover-tags{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
