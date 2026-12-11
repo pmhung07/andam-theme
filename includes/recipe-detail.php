@@ -307,6 +307,26 @@ function andam_detail_quantity_integer($value) {
 }
 
 /**
+ * Loại nguyên liệu phổ biến "Nước" khỏi TIÊU CHÍ gợi ý Công thức.
+ * Dùng slug để hoạt động cả khi term/post ID trên Local khác Production.
+ * KHÔNG loại bỏ những Công thức có sử dụng Nước khỏi kết quả nếu
+ * chúng phù hợp theo tháng tuổi, bữa ăn, kết cấu hoặc nguyên liệu khác.
+ */
+function andam_detail_is_suggestion_water($ingredient_id) {
+    $ingredient_id = absint($ingredient_id);
+    return $ingredient_id > 0
+        && get_post_type($ingredient_id) === 'ingredient'
+        && get_post_field('post_name', $ingredient_id) === 'nuoc';
+}
+
+function andam_detail_suggestion_ingredients($ingredient_ids) {
+    $ids = array_values(array_unique(array_filter(array_map('absint', (array) $ingredient_ids))));
+    return array_values(array_filter($ids, static function ($id) {
+        return !andam_detail_is_suggestion_water($id);
+    }));
+}
+
+/**
  * Gợi ý tự động từ chính tiêu chí của Công thức.
  * AND giữa nhóm; OR trong mỗi nhóm. Không tự mở rộng tuổi.
  */
@@ -316,7 +336,10 @@ function andam_detail_auto_filters($recipe_id) {
         $filters[$kind] = array_map(static function ($term) { return (int) $term->term_id; }, andam_detail_terms($recipe_id, $kind));
     }
     foreach (andam_detail_ingredients($recipe_id) as $item) {
-        $filters['ingredients'][] = (int) $item->ID;
+        $id = (int) $item->ID;
+        if (!andam_detail_is_suggestion_water($id)) {
+            $filters['ingredients'][] = $id;
+        }
     }
     return $filters;
 }
@@ -364,7 +387,13 @@ function andam_detail_suggest_query($recipe_id, $filters, $limit = 4) {
         ];
     }
     if (count($tax) > 1) $args['tax_query'] = $tax;
-    $ingredient_ids = array_values(array_unique(array_map('absint', (array) ($filters['ingredients'] ?? []))));
+    $original_ingredient_ids = array_values(array_unique(array_filter(array_map('absint', (array) ($filters['ingredients'] ?? [])))));
+    $ingredient_ids = andam_detail_suggestion_ingredients($original_ingredient_ids);
+    // Bộ lọc chỉ chọn Nước không phải là tiêu chí hữu ích để gợi ý.
+    // Không trả về toàn bộ Công thức một cách ngoài ý muốn.
+    if ($original_ingredient_ids && !$ingredient_ids && count($tax) === 1) {
+        return [];
+    }
     if ($ingredient_ids) {
         foreach ($ingredient_ids as $id) {
             if (get_post_type($id) !== 'ingredient' || get_post_status($id) !== 'publish') return [];
@@ -455,7 +484,7 @@ function andam_detail_as_archive_filters($filters) {
         'age' => !empty($filters['age']) ? andam_age_filter_normalize(reset($filters['age']), 'recipe') : '',
         'meal' => array_values(array_map('absint', (array) ($filters['meal'] ?? []))),
         'texture' => array_values(array_map('absint', (array) ($filters['texture'] ?? []))),
-        'ingredients' => array_values(array_map('absint', (array) ($filters['ingredients'] ?? []))),
+        'ingredients' => andam_detail_suggestion_ingredients($filters['ingredients'] ?? []),
     ];
 }
 

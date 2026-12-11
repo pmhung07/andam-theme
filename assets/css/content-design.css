@@ -36,7 +36,7 @@
   margin: 12px 0 6px;
 }
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) > :first-child {margin-top:0}
-:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) a:not(.wp-block-button__link) {color:#59602c;text-decoration:underline;text-underline-offset:2px}
+:is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) a:not(.wp-block-button__link) {color:#59602c;text-decoration:underline;text-underline-offset:5px}
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) :is(ul,ol) {margin:8px 0 12px;padding-inline-start:22px}
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) li {margin-bottom:7px;line-height:1.5}
 :is(.ad-ingredient-detail-content,.ad-knowledge-detail-body,.ad-detail-richtext) li :is(ul,ol) {margin:5px 0}
