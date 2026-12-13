@@ -34,6 +34,7 @@ body { font-size: 15px; color: #2b2b2b; }
     display: inline-flex; align-items: center; gap: 3px; padding: 5px 7px;
     max-width: calc(100% - 28px); border-radius: 24px; background: #f1f1f1;
     overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11px;
+    border: 0; font-family: inherit; cursor:pointer; text-align:left;
 }
 .ad-home-recipe-ingredient span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ad-home-recipe-ingredient.is-selected, .ad-home-popover-chip.is-selected { background: #ebeb69; }
@@ -96,3 +97,5 @@ body { font-size: 15px; color: #2b2b2b; }
     .ad-home-knowledge-list .ad-home-knowledge-copy h3 { font-size: 20px; }
 }
 .ad-mobile-nav-item img.ad-nav-custom-icon { width: 27px; height: 27px; object-fit: contain; display: block; }
+
+.ad-home-recipe-ingredient span{color:#7a7b40;text-decoration:underline dotted #7a7b40 1.5px;text-underline-offset:5px}

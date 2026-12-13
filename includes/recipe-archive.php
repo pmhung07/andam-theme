@@ -231,10 +231,10 @@ function andam_recipe_archive_render_card($post_id, $filters, $use_heading = tru
             <?php if ($ingredients) : ?>
                 <div class="ad-ra-card-ingredients">
                     <?php foreach ($visible_ingredients as $ingredient) : ?>
-                        <span class="ad-ra-recipe-tag<?php echo in_array((int) $ingredient->ID, $filters['ingredients'], true) ? ' is-selected' : ''; ?>">
+                        <button type="button" class="ad-ra-recipe-tag ad-ip-direct-trigger<?php echo in_array((int) $ingredient->ID, $filters['ingredients'], true) ? ' is-selected' : ''; ?>" data-ad-ingredient-preview="<?php echo esc_attr((string) $ingredient->ID); ?>" aria-label="Xem nhanh <?php echo esc_attr($ingredient->post_title); ?>">
                             <?php echo andam_recipe_archive_icon('post', $ingredient->ID); ?>
-                            <?php echo esc_html($ingredient->post_title); ?>
-                        </span>
+                            <span class="ad-ip-inline-label"><?php echo esc_html($ingredient->post_title); ?></span>
+                        </button>
                     <?php endforeach; ?>
                     <?php if ($extra) : ?>
                         <button type="button" class="ad-ra-ingredient-more" data-ad-recipe-id="<?php echo esc_attr((string) $post_id); ?>" aria-expanded="false" aria-label="Xem tất cả <?php echo esc_attr((string) count($ingredients)); ?> nguyên liệu">+<?php echo esc_html((string) $extra); ?></button>

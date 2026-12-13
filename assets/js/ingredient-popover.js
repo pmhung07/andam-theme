@@ -4,7 +4,7 @@
   const cfg = window.AndamIngredientPopover;
   if (!cfg || !cfg.ajaxUrl) return;
   const STORE = 'andam_ingredient_popup_back_v1';
-  let active = null, origin = null, selectedId = 0, controller = null;
+  let active = null, origin = null, selectedId = 0, controller = null, mode = 'list';
   const shell = document.createElement('div');
   shell.className = 'ad-ip-dialog'; shell.hidden = true;
   shell.setAttribute('role','dialog'); shell.setAttribute('aria-label','Nguyên liệu trong công thức');
@@ -15,14 +15,15 @@
   function clearSaved() { try { sessionStorage.removeItem(STORE); } catch (e) {} }
   function remember() {
     if (!origin) return;
-    const all = [...document.querySelectorAll('.ad-ra-ingredient-more, .ad-home-recipe-extra')];
-    try { sessionStorage.setItem(STORE, JSON.stringify({path: location.pathname + location.search, index: all.indexOf(origin), recipeId: origin.dataset.adRecipeId || '', selected: selectedId, time: Date.now()})); } catch (e) {}
+    const selector = mode === 'direct' ? '[data-ad-ingredient-preview]' : '.ad-ra-ingredient-more, .ad-home-recipe-extra';
+    const all = [...document.querySelectorAll(selector)];
+    try { sessionStorage.setItem(STORE, JSON.stringify({path: location.pathname + location.search, mode, index: all.indexOf(origin), recipeId: origin.dataset.adRecipeId || '', selected: selectedId, time: Date.now()})); } catch (e) {}
   }
   function close(restoreFocus, forget) {
     if (controller) controller.abort(); controller = null;
     shell.hidden = true;
     if (origin) {origin.setAttribute('aria-expanded', 'false'); if (restoreFocus && origin.isConnected) origin.focus();}
-    active = null; origin = null; selectedId = 0;
+    active = null; origin = null; selectedId = 0; mode = 'list';
     if (forget !== false) clearSaved();
   }
   function extract(button) {
@@ -62,7 +63,7 @@
     if(controller)controller.abort(); controller=new AbortController();
     body.replaceChildren();
     const head=document.createElement('div');head.className='ad-ip-detail-head';
-    const back=newButton('‹','ad-ip-back');back.setAttribute('aria-label','Quay lại danh sách nguyên liệu');back.addEventListener('click',renderList);head.appendChild(back);
+    if (mode === 'list') { const back=newButton('‹','ad-ip-back');back.setAttribute('aria-label','Quay lại danh sách nguyên liệu');back.addEventListener('click',renderList);head.appendChild(back); }
     const name=document.createElement('span'); name.className='ad-ip-detail-title';name.textContent='Đang tải nguyên liệu…';head.appendChild(name);body.appendChild(head);
     const summary=document.createElement('div');summary.className='ad-ip-excerpt';body.appendChild(summary);
     try {
@@ -85,13 +86,27 @@
   }
   function open(button,restoreId) {
     const items=extract(button);if(!items.length)return;
-    close(false,false);origin=button;active=items;origin.setAttribute('aria-expanded','true');
+    close(false,false);mode='list';origin=button;active=items;origin.setAttribute('aria-expanded','true');
     shell.hidden=false;renderList();
     if(restoreId && items.some(x=>x.id===restoreId))renderDetail(restoreId);
     else shell.querySelector('.ad-ip-close').focus();
   }
+  function openDirect(button, id) {
+    if (!id) return;
+    close(false,false);
+    mode='direct'; origin=button; active=[{id}]; selectedId=id;
+    origin.setAttribute('aria-expanded','true');
+    shell.hidden=false;
+    renderDetail(id);
+  }
   // Capture before the old page-specific handlers. One component owns every popup.
   document.addEventListener('click',event=>{
+    const direct=event.target.closest('[data-ad-ingredient-preview]');
+    if(direct){
+      event.preventDefault();event.stopImmediatePropagation();
+      if(direct===origin){close(true);}else{openDirect(direct,Number(direct.dataset.adIngredientPreview));}
+      return;
+    }
     const trigger=event.target.closest('.ad-ra-ingredient-more,.ad-home-recipe-extra');
     if(trigger){event.preventDefault();event.stopImmediatePropagation(); if(trigger===origin)close(true);else open(trigger);return;}
     if(shell.hidden)return;
@@ -107,15 +122,16 @@
     let saved;try{saved=JSON.parse(sessionStorage.getItem(STORE)||'null');}catch(e){return;}
     if(!saved||Date.now()-saved.time>1800000){clearSaved();return;}
     if(saved.path!==location.pathname+location.search)return;
-    const triggers=[...document.querySelectorAll('.ad-ra-ingredient-more,.ad-home-recipe-extra')];
-    const findTrigger=()=>triggers.find(t=>saved.recipeId && t.dataset.adRecipeId===saved.recipeId) || (!saved.recipeId ? triggers[saved.index] : null);
+    const selector=saved.mode==='direct'?'[data-ad-ingredient-preview]':'.ad-ra-ingredient-more,.ad-home-recipe-extra';
+    const triggers=[...document.querySelectorAll(selector)];
+    const findTrigger=()=>saved.mode==='direct'?triggers[saved.index]:triggers.find(t=>saved.recipeId && t.dataset.adRecipeId===saved.recipeId) || (!saved.recipeId ? triggers[saved.index] : null);
     const trigger=findTrigger();
-    if(trigger){open(trigger,saved.selected);return;}
+    if(trigger){if(saved.mode==='direct')openDirect(trigger,Number(saved.selected));else open(trigger,saved.selected);return;}
     // Results on Home / Archive can arrive after AJAX; restore when the matching recipe appears.
     const observer=new MutationObserver(()=>{
-      const updated=[...document.querySelectorAll('.ad-ra-ingredient-more,.ad-home-recipe-extra')];
-      const found=updated.find(t=>saved.recipeId && t.dataset.adRecipeId===saved.recipeId) || (!saved.recipeId ? updated[saved.index] : null);
-      if(found){observer.disconnect();open(found,saved.selected);}
+      const updated=[...document.querySelectorAll(selector)];
+      const found=saved.mode==='direct'?updated[saved.index]:updated.find(t=>saved.recipeId && t.dataset.adRecipeId===saved.recipeId) || (!saved.recipeId ? updated[saved.index] : null);
+      if(found){observer.disconnect();if(saved.mode==='direct')openDirect(found,Number(saved.selected));else open(found,saved.selected);}
     });
     observer.observe(document.body,{childList:true,subtree:true});
     setTimeout(()=>observer.disconnect(),10000);

@@ -6,7 +6,6 @@ while (have_posts()) :
     the_post();
     $recipe_id = get_the_ID();
     $ingredients = andam_detail_ingredients_complete($recipe_id);
-    $equipment = andam_detail_equipment($recipe_id);
     $suggested_filters = andam_detail_auto_filters($recipe_id);
     $video_url = function_exists('andam_detail_video_url') ? andam_detail_video_url($recipe_id) : '';
     $video_embed = $video_url ? andam_detail_video_embed($video_url) : ['kind'=>'','src'=>'','original'=>''];
@@ -21,6 +20,20 @@ while (have_posts()) :
             <div class="ad-detail-main">
                 <header class="ad-detail-heading">
                     <h1><?php the_title(); ?></h1>
+                    <div class="ad-detail-actions" aria-label="Lưu và chia sẻ Công thức">
+                        <button type="button" class="ad-detail-action-icon" data-andam-bookmark
+                            data-post-id="<?php echo esc_attr($recipe_id); ?>"
+                            aria-pressed="<?php echo function_exists('andam_bookmark_is_saved') && is_user_logged_in() && andam_bookmark_is_saved(get_current_user_id(), $recipe_id) ? 'true' : 'false'; ?>"
+                            aria-label="Lưu Công thức yêu thích" title="Lưu Công thức">
+                            <?php echo andam_action_icon('bookmark'); ?>
+                        </button>
+                        <button type="button" class="ad-detail-action-icon" data-ad-share
+                            data-ad-share-url="<?php echo esc_url(get_permalink($recipe_id)); ?>"
+                            data-ad-share-title="<?php echo esc_attr(get_the_title($recipe_id)); ?>"
+                            aria-label="Chia sẻ Công thức" title="Chia sẻ Công thức">
+                            <?php echo andam_action_icon('share'); ?>
+                        </button>
+                    </div>
                     <?php if (has_excerpt()) : ?>
                         <p class="ad-detail-lead"><?php echo esc_html(get_the_excerpt()); ?></p>
                     <?php endif; ?>
@@ -29,7 +42,7 @@ while (have_posts()) :
                 <?php if ($ingredients) : ?>
                     <section class="ad-detail-section ad-detail-ingredients" aria-labelledby="ad-ingredient-heading">
                         <h2 id="ad-ingredient-heading">Nguyên liệu cần chuẩn bị</h2>
-                        <p class="ad-detail-section-intro">Đây là định lượng tham khảo, ba mẹ điều chỉnh theo nhu cầu thực tế của bé.</p>
+                        <p class="ad-detail-section-intro">Đây là định lượng tham khảo, ba mẹ điều chỉnh linh hoạt theo nhu cầu và khả năng ăn thực tế của bé.</p>
                         <ul class="ad-detail-ingredient-list">
                             <?php foreach ($ingredients as $item) :
                                 $knowledge = andam_detail_knowledge_post($item->knowledge_id);
@@ -38,12 +51,14 @@ while (have_posts()) :
                                 <li class="ad-detail-ingredient-row">
                                     <span class="ad-detail-ingredient-icon" aria-hidden="true"><?php echo $icon ?: '•'; ?></span>
                                     <div class="ad-detail-ingredient-copy">
-                                        <a class="ad-detail-ingredient-name" href="<?php echo esc_url(get_permalink($item->ID)); ?>"><?php echo esc_html($item->post_title); ?></a>
+                                        <button type="button" class="ad-detail-ingredient-name ad-ip-direct-trigger" data-ad-ingredient-preview="<?php echo esc_attr((string) $item->ID); ?>" aria-label="Xem nhanh <?php echo esc_attr($item->post_title); ?>"><?php echo esc_html($item->post_title); ?></button>
+                                        <?php if (!empty($item->note)) : ?>
+                                            <span class="ad-detail-ingredient-note"><?php echo esc_html($item->note); ?></span>
+                                        <?php endif; ?>
                                         <?php if ($knowledge) : ?>
                                             <a class="ad-detail-ingredient-knowledge" href="<?php echo esc_url(get_permalink($knowledge->ID)); ?>"><?php echo esc_html(get_the_title($knowledge->ID)); ?></a>
                                         <?php endif; ?>
                                     </div>
-                                    <div class="ad-detail-ingredient-product"><?php andam_detail_product_button($item->ID); ?></div>
                                     <span class="ad-detail-ingredient-quantity"><?php echo esc_html($item->andam_quantity); ?></span>
                                 </li>
                             <?php endforeach; ?>
@@ -61,10 +76,9 @@ while (have_posts()) :
                 <section class="ad-detail-section ad-detail-related" id="ad-detail-suggestions" aria-labelledby="ad-related-heading">
                     <?php andam_detail_render_suggestions($recipe_id, $suggested_filters, false); ?>
                 </section>
-                <p class="ad-detail-disclaimer">Công thức mang tính tham khảo. Ba mẹ hãy điều chỉnh nguyên liệu, kết cấu và lượng ăn phù hợp với độ tuổi, khả năng ăn uống và nhu cầu của bé.</p>
             </div>
 
-            <aside class="ad-detail-sidebar" aria-label="Hình ảnh, thông tin và dụng cụ Công thức">
+            <aside class="ad-detail-sidebar" aria-label="Hình ảnh, thông tin và sản phẩm tham khảo">
                 <div class="ad-detail-visual">
                     <?php if (has_post_thumbnail()) : ?>
                         <figure class="ad-detail-hero">
@@ -92,35 +106,31 @@ while (have_posts()) :
                                 <span class="ad-detail-meta-text"><?php echo esc_html(implode(', ', $labels)); ?></span>
                             </div>
                         <?php endforeach; ?>
-                        <div class="ad-detail-actions" aria-label="Lưu và chia sẻ Công thức">
-                        <button type="button" class="ad-detail-action-icon" data-andam-bookmark
-                            data-post-id="<?php echo esc_attr($recipe_id); ?>"
-                            aria-pressed="<?php echo function_exists('andam_bookmark_is_saved') && is_user_logged_in() && andam_bookmark_is_saved(get_current_user_id(), $recipe_id) ? 'true' : 'false'; ?>"
-                            aria-label="Lưu Công thức yêu thích" title="Lưu Công thức">
-                            <?php echo andam_action_icon('bookmark'); ?>
-                        </button>
-                        <button type="button" class="ad-detail-action-icon" data-ad-share
-                            data-ad-share-url="<?php echo esc_url(get_permalink($recipe_id)); ?>"
-                            data-ad-share-title="<?php echo esc_attr(get_the_title($recipe_id)); ?>"
-                            aria-label="Chia sẻ Công thức" title="Chia sẻ Công thức">
-                            <?php echo andam_action_icon('share'); ?>
-                        </button>
-                        </div>
+
                     </div>
                 </div>
 
-                <?php if ($equipment) : ?>
-                    <section class="ad-detail-section ad-detail-equipment" id="dung-cu-tham-khao" aria-labelledby="ad-equipment-heading">
-                        <h2 id="ad-equipment-heading">Tham khảo dụng cụ chế biến</h2>
+                <?php $recipe_products = function_exists('andam_detail_recipe_affiliate_products') ? andam_detail_recipe_affiliate_products($recipe_id) : []; ?>
+                <?php if ($recipe_products) : ?>
+                    <section class="ad-detail-section ad-detail-equipment" id="san-pham-tham-khao" aria-labelledby="ad-equipment-heading">
+                        <div class="ad-related-section-label" id="ad-equipment-heading">Sản phẩm tham khảo</div>
+                        <p class="ad-detail-suggest-caption">Để thuận tiện cho quá trình chuẩn bị, ba mẹ có thể tham khảo qua một vài nguyên liệu và dụng cụ thường dùng cho món ăn này bên dưới.</p>
                         <div class="ad-detail-equipment-track">
-                            <?php foreach ($equipment as $item) : ?>
+                            <?php foreach ($recipe_products as $product) : ?>
                                 <article class="ad-detail-equipment-card">
-                                    <a class="ad-detail-equipment-thumb" href="<?php echo esc_url(get_permalink($item->ID)); ?>">
-                                        <?php echo andam_detail_equipment_image($item->ID); ?>
+                                    <a class="ad-detail-equipment-thumb" href="<?php echo esc_url($product['url']); ?>" target="_blank" rel="sponsored noopener noreferrer" aria-label="<?php echo esc_attr($product['title']); ?>">
+                                        <?php if (has_post_thumbnail($product['id'])) : ?>
+                                            <?php echo get_the_post_thumbnail($product['id'], 'medium', ['class' => 'ad-detail-equipment-image', 'loading' => 'lazy', 'decoding' => 'async', 'alt' => '']); ?>
+                                        <?php else : ?>
+                                            <span class="ad-detail-image-placeholder" aria-hidden="true">↗</span>
+                                        <?php endif; ?>
                                     </a>
-                                    <?php $affiliate_product = function_exists('andam_detail_affiliate_product') ? andam_detail_affiliate_product($item->ID) : null; ?>
-                                    <a class="ad-detail-equipment-name" href="<?php echo esc_url(get_permalink($item->ID)); ?>"><?php echo esc_html($affiliate_product ? get_the_title($affiliate_product['id']) : $item->post_title); ?></a>
-                                    <?php andam_detail_product_button($item->ID, 'ad-detail-equipment-product'); ?>
+                                    <a class="ad-detail-equipment-name" href="<?php echo esc_url($product['url']); ?>" target="_blank" rel="sponsored noopener noreferrer"><?php echo esc_html($product['title']); ?></a>
+                                    <a class="ad-detail-product-link ad-detail-equipment-product" href="<?php echo esc_url($product['url']); ?>" target="_blank" rel="sponsored noopener noreferrer" aria-label="Tham khảo <?php echo esc_attr($product['title']); ?>">
+                                        <?php $product_icon = andam_detail_product_icon(); ?>
+                                        <?php if ($product_icon) : ?><span class="ad-detail-product-icon-wrap" aria-hidden="true"><?php echo $product_icon; ?></span><?php endif; ?>
+                                        <span class="ad-detail-product-text">Tham khảo<span>sản phẩm</span></span>
+                                    </a>
                                 </article>
                             <?php endforeach; ?>
                         </div>

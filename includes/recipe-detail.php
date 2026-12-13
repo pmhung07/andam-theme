@@ -171,7 +171,7 @@ function andam_detail_ingredients_complete($recipe_id) {
     $table = andam_detail_table('recipe_ingredients');
     if (!$table) return [];
     $map = andam_detail_quantity_map();
-    $select = 'ri.id AS relation_id, p.ID, p.post_title, ri.knowledge_id';
+    $select = 'ri.id AS relation_id, p.ID, p.post_title, ri.knowledge_id, ri.note';
     foreach (['text', 'number', 'unit'] as $kind) {
         $column = $map[$kind];
         if ($column) $select .= ", ri.`{$column}` AS quantity_{$kind}";
@@ -231,6 +231,28 @@ function andam_detail_affiliate_product($source_id) {
         }
     }
     return $cache[$source_id];
+}
+
+/** Sản phẩm gắn trực tiếp với Công thức, theo thứ tự Admin, không lấy gián tiếp từ Dụng cụ. */
+function andam_detail_recipe_affiliate_products($recipe_id) {
+    $recipe_id = absint($recipe_id);
+    if (!$recipe_id || get_post_type($recipe_id) !== 'recipe') return [];
+    // Core bảo đảm placement mặc định và sắp xếp theo sort_order, id.
+    $rows = function_exists('andam_content_product_get_rows')
+        ? andam_content_product_get_rows($recipe_id) : [];
+    if (!is_array($rows)) return [];
+    $items = []; $seen = [];
+    foreach ($rows as $row) {
+        $id = absint(is_array($row) ? ($row['product_id'] ?? 0) : ($row->product_id ?? 0));
+        if (!$id || isset($seen[$id]) || get_post_type($id) !== 'affiliate_product' || get_post_status($id) !== 'publish') continue;
+        $url = trim((string) get_post_meta($id, 'andam_affiliate_url', true));
+        if (!wp_http_validate_url($url) || strtolower((string) wp_parse_url($url, PHP_URL_SCHEME)) !== 'https') continue;
+        $title = trim((string) get_the_title($id));
+        if ($title === '') continue;
+        $seen[$id] = true;
+        $items[] = ['id' => $id, 'title' => $title, 'url' => esc_url_raw($url, ['https'])];
+    }
+    return $items;
 }
 
 function andam_detail_affiliate_url($source_id) {
@@ -435,7 +457,7 @@ function andam_detail_render_suggestions($recipe_id, $filters, $session_mode = f
         $expanded = (bool) $ids;
     }
 
-    echo '<div class="ad-related-section-label" id="ad-related-heading">Công thức liên quan</div>';
+    echo '<div class="ad-related-section-label" id="ad-related-heading">Gợi ý công thức phù hợp</div>';
 
     if ($session_mode && function_exists('andam_recipe_archive_selected_chips')) {
         $archive_filters = andam_detail_as_archive_filters($filters);
@@ -454,9 +476,7 @@ function andam_detail_render_suggestions($recipe_id, $filters, $session_mode = f
         }
     }
 
-    if ($expanded) {
-        echo '<p class="ad-detail-suggest-caption">Gợi ý mở rộng: những công thức cùng tháng tuổi hoặc do Admin chọn, có thể không khớp tất cả tiêu chí.</p>';
-    }
+    echo '<p class="ad-detail-suggest-caption">Khám phá thêm các công thức phù hợp theo độ tuổi, kết cấu món ăn hoặc nguyên liệu mà ba mẹ đang quan tâm.</p>';
     if (!$ids) {
         echo '<p class="ad-detail-suggest-empty">Chưa tìm thấy Công thức liên quan phù hợp.</p>';
         return;

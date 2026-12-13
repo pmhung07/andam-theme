@@ -155,9 +155,9 @@ function andam_home_render_card($post_id, $filters) {
             <h3><a href="<?php echo esc_url($url); ?>"><?php echo esc_html($title); ?></a></h3>
             <?php if ($first) : ?>
                 <div class="ad-home-recipe-ingredients">
-                    <span class="ad-home-recipe-ingredient<?php echo in_array((int)$first->ID, $selected, true) ? ' is-selected' : ''; ?>">
+                    <button type="button" class="ad-home-recipe-ingredient ad-ip-direct-trigger<?php echo in_array((int)$first->ID, $selected, true) ? ' is-selected' : ''; ?>" data-ad-ingredient-preview="<?php echo esc_attr((string) $first->ID); ?>" aria-label="Xem nhanh <?php echo esc_attr($first->post_title); ?>">
                         <?php if (function_exists('andam_polish_ingredient_label')) andam_polish_ingredient_label($first->ID, $first->post_title); else echo esc_html($first->post_title); ?>
-                    </span>
+                    </button>
                     <?php if ($extra > 0) : ?>
                         <button type="button" class="ad-home-recipe-extra" data-ad-recipe-id="<?php echo esc_attr((string) $post_id); ?>" aria-label="Xem tất cả <?php echo esc_attr((string)count($ingredients)); ?> nguyên liệu" aria-expanded="false" aria-controls="<?php echo esc_attr($popover_id); ?>">+<?php echo esc_html((string)$extra); ?></button>
                     <?php endif; ?>

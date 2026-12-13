@@ -59,7 +59,7 @@
 .ad-ra-meta p{display:flex;gap:8px;align-items:baseline;margin:0;font-size:14px;line-height:1.35}
 .ad-ra-meta-icon{font-size:17px;flex:0 0 17px}
 .ad-ra-card-ingredients{display:flex;gap:6px;flex-wrap:wrap}
-.ad-ra-recipe-tag{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;background:#f1f1f1;border-radius:25px;font-size:12px;line-height:1.2}
+.ad-ra-recipe-tag{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;background:#f1f1f1;border-radius:25px;border:0;color:inherit;font-family:inherit;font-size:12px;line-height:1.2;cursor:pointer;text-align:left}
 .ad-ra-recipe-tag.is-selected{background:#ebeb69}
 .ad-ra-pagination{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:28px 0}
 .ad-ra-pagination .page-numbers{padding:7px 10px;border-radius:8px;color:#2b2b2b;background:#f1f1f1;text-decoration:none}
@@ -159,3 +159,5 @@
 }
 .ad-ra-selected-chip > span[aria-hidden]::before { transform: rotate(45deg); }
 .ad-ra-selected-chip > span[aria-hidden]::after { transform: rotate(-45deg); }
+
+.ad-ra-recipe-tag .ad-ip-inline-label{color:#7a7b40;text-decoration:underline dotted #7a7b40 1.5px;text-underline-offset:5px}
