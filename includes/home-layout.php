@@ -41,6 +41,8 @@ function andam_ui_icon($name) {
         'user' =>
             '<circle cx="12" cy="7" r="4"/>' .
             '<path d="M4 21v-2a8 8 0 0 1 16 0v2z"/>',
+        'equipment' =>
+            '<path d="M4 3h13v18H4z"/><path d="M7 7h7M7 11h7M7 15h4"/><path d="M19 5v8M22 5v8M19 10h3M20.5 13v8"/>',
         'spoon' =>
             '<ellipse cx="7" cy="7" rx="3" ry="5"/>' .
             '<path d="M7 12v10M16 2v10M20 2v10M16 8h4M18 12v10"/>',
@@ -102,6 +104,12 @@ function andam_layout_mobile_navigation() {
             'icon' => 'home',
             'url' => home_url('/'),
             'active' => is_front_page(),
+        ],
+        [
+            'title' => 'Đồ dùng',
+            'icon' => 'equipment',
+            'url' => andam_layout_page_url('dung-cu-va-nguyen-lieu-can-thiet'),
+            'active' => is_page('dung-cu-va-nguyen-lieu-can-thiet'),
         ],
         [
             'title' => 'Công thức',

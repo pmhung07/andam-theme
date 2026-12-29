@@ -55,39 +55,20 @@ function andam_home_featured_ids() {
     }
     return $ids;
 }
-function andam_home_query_recipes($filters) {
+/** Homepage recipes are curated by Admin and NEVER follow visitor filters. */
+function andam_home_query_recipes($filters = []) {
     if (!post_type_exists('recipe')) return null;
-    $args = ['post_type' => 'recipe', 'post_status' => 'publish', 'posts_per_page' => 6, 'ignore_sticky_posts' => true, 'no_found_rows' => true];
-    if (!andam_home_has_filters($filters)) {
-        $ids = andam_home_featured_ids();
-        if (!$ids) return null;
-        $args['post__in'] = $ids;
-        $args['orderby'] = 'post__in';
-        return new WP_Query($args);
-    }
-    if (!empty($filters['age'])) {
-        $tax = andam_home_taxonomy('age');
-         $ids = andam_age_filter_term_ids($filters['age'], 'recipe');
-        if (!$tax || !$ids) return null;
-        $args['tax_query'] = [[ 'taxonomy' => $tax, 'field' => 'term_id', 'terms' => $ids, 'operator' => 'IN', 'include_children' => false ]];
-    }
-    if (!empty($filters['ingredients'])) {
-        if (!function_exists('andam_db_table_names')) return null;
-        foreach ($filters['ingredients'] as $ingredient_id) {
-            if (get_post_type($ingredient_id) !== 'ingredient' || get_post_status($ingredient_id) !== 'publish') return null;
-        }
-        global $wpdb;
-        $tables = andam_db_table_names();
-        $table = $tables['recipe_ingredients'];
-        $placeholders = implode(',', array_fill(0, count($filters['ingredients']), '%d'));
-        $sql = $wpdb->prepare("SELECT DISTINCT recipe_id FROM {$table} WHERE ingredient_id IN ({$placeholders})", $filters['ingredients']);
-        $ids = $wpdb->get_col($sql);
-        if (!$ids || $wpdb->last_error !== '') return null;
-        $args['post__in'] = array_map('absint', $ids);
-    }
-    $args['orderby'] = 'date';
-    $args['order'] = 'DESC';
-    return new WP_Query($args);
+    $ids = andam_home_featured_ids();
+    if (!$ids) return null;
+    return new WP_Query([
+        'post_type' => 'recipe',
+        'post_status' => 'publish',
+        'post__in' => $ids,
+        'posts_per_page' => count($ids),
+        'orderby' => 'post__in',
+        'ignore_sticky_posts' => true,
+        'no_found_rows' => true,
+    ]);
 }
 function andam_home_card_age_term($post_id, $selected_age = 0) {
     $taxonomy = andam_home_taxonomy('age');
@@ -179,11 +160,12 @@ function andam_home_render_card($post_id, $filters) {
     </article>
     <?php
 }
-function andam_home_render_results($filters) {
-    $query = andam_home_query_recipes($filters);
+function andam_home_render_results($filters = []) {
+    $filters = ['age' => '', 'ingredients' => []];
+    $query = andam_home_query_recipes();
     if (!$query || !$query->have_posts()) {
         echo '<div class="ad-empty">';
-        echo andam_home_has_filters($filters) ? 'Không tìm thấy Công thức phù hợp.' : 'Chưa có Công thức gợi ý. Admin hãy chọn Công thức trong phần Giao diện.';
+        echo 'Chưa có Công thức gợi ý. Admin hãy chọn Công thức trong phần Giao diện.';
         echo '</div>';
         return false;
     }
@@ -329,10 +311,8 @@ function andam_home_enqueue_assets() {
     if (!is_front_page()) return;
     $css_file = '/assets/css/home-recipes.css';
     if (file_exists(get_template_directory() . $css_file)) wp_enqueue_style('andam-home-recipes', get_template_directory_uri() . $css_file, ['andam-theme'], (string)filemtime(get_template_directory() . $css_file));
-    $js_file = '/assets/js/home-recipes.js';
-    if (!file_exists(get_template_directory() . $js_file)) return;
-    wp_enqueue_script('andam-home-recipes', get_template_directory_uri() . $js_file, [], (string)filemtime(get_template_directory() . $js_file), true);
-    wp_localize_script('andam-home-recipes', 'AndamHome', ['ajaxUrl' => admin_url('admin-ajax.php'), 'nonce' => wp_create_nonce('andam_home_recipes'), 'archiveUrl' => get_post_type_archive_link('recipe') ?: '']);
+    // Không tải JS lọc Trang chủ: carousel có thể vuốt ngang tự nhiên.
+
 }
 add_action('wp_enqueue_scripts', 'andam_home_enqueue_assets');
 

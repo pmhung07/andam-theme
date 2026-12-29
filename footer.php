@@ -18,13 +18,14 @@
                     $andam_footer_links[] = '<a href="' . esc_url(get_permalink($page)) . '">' . esc_html($label) . '</a>';
                 }
             }
+            $andam_footer_links[] = '<a href="mailto:contact@congthucandam.vn">Liên hệ: contact@congthucandam.vn</a>';
             if ($andam_footer_links) : ?>
                 <nav class="ad-footer-links" aria-label="Thông tin website">
                     <?php echo implode('', $andam_footer_links); // Chuỗi anchor đã được escape theo ngữ cảnh. ?>
                 </nav>
             <?php endif; ?>
         </div>
-        <div>&copy; <?php echo esc_html(wp_date('Y')); ?> ĂN DẶM</div>
+        <div>&copy; 2026 CÔNG THỨC ĂN DẶM</div>
     </div>
 </footer>
 <nav class="ad-mobile-bottom-nav" aria-label="Điều hướng nhanh">
