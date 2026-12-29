@@ -11,6 +11,16 @@
                 'gioi-thieu' => 'Giới thiệu',
                 'mien-tru-trach-nhiem' => 'Miễn trừ trách nhiệm',
             ];
+            // Email liên hệ hiển thị trước các trang thông tin, có icon hộp thư.
+            ?>
+            <a class="ad-footer-contact" href="mailto:contact@congthucandam.vn" aria-label="Gửi email tới contact@congthucandam.vn">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m3 6 9 7 9-7"/>
+                </svg>
+                <span>contact@congthucandam.vn</span>
+            </a>
+            <?php
             $andam_footer_links = [];
             foreach ($andam_footer_pages as $slug => $label) {
                 $page = get_page_by_path($slug, OBJECT, 'page');
@@ -18,10 +28,9 @@
                     $andam_footer_links[] = '<a href="' . esc_url(get_permalink($page)) . '">' . esc_html($label) . '</a>';
                 }
             }
-            $andam_footer_links[] = '<a href="mailto:contact@congthucandam.vn">Liên hệ: contact@congthucandam.vn</a>';
             if ($andam_footer_links) : ?>
                 <nav class="ad-footer-links" aria-label="Thông tin website">
-                    <?php echo implode('', $andam_footer_links); // Chuỗi anchor đã được escape theo ngữ cảnh. ?>
+                    <?php echo implode('', $andam_footer_links); // Các anchor đã được escape. ?>
                 </nav>
             <?php endif; ?>
         </div>

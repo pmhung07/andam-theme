@@ -130,6 +130,6 @@ $preparation_cards = [
             <?php endforeach; ?>
         </div>
     <?php else : ?><div class="ad-empty">Chưa có bài Kiến thức được xuất bản.</div><?php endif; ?>
-    <?php if ($knowledge_archive) : ?><div class="ad-home-more"><a href="<?php echo esc_url($knowledge_archive); ?>">Khám phá thêm nhiều kiến thức khác</a></div><?php endif; ?>
+    <?php if ($knowledge_archive) : ?><div class="ad-home-more"><a href="<?php echo esc_url($knowledge_archive); ?>">Xem thêm</a></div><?php endif; ?>
 </section>
 <?php get_footer(); ?>

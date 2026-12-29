@@ -424,7 +424,7 @@ a.ad-home-meal-tile:hover {
 .ad-home-preparation-item:hover {background:#fbfbed;text-decoration:none;}
 .ad-home-preparation-more-tile:hover {background:#e1e15f;color:#353535;text-decoration:none;}
 /* ===== Home guide for new parents ===== */
-.ad-home-new-parent {display:grid;grid-template-columns:46px minmax(0,1fr);align-items:start;gap:12px;padding:17px 16px;margin:0 0 35px;background:#ffffe9;border:1px solid #dddfc1;border-radius:19px;color:#2b2b2b;}
+.ad-home-new-parent {display:grid;grid-template-columns:46px minmax(0,1fr);align-items:start;gap:12px;padding:17px 16px;margin:32px 0 35px;background:#ffffe9;border:1px solid #dddfc1;border-radius:19px;color:#2b2b2b;}
 .ad-home-new-parent-icon {display:flex;align-items:flex-start;justify-content:center;}
 .ad-home-new-parent-icon svg {width:42px;height:42px;}
 .ad-home-new-parent-copy {min-width:0;}
@@ -436,6 +436,9 @@ a.ad-home-meal-tile:hover {
 /* ===== Featured knowledge ===== */
 
 /* Danh sách kiến thức Trang chủ không có H2/mô tả mở đầu, dùng một khối chung. */
+/* Trang chủ: tiêu đề, vạch trang trí và mô tả của khối Đồ dùng căn giữa. */
+.ad-home-preparation-section > .ad-home-section-title {text-align:center;}
+.ad-home-preparation-section > .ad-home-section-line {margin-inline:auto;}
 .ad-home-preparation-section > .ad-home-section-description {text-align:center;margin-inline:auto;}
 .ad-home-knowledge-section {background:#f1f1f1;border-radius:18px;padding:26px 20px 28px;}
 .ad-home-knowledge-section .ad-home-knowledge-list {display:grid;grid-template-columns:minmax(0,1fr);gap:24px;}
@@ -496,6 +499,13 @@ a.ad-home-meal-tile:hover {
 .ad-home-knowledge-section .ad-home-more {
     margin-top: 25px;
 }
+
+/* Liên hệ Footer: dòng riêng phía trên liên kết pháp lý. */
+.ad-footer-contact {display:inline-flex;align-items:center;gap:8px;margin-top:10px;color:#59602c;text-decoration:none;line-height:1.4;max-width:100%;}
+.ad-footer-contact svg {display:block;flex:0 0 auto;}
+.ad-footer-contact span {overflow-wrap:anywhere;}
+.ad-footer-contact:hover,.ad-footer-contact:focus-visible {color:#59602c;text-decoration:underline;text-underline-offset:4px;}
+.ad-site-footer .ad-footer-links {margin-top:8px;}
 
 /* ===== Footer and Mobile Navigation ===== */
 
