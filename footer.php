@@ -2,9 +2,20 @@
 </main>
 <footer class="ad-site-footer">
     <div class="ad-container ad-footer-inner">
-        <div>
-            <strong>Công Thức Ăn Dặm</strong>
-            <div>Đồng hành cùng ba mẹ trong hành trình ăn dặm.</div>
+        <div class="ad-footer-info">
+            <div class="ad-footer-brand">
+                <div class="ad-footer-brand-logo">
+                    <?php if (has_custom_logo()) : ?>
+                        <?php echo get_custom_logo(); // Cùng logo đang sử dụng ở Header. ?>
+                    <?php else : ?>
+                        <span class="ad-footer-brand-placeholder" aria-hidden="true">🌿</span>
+                    <?php endif; ?>
+                </div>
+                <div class="ad-footer-brand-copy">
+                    <strong>Công Thức Ăn Dặm</strong>
+                    <div>Đồng hành cùng ba mẹ trong hành trình ăn dặm.</div>
+                </div>
+            </div>
             <?php
             // Chỉ tạo liên kết nếu Page đã được xuất bản để không dẫn tới 404.
             $andam_footer_pages = [
@@ -34,7 +45,7 @@
                 </nav>
             <?php endif; ?>
         </div>
-        <div>&copy; 2026 CÔNG THỨC ĂN DẶM</div>
+        <div class="ad-footer-copyright">&copy; 2026 CÔNG THỨC ĂN DẶM</div>
     </div>
 </footer>
 <nav class="ad-mobile-bottom-nav" aria-label="Điều hướng nhanh">

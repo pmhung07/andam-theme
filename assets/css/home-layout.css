@@ -75,6 +75,7 @@ textarea {
     display: flex;
     align-items: center;
     min-width: 0;
+    flex: 1 1 auto;
     gap: 12px;
 }
 
@@ -114,6 +115,8 @@ textarea {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    min-width: 0;
+    flex: 1 1 auto;
     color: #2b2b2b;
     text-decoration: none;
     line-height: 1.25;
@@ -141,6 +144,7 @@ textarea {
     display: none;
     align-items: center;
     gap: 22px;
+    flex: 0 0 auto;
 }
 
 .ad-header-desktop-nav a {
@@ -155,6 +159,12 @@ textarea {
 .ad-header-desktop-nav a:hover,
 .ad-header-desktop-nav a[aria-current="page"] {
     color: #7b7b35;
+}
+
+.ad-brand-copy .ad-brand-breadcrumb {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
 }
 
 .ad-header-nav-unavailable {
@@ -507,6 +517,19 @@ a.ad-home-meal-tile:hover {
 .ad-footer-contact:hover,.ad-footer-contact:focus-visible {color:#59602c;text-decoration:underline;text-underline-offset:4px;}
 .ad-site-footer .ad-footer-links {margin-top:8px;}
 
+/* 06.11.4 — Footer logo reuses the Header's WordPress Custom Logo. */
+.ad-footer-info { min-width: 0; width: 100%; }
+.ad-footer-brand { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.ad-footer-brand-logo { width: 44px; height: 44px; flex: 0 0 44px; display: flex; align-items: flex-start; justify-content: center; }
+.ad-footer-brand-logo .custom-logo-link { display: flex; width: 100%; height: 100%; align-items: flex-start; justify-content: center; }
+.ad-footer-brand-logo img { display: block; width: auto; height: auto; max-width: 100%; max-height: 44px; object-fit: contain; }
+.ad-footer-brand-placeholder { font-size: 27px; line-height: 1; }
+.ad-footer-brand-copy { min-width: 0; font-family: var(--ad-font-body); line-height: 1.35; }
+.ad-footer-brand-copy strong { display: block; font-weight: 700; }
+.ad-footer-brand-copy > div { overflow-wrap: normal; }
+.ad-site-footer .ad-footer-copyright { font-size: 12px; line-height: 1.4; }
+
+
 /* ===== Footer and Mobile Navigation ===== */
 
 .ad-site-footer {
@@ -575,6 +598,14 @@ body {
 /* ===== Desktop ===== */
 
 @media (min-width: 901px) {
+    /* Header wider than 768px editorial column; nav never competes with breadcrumb. */
+    .ad-site-header .ad-header-inner {
+        width: min(calc(100% - 48px), 1200px);
+        min-height: 92px;
+        gap: 20px;
+    }
+    .ad-header-desktop-nav { gap: clamp(12px, 1.6vw, 22px); }
+    .ad-brand-copy .ad-brand-breadcrumb { max-width: 100%; }
     .ad-header-inner {
         min-height: 92px;
     }
@@ -806,3 +837,8 @@ body {
 .ad-home-new-parent-title-link { color: inherit; text-decoration: none; }
 .ad-home-new-parent-title-link:hover { color: #59602c; text-decoration: underline; text-underline-offset: 3px; }
 .ad-home-new-parent-title-link:focus-visible { outline: 2px solid #59602c; outline-offset: 3px; }
+
+@media (min-width: 901px) and (max-width: 1100px) {
+    .ad-header-desktop-nav a,
+    .ad-header-nav-unavailable { font-size: 14px; }
+}

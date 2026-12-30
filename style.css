@@ -568,14 +568,16 @@ img {
     display: flex;
     align-items: center;
     gap: 7px;
-    max-width: min(65vw, 540px);
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     margin-top: 3px;
     font-family: "Nunito", Arial, sans-serif;
     font-size: 12px;
     font-weight: 500;
     line-height: 1.35;
     white-space: nowrap;
-    overflow-x: auto;
+    overflow: hidden;
     scrollbar-width: none;
 }
 .ad-brand-copy .ad-brand-breadcrumb::-webkit-scrollbar { display: none; }
@@ -594,12 +596,12 @@ img {
 }
 .ad-brand-copy .ad-brand-breadcrumb-separator { flex: none; color: #666; }
 @media (min-width: 901px) {
-    .ad-brand-copy .ad-brand-breadcrumb { max-width: 370px; font-size: 13px; }
+    .ad-brand-copy .ad-brand-breadcrumb { font-size: 13px; }
 }
 
 /* 06.2: Điều hướng thông tin pháp lý ở chân trang. */
 .ad-footer-links { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 14px; margin-top: 8px; }
-.ad-footer-links a { color: #59602c; text-decoration: none; font-size: inherit; }
+.ad-footer-links a { color: #59602c; text-decoration: underline; font-size: 14px; text-underline-offset: 4px; }
 .ad-footer-links a:hover, .ad-footer-links a:focus-visible { text-decoration: underline; }
 
 /* 06.8.1 — Native WordPress accordion rows, all pages. */
