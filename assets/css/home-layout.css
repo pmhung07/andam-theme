@@ -625,8 +625,51 @@ body {
         padding: 18px 14px;
     }
 
-    .ad-home-preparation-grid {gap:22px;}
-    .ad-home-preparation-card {padding:28px 26px;}
+    /* 06.11.2: Three preparation sections share one row on desktop.
+       Their four inner tiles use 2 columns so titles stay legible within 768px. */
+    .ad-home-preparation-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        align-items: stretch;
+    }
+    .ad-home-preparation-card {
+        padding: 20px 12px;
+        gap: 8px;
+    }
+    .ad-home-preparation-icon {
+        width: 50px;
+        height: 50px;
+    }
+    .ad-home-preparation-icon svg,
+    .ad-home-preparation-icon img.ad-custom-preparation-icon {
+        width: 48px;
+        height: 48px;
+    }
+    .ad-home-preparation-title {
+        font-size: 16px;
+        line-height: 1.3;
+    }
+    .ad-home-preparation-description {
+        font-size: 13px;
+        line-height: 1.4;
+        margin-bottom: 10px;
+    }
+    .ad-home-preparation-items {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: auto;
+    }
+    .ad-home-preparation-item,
+    .ad-home-preparation-more-tile {
+        min-height: 83px;
+    }
+    .ad-home-preparation-item-name {
+        font-size: 11px;
+    }
+    .ad-home-preparation-more-tile {
+        font-size: 11px;
+    }
+
     .ad-home-knowledge-feature {
         flex-direction: row;
         align-items: center;
@@ -733,9 +776,17 @@ body {
  .ad-home-preparation-card{padding-inline:10px;}
 }
 @media(min-width:901px){
- .ad-home-new-parent {max-width:700px;margin-inline:auto;}
+ .ad-home-new-parent {width:100%;max-width:none;box-sizing:border-box;margin-inline:0;}
  .ad-home-knowledge-list{grid-template-columns:minmax(0,1fr);}
  .ad-home-knowledge-list .ad-home-knowledge-feature.is-featured{grid-column:auto;}
+}
+
+/* 06.11.2: The banner already owns its bottom spacing; avoid doubling it
+   with the generic section margin on mobile and tablet. */
+@media (max-width: 900px) {
+    .ad-home-new-parent + .ad-home-knowledge-section {
+        margin-top: 0;
+    }
 }
 
 /* 06.8.1 — Intro heading opens the same knowledge article as the CTA. */
