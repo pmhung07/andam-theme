@@ -39,13 +39,16 @@
                     $andam_footer_links[] = '<a href="' . esc_url(get_permalink($page)) . '">' . esc_html($label) . '</a>';
                 }
             }
-            if ($andam_footer_links) : ?>
+            ?>
+        </div>
+        <div class="ad-footer-meta">
+            <?php if ($andam_footer_links) : ?>
                 <nav class="ad-footer-links" aria-label="Thông tin website">
                     <?php echo implode('', $andam_footer_links); // Các anchor đã được escape. ?>
                 </nav>
             <?php endif; ?>
+            <div class="ad-footer-copyright">&copy; 2026 CÔNG THỨC ĂN DẶM</div>
         </div>
-        <div class="ad-footer-copyright">&copy; 2026 CÔNG THỨC ĂN DẶM</div>
     </div>
 </footer>
 <nav class="ad-mobile-bottom-nav" aria-label="Điều hướng nhanh">

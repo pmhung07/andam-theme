@@ -133,6 +133,7 @@ textarea {
     font-weight: 700;
 }
 
+.ad-brand-copy .ad-slogan-line { display: block; }
 .ad-brand-copy span {
     max-width: 245px;
     margin-top: 1px;
@@ -528,6 +529,8 @@ a.ad-home-meal-tile:hover {
 .ad-footer-brand-copy strong { display: block; font-weight: 700; }
 .ad-footer-brand-copy > div { overflow-wrap: normal; }
 .ad-site-footer .ad-footer-copyright { font-size: 12px; line-height: 1.4; }
+.ad-footer-meta { min-width: 0; width: 100%; }
+.ad-footer-meta .ad-footer-copyright { margin-top: 12px; }
 
 
 /* ===== Footer and Mobile Navigation ===== */
@@ -598,17 +601,26 @@ body {
 /* ===== Desktop ===== */
 
 @media (min-width: 901px) {
-    /* Header wider than 768px editorial column; nav never competes with breadcrumb. */
+    /* Header keeps the same 768px column as the website content.
+       Use two rows so long breadcrumbs never compete with navigation. */
     .ad-site-header .ad-header-inner {
-        width: min(calc(100% - 48px), 1200px);
-        min-height: 92px;
-        gap: 20px;
+        width: min(calc(100% - 36px), 768px);
+        min-height: 0;
+        padding-block: 12px 13px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
     }
-    .ad-header-desktop-nav { gap: clamp(12px, 1.6vw, 22px); }
+    .ad-header-brand { width: 100%; }
     .ad-brand-copy .ad-brand-breadcrumb { max-width: 100%; }
-    .ad-header-inner {
-        min-height: 92px;
+    .ad-header-desktop-nav {
+        gap: 12px;
+        justify-content: space-between;
+        width: 100%;
+        min-width: 0;
     }
+    .ad-header-desktop-nav a,
+    .ad-header-nav-unavailable { font-size: 14px; }
 
     .ad-logo {
         width: 64px;
@@ -617,6 +629,31 @@ body {
 
     .ad-header-desktop-nav {
         display: flex;
+    }
+
+    /* Footer's branding/email remain left; legal links and copyright right. */
+    .ad-site-footer .ad-footer-inner {
+        flex-wrap: nowrap;
+        align-items: flex-start;
+        gap: 24px;
+    }
+    .ad-site-footer .ad-footer-info {
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 0;
+    }
+    .ad-site-footer .ad-footer-meta {
+        flex: 0 0 auto;
+        width: auto;
+        display: flex;
+        align-items: flex-end;
+        flex-direction: column;
+        text-align: right;
+        max-width: 48%;
+    }
+    .ad-site-footer .ad-footer-links {
+        justify-content: flex-end;
+        margin-top: 0;
     }
 
     .ad-main {

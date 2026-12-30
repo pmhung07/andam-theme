@@ -98,8 +98,8 @@ if (!is_front_page()) {
                 </a>
                 <?php if (is_front_page()) : ?>
                     <span class="ad-brand-slogan">
-                        Tất cả những gì ba mẹ cần
-                        <span class="ad-slogan-line">trong thời kỳ ăn dặm</span>
+                        Đồng hành cùng ba mẹ trong
+                        <span class="ad-slogan-line">hành trình ăn dặm</span>
                     </span>
                 <?php else : ?>
                     <nav class="ad-brand-breadcrumb" aria-label="Đường dẫn">
