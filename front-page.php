@@ -19,20 +19,20 @@ if (!$intro_id || get_post_type($intro_id) !== 'knowledge' || get_post_status($i
 $featured_knowledge = andam_layout_featured_knowledge();
 $preparation_cards = [
     [
-        'title' => 'DỤNG CỤ HỖ TRỢ BÉ ĂN',
-        'description' => 'Gợi ý các món đồ giúp bé tập ăn gọn gàng, thoải mái ngay từ những bữa đầu',
+        'title' => "DỤNG CỤ\nHỖ TRỢ BÉ ĂN",
+        'description' => 'Gợi ý các món đồ giúp bé tập ăn dặm gọn gàng, thoải mái ngay từ những bữa đầu',
         'icon' => 'spoon', 'key' => 'prep_spoon', 'tab' => 'eat',
         'more' => ['Xem thêm'],
     ],
     [
         'title' => "DỤNG CỤ CHẾ BIẾN\nVÀ BẢO QUẢN",
-        'description' => 'Tổng hợp đồ dùng hỗ trợ mẹ chế biến và bảo quản đồ ăn dặm nhanh gọn, an toàn',
+        'description' => 'Tổng hợp đồ dùng hỗ trợ ba mẹ chế biến và bảo quản đồ ăn dặm nhanh gọn, an toàn',
         'icon' => 'blender', 'key' => 'prep_blender', 'tab' => 'cook',
         'more' => ['Xem thêm'],
     ],
     [
-        'title' => 'NGUYÊN LIỆU CẦN CÓ',
-        'description' => 'Danh sách thực phẩm nền tảng dễ chế biến cho giai đoạn đầu ăn dặm cho bé',
+        'title' => "NGUYÊN LIỆU\nHỖ TRỢ CHẾ BIẾN",
+        'description' => 'Danh sách thực phẩm nền tảng giúp ba mẹ dễ chế biến cho giai đoạn đầu ăn dặm của bé',
         'icon' => 'jar', 'key' => 'prep_jar', 'tab' => 'ingredients',
         'more' => ['Xem thêm'],
     ],

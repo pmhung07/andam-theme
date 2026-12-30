@@ -417,7 +417,7 @@ a.ad-home-meal-tile:hover {
 .ad-home-preparation-item,.ad-home-preparation-more-tile {display:flex;min-width:0;min-height:90px;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 3px;border-radius:12px;background:#fff;text-decoration:none;color:#2b2b2b;}
 .ad-home-preparation-item-icon {display:flex;align-items:center;justify-content:center;width:46px;height:44px;}
 .ad-home-preparation-item-icon img {width:100%;height:100%;object-fit:contain;}
-.ad-home-preparation-item-name {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;font:500 11px/1.25 var(--ad-font-body);overflow-wrap:break-word;}
+.ad-home-preparation-item-name {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;font:500 11px/1.25 var(--ad-font-body);overflow-wrap:normal;word-break:normal;}
 .ad-home-preparation-more-tile {gap:4px;background:#ebeb69;color:#353535;font:600 11px/1.2 var(--ad-font-body);}
 .ad-home-preparation-more-tile>span:first-child {font-size:20px;font-weight:700;letter-spacing:1px;line-height:1;}
 .ad-home-preparation-more-tile>span:not(:first-child){display:block;}
@@ -625,8 +625,8 @@ body {
         padding: 18px 14px;
     }
 
-    /* 06.11.2: Three preparation sections share one row on desktop.
-       Their four inner tiles use 2 columns so titles stay legible within 768px. */
+    /* 06.11.3: Three preparation sections share one row on desktop.
+       Three content items on row 1, with a full-width CTA on row 2. */
     .ad-home-preparation-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 12px;
@@ -655,19 +655,33 @@ body {
         margin-bottom: 10px;
     }
     .ad-home-preparation-items {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
         margin-top: auto;
     }
-    .ad-home-preparation-item,
-    .ad-home-preparation-more-tile {
-        min-height: 83px;
+    .ad-home-preparation-item {
+        min-height: 82px;
+        padding: 7px 2px;
+    }
+    .ad-home-preparation-item-icon {
+        width: 40px;
+        height: 38px;
     }
     .ad-home-preparation-item-name {
-        font-size: 11px;
+        font-size: 10px;
     }
     .ad-home-preparation-more-tile {
-        font-size: 11px;
+        grid-column: 1 / -1;
+        min-height: 38px;
+        padding: 7px 10px;
+        flex-direction: row;
+        gap: 8px;
+        border-radius: 10px;
+        font-size: 12px;
+    }
+    .ad-home-preparation-more-tile > span:first-child {
+        font-size: 19px;
+        line-height: .75;
     }
 
     .ad-home-knowledge-feature {
@@ -781,12 +795,11 @@ body {
  .ad-home-knowledge-list .ad-home-knowledge-feature.is-featured{grid-column:auto;}
 }
 
-/* 06.11.2: The banner already owns its bottom spacing; avoid doubling it
-   with the generic section margin on mobile and tablet. */
-@media (max-width: 900px) {
-    .ad-home-new-parent + .ad-home-knowledge-section {
-        margin-top: 0;
-    }
+/* 06.11.3: Banner already has its own bottom margin at every viewport.
+   Do not add the generic content-section margin to the immediately following
+   knowledge section, including the desktop 70px rule. */
+.ad-home-new-parent + .ad-home-knowledge-section {
+    margin-top: 0;
 }
 
 /* 06.8.1 — Intro heading opens the same knowledge article as the CTA. */
