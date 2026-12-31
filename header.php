@@ -134,3 +134,4 @@ if (!is_front_page()) {
 </header>
 <main id="main-content" class="ad-main">
     <div class="ad-container">
+        <?php andam_toc_render(); ?>

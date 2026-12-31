@@ -1,0 +1,113 @@
+/* 06.12 — Shared article TOC, scoped to the component and its own anchors. */
+.ad-main.ad-main-has-toc {
+    padding-top: 0;
+    --ad-toc-offset: 0px;
+    --ad-toc-bottom: calc(85px + env(safe-area-inset-bottom, 0px));
+    --ad-toc-height: 44px;
+}
+
+/* WordPress toolbar is fixed above 600px, absolute on smaller screens. */
+@media (min-width: 601px) {
+    body.admin-bar .ad-main.ad-main-has-toc { --ad-toc-offset: 46px; }
+}
+@media (min-width: 783px) {
+    body.admin-bar .ad-main.ad-main-has-toc { --ad-toc-offset: 32px; }
+}
+@media (min-width: 901px) {
+    .ad-main.ad-main-has-toc { --ad-toc-bottom: 0px; }
+}
+
+.ad-toc[hidden],
+.ad-toc-panel[hidden] { display: none !important; }
+
+.ad-toc {
+    position: sticky;
+    top: var(--ad-toc-offset, 0px);
+    z-index: 30;
+    width: 100%;
+    margin: 0 0 24px;
+    font: 600 15px/1.4 var(--ad-font-body, "Nunito", Arial, sans-serif);
+    color: #2b2b2b;
+}
+
+@media (min-width: 901px) {
+    .ad-toc { margin-bottom: 35px; }
+}
+
+.ad-toc-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 0 0 8px 8px;
+    background: #7b7b35;
+    color: #fff;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.ad-toc-toggle[aria-expanded="true"] { border-radius: 0; }
+.ad-toc-toggle:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+
+.ad-toc-icon,
+.ad-toc-chevron {
+    display: block;
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+}
+.ad-toc-chevron { margin-left: auto; }
+.ad-toc-toggle[aria-expanded="true"] .ad-toc-chevron { transform: rotate(180deg); }
+
+/* Absolute dropdown: opening never changes document height or heading position. */
+.ad-toc-panel {
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    max-height: min(60vh, calc(100vh - var(--ad-toc-offset, 0px) - var(--ad-toc-height, 44px) - var(--ad-toc-bottom, 85px) - 12px));
+    max-height: min(60dvh, calc(100dvh - var(--ad-toc-offset, 0px) - var(--ad-toc-height, 44px) - var(--ad-toc-bottom, 85px) - 12px), var(--ad-toc-panel-limit, 100dvh));
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    background: #fafaf5;
+    border: 1px solid #e5e5dc;
+    border-top: 0;
+    border-radius: 0 0 8px 8px;
+    box-shadow: 0 8px 20px rgb(0 0 0 / 10%);
+    padding: 5px 0;
+}
+
+.ad-toc-list, .ad-toc-sublist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.ad-toc-list li { margin: 0; padding: 0; }
+.ad-toc-list a {
+    display: block;
+    padding: 11px 15px;
+    color: #414126;
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    min-height: 44px;
+}
+.ad-toc-sublist a { padding-inline-start: 31px; font-size: 14px; font-weight: 500; }
+.ad-toc-list a:hover, .ad-toc-list a:focus-visible {
+    background: #eeeece;
+    color: #414126;
+    text-decoration: none;
+}
+.ad-toc-list a:focus-visible { outline: 2px solid #7b7b35; outline-offset: -3px; }
+
+.ad-main-has-toc .ad-toc-target {
+    scroll-margin-top: calc(var(--ad-toc-offset, 0px) + var(--ad-toc-height, 44px) + 12px);
+}
+@media (prefers-reduced-motion: reduce) {
+    html.ad-toc-ready { scroll-behavior: auto; }
+}
