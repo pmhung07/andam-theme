@@ -1,0 +1,78 @@
+/* 06.13B — shared knowledge metadata. Separate rows; no impact on editorial typography. */
+.ad-knowledge-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    max-width: 100%;
+    font: 600 13px/1.45 "Nunito", Arial, sans-serif;
+}
+.ad-knowledge-meta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px 8px;
+    min-width: 0;
+    max-width: 100%;
+}
+.ad-knowledge-meta .ad-knowledge-meta-item {
+    display: inline-block;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+}
+.ad-knowledge-meta-row--topic .ad-knowledge-meta-item {
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #ebebce;
+    color: #505223;
+    font-weight: 700;
+}
+.ad-knowledge-meta-row--topic a.ad-knowledge-meta-item:hover {
+    background: #ebeb69;
+    color: #414126;
+}
+.ad-knowledge-meta-row--tag .ad-knowledge-meta-item {
+    color: #505050;
+    padding: 3px 0;
+    font-weight: 500;
+}
+.ad-knowledge-meta-row--tag a.ad-knowledge-meta-item:hover {
+    color: #56592f;
+    text-decoration: underline;
+}
+.ad-knowledge-meta-tag-icon {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    color: #676767;
+}
+.ad-knowledge-meta-row--age {
+    color: #595959;
+    font-size: 12px;
+}
+.ad-knowledge-meta-age-label { font-weight: 700; }
+.ad-knowledge-meta-row--age .ad-knowledge-meta-item {
+    background: #f1f1f1;
+    border-radius: 12px;
+    padding: 3px 8px;
+    font-weight: 600;
+}
+.ad-knowledge-meta a:focus-visible {
+    outline: 2px solid #7b7b35;
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+.ad-knowledge-card-body > .ad-knowledge-meta--topic-only {
+    margin: 5px 0 8px;
+}
+.ad-knowledge-card-body > .ad-knowledge-meta--secondary {
+    margin: 5px 0 0;
+}
+.ad-knowledge-detail-header > .ad-knowledge-meta--topic-only {
+    margin: 0 0 12px;
+}
+.ad-knowledge-detail-header > .ad-knowledge-meta--secondary {
+    margin: 0 0 27px;
+}

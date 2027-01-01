@@ -25,10 +25,11 @@ while (have_posts()) : the_post();
                     <?php echo andam_action_icon('share'); ?>
                 </button>
             </div>
+            <?php andam_knowledge_render_metadata($id, ['topic']); ?>
             <?php $intro = get_the_excerpt(); if ($intro !== '') : ?>
                 <p class="ad-knowledge-detail-intro"><?php echo esc_html($intro); ?></p>
             <?php endif; ?>
-            <?php andam_knowledge_detail_render_tags($id); ?>
+            <?php andam_knowledge_render_metadata($id, ['tag', 'age']); ?>
         </header>
         <div class="ad-knowledge-detail-body entry-content"><?php the_content(); ?></div>
     </article>
