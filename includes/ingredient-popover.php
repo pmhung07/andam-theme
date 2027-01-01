@@ -26,7 +26,7 @@ add_action('wp_ajax_andam_ingredient_preview', 'andam_popup_ingredient_details')
 add_action('wp_ajax_nopriv_andam_ingredient_preview', 'andam_popup_ingredient_details');
 
 function andam_popup_assets() {
-    if (!(is_front_page() || is_post_type_archive('recipe') || is_singular(['recipe', 'ingredient']) || is_page('ca-nhan'))) return;
+    if (!(is_front_page() || is_post_type_archive('recipe') || is_singular(['recipe', 'ingredient', 'knowledge']) || is_page('ca-nhan'))) return;
     $dir = get_template_directory(); $url = get_template_directory_uri();
     $css = '/assets/css/ingredient-popover.css';
     $js = '/assets/js/ingredient-popover.js';

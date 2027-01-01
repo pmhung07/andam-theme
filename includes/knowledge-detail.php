@@ -102,7 +102,7 @@ function andam_knowledge_detail_render_tags($id) {
 
 function andam_knowledge_metadata_enqueue() {
     // The same knowledge card is also used in meal-plan singles and bookmarks.
-    if (!is_singular(['knowledge', 'meal_plan']) && !is_tax('knowledge_topic')
+    if (!is_singular(['knowledge', 'meal_plan', 'recipe']) && !is_tax('knowledge_topic')
         && !is_post_type_archive('knowledge') && !is_page('ca-nhan')) {
         return;
     }
@@ -115,37 +115,9 @@ function andam_knowledge_metadata_enqueue() {
 }
 add_action('wp_enqueue_scripts', 'andam_knowledge_metadata_enqueue', 95);
 
-/** Bài liên quan: cùng chủ đề trước, mới nhất sau, luôn loại chính bài đang xem. */
+/** 06.13C — Giữ API cũ, dùng logic liên quan theo taxonomy tập trung. */
 function andam_knowledge_detail_related($id, $limit = 5) {
-    $limit = min(10, max(1, (int) $limit));
-    $exclude = [(int) $id];
-    $results = [];
-    $topic_ids = array_map(static function ($term) { return (int) $term->term_id; }, andam_knowledge_detail_terms($id));
-    $queries = [];
-    if ($topic_ids) {
-        $queries[] = [
-            'tax_query' => [[
-                'taxonomy' => 'knowledge_topic', 'field' => 'term_id',
-                'terms' => $topic_ids, 'operator' => 'IN', 'include_children' => false,
-            ]],
-        ];
-    }
-    $queries[] = [];
-    foreach ($queries as $extra) {
-        $query = new WP_Query(array_merge([
-            'post_type' => 'knowledge', 'post_status' => 'publish',
-            'posts_per_page' => $limit, 'post__not_in' => $exclude,
-            'no_found_rows' => true, 'ignore_sticky_posts' => true,
-            'orderby' => 'date', 'order' => 'DESC',
-        ], $extra));
-        foreach ($query->posts as $post) {
-            if ((int) $post->ID === (int) $id || isset($results[$post->ID])) continue;
-            $results[$post->ID] = (int) $post->ID;
-            $exclude[] = (int) $post->ID;
-            if (count($results) >= $limit) break 2;
-        }
-    }
-    return array_values($results);
+    return andam_related_knowledge_ids($id, $limit);
 }
 
 /** Trang chủ đề có đường dẫn riêng, không cần lưu Session. */

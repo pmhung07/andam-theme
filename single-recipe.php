@@ -6,6 +6,11 @@ while (have_posts()) :
     the_post();
     $recipe_id = get_the_ID();
     $ingredients = andam_detail_ingredients_complete($recipe_id);
+    $manual_knowledge_ids = [];
+    foreach ($ingredients as $item) {
+        if (!empty($item->knowledge_id)) $manual_knowledge_ids[] = (int) $item->knowledge_id;
+    }
+    $related_knowledge_ids = andam_related_knowledge_for_recipe($recipe_id, $manual_knowledge_ids);
     $suggested_filters = andam_detail_auto_filters($recipe_id);
     $video_url = function_exists('andam_detail_video_url') ? andam_detail_video_url($recipe_id) : '';
     $video_embed = $video_url ? andam_detail_video_embed($video_url) : ['kind'=>'','src'=>'','original'=>''];
@@ -76,6 +81,16 @@ while (have_posts()) :
                 <section class="ad-detail-section ad-detail-related" id="ad-detail-suggestions" aria-labelledby="ad-related-heading">
                     <?php andam_detail_render_suggestions($recipe_id, $suggested_filters, false); ?>
                 </section>
+                <?php if ($related_knowledge_ids) : ?>
+                    <section class="ad-detail-section ad-detail-cross-knowledge" aria-labelledby="ad-detail-cross-knowledge-title">
+                        <div class="ad-related-section-label" id="ad-detail-cross-knowledge-title">Kiến thức liên quan</div>
+                        <div class="ad-knowledge-list">
+                            <?php foreach ($related_knowledge_ids as $related_knowledge_id) :
+                                andam_knowledge_render_card($related_knowledge_id, false);
+                            endforeach; ?>
+                        </div>
+                    </section>
+                <?php endif; ?>
             </div>
 
             <aside class="ad-detail-sidebar" aria-label="Hình ảnh, thông tin và sản phẩm tham khảo">

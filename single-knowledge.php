@@ -7,6 +7,7 @@ while (have_posts()) : the_post();
     $saved = is_user_logged_in() && function_exists('andam_bookmark_is_saved')
         && andam_bookmark_is_saved(get_current_user_id(), $id);
     $related_ids = andam_knowledge_detail_related($id, 5);
+    $related_recipe_ids = andam_related_recipe_ids($id);
     ?>
     <article <?php post_class('ad-knowledge-detail'); ?> id="post-<?php the_ID(); ?>">
         <header class="ad-knowledge-detail-header">
@@ -41,6 +42,16 @@ while (have_posts()) : the_post();
                     if ($related_id !== $id && get_post_status($related_id) === 'publish') {
                         andam_knowledge_render_card($related_id, false);
                     }
+                endforeach; ?>
+            </div>
+        </section>
+    <?php endif; ?>
+    <?php if ($related_recipe_ids) : ?>
+        <section class="ad-knowledge-cross-recipe" aria-labelledby="ad-knowledge-cross-recipe-title">
+            <div class="ad-related-section-label" id="ad-knowledge-cross-recipe-title">Công thức liên quan</div>
+            <div class="ad-ra-results-list">
+                <?php foreach ($related_recipe_ids as $related_recipe_id) :
+                    andam_recipe_archive_render_card($related_recipe_id, ['age' => '', 'meal' => [], 'texture' => [], 'ingredients' => []], false);
                 endforeach; ?>
             </div>
         </section>
