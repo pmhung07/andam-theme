@@ -103,7 +103,8 @@ function andam_knowledge_detail_render_tags($id) {
 function andam_knowledge_metadata_enqueue() {
     // The same knowledge card is also used in meal-plan singles and bookmarks.
     if (!is_singular(['knowledge', 'meal_plan', 'recipe']) && !is_tax('knowledge_topic')
-        && !is_post_type_archive('knowledge') && !is_page('ca-nhan')) {
+        && !is_post_type_archive('knowledge') && !is_page('ca-nhan')
+        && !(is_tag() && andam_tag_archive_active_type() === 'knowledge')) {
         return;
     }
     $file = '/assets/css/knowledge-metadata.css';

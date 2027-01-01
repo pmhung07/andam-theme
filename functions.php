@@ -187,6 +187,7 @@ require_once get_template_directory() . '/includes/bookmarks-frontend.php';
 require_once get_template_directory() . '/includes/knowledge-archive.php';
 require_once get_template_directory() . '/includes/knowledge-detail.php';
 require_once get_template_directory() . '/includes/related-content.php';
+require_once get_template_directory() . '/includes/tag-archive.php';
 require_once get_template_directory() . '/includes/meal-plan-archive.php';
 require_once get_template_directory() . '/includes/meal-plan-detail.php';
 require_once get_template_directory() . '/includes/ingredient-pages.php';
